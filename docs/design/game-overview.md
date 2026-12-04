@@ -2,6 +2,12 @@
 
 Tinboots is a multiplayer action game about a crew of wasteland miners fighting over terrain they can reshape. A player can hold the high ground with a weapon, dig a tunnel beneath a defended position, or build a bridge that either side can use. A plane dropping a weapon crate by parachute gives everyone a reason to move.
 
+## Map scale and camera
+
+Maps span multiple screen widths and heights. Each player's camera follows their character horizontally and vertically. A player can build upward from a ledge, climb or grapple to a higher route, then descend into shafts and dig beneath the surface. A single encounter occupies one part of the map.
+
+The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how a grapnel duel, a tunnel ambush, a bridge defense, and a supply drop might feel. Treat their framing, terrain proportions, HUD, and rendering as visual inspiration. Final presentation remains open.
+
 ## First playable
 
 Start with two players on one map. Multiplayer gives the physics an immediate test: each player supplies an opponent, a moving target, and a reason to try another route. A scripted campaign can wait.
