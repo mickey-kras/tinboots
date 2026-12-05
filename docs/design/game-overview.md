@@ -5,12 +5,12 @@ Tinboots is a fast 2D arena slasher-shooter where cartoon miners fight over grou
 ## Vision and core pillars
 
 - **Player skill.** Every miner shares baseline health, speed, and weapon handling. Players master aiming, movement, melee timing, and material response through practice. Special and heavy weapons are contested during a match. Progression grants no competitive stats.
-- **Terrain as a defense.** Under pressure, a miner can raise cover, dig out of the line of fire, or leave an obstacle that a pursuer must climb, breach, or go around. An opponent can shoot through penetrable material or dig through it. A defensive move should buy time and leave room for a response.
+- **Terrain as a defense.** Under fire, a miner can grapple sharply upward, dig down out of sight, or place a concrete box that intercepts direct fire. All three actions must begin quickly enough to matter during an arena firefight. An opponent can shoot through penetrable material or dig through it. A defensive move should buy time and leave room for a response.
 - **Arena speed.** Fast traversal, immediate respawns, and fluid switches between melee and shooting keep players involved. The side view makes a grapple overhead and a tunnel underfoot readable in the same encounter.
-- **Grounded projectile behavior.** Travel time, drop, recoil, penetration, and ricochet give materials and cover distinct behavior. Stylized projectile and impact effects help players read the result at speed.
+- **Grounded projectile behavior.** Travel time, drop, recoil, penetration, and ricochet give materials and cover distinct behavior. For the machine gun, a deliberate single shot is more precise than a sustained burst. In the surreal cartoon world, impacts should still communicate whether a round stopped, passed through, or ricocheted.
 - **Warm-lamp slapstick.** Hand-inked miners move with exaggerated anticipation and follow-through. Players can choose red, green, or blue cartoon blood, or sparks and soot.
 
-Mine Bombers is a reference for the way excavating terrain changes a multiplayer encounter. Doom 2D is the reference for the side-on action. Tinboots carries those ideas into large, vertically traversable arenas at a fast, real-time pace.
+Mine Bombers is a reference for the way excavating terrain changes a multiplayer encounter. Doom 2D is the reference for the side-on action. These are the primary gameplay references. Counter-Strike informs the feel of weapon handling and material response. Broforce informs the over-the-top action atmosphere.
 
 ## Development priorities
 
@@ -29,7 +29,7 @@ The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how
 
 Start with two players on one map. Multiplayer gives the physics an immediate test: each player supplies an opponent, a moving target, and a reason to try another route. A scripted campaign can wait.
 
-A proposed first encounter puts a gap between two ledges. One player takes position on a ledge. The other jumps and uses the grapnel to cross. Give both a weapon and let them trade places and try again. Watch whether they can aim while moving, predict where a landing or hit will carry them, and agree on what happened on both screens. Once that feels good, repeat the encounter under pressure. Can the exposed player raise cover or dig out of sight before the next hit? Can the pursuer read the change and choose to breach, climb, or go around? Record whether both players can explain what bought the defender time.
+A proposed first encounter puts a gap between two ledges. One player takes position on a ledge. The other jumps and uses the grapnel to cross. Give both a weapon and let them trade places and try again. Watch whether they can aim while moving, predict where a landing or hit will carry them, and agree on what happened on both screens. Once that feels good, repeat the encounter under pressure. Have the exposed player try each defense against the same attack: grapple upward, dig down, then place a concrete box. After each exchange, ask the pursuer what they saw and whether they chose to shoot through the material, break the obstacle, or go around it. Check that the defender gained time and the pursuer could still recognize and act on the change at full speed.
 
 ## Matches
 
