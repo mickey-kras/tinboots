@@ -31,6 +31,10 @@ Start with two players on one map. Multiplayer gives the physics an immediate te
 
 A proposed first encounter puts a gap between two ledges. One player takes position on a ledge. The other jumps and uses the grapnel to cross. Give both a weapon and let them trade places and try again. Watch whether they can aim while moving, predict where a landing or hit will carry them, and agree on what happened on both screens. Once that feels good, repeat the encounter under pressure. Have the exposed player try each defense against the same attack: grapple upward, dig down, then place a concrete box. After each exchange, ask the pursuer what they saw and whether they chose to shoot through the material, break the obstacle, or go around it. Check that the defender gained time and the pursuer could still recognize and act on the change at full speed.
 
+### Playtest: the blocked passage
+
+Give the defender an empty gun and a few building blocks. Give the pursuer ammunition and leave demolition gear out of their kit. Place an ammo box beyond a narrow passage. The defender seals the passage with concrete and runs for the pickup. The two miners can still see each other across the opening above the block, but the pursuer must take the longer route. Swap roles and repeat with a demolition pickup available. Does each player recognize how their remaining supplies change the chase? Does the detour buy enough time to rearm while keeping the pursuit alive?
+
 ## Matches
 
 A player can create a match for others to join or join an official server. The full game supports multiple maps.
@@ -40,7 +44,13 @@ A player can create a match for others to join or join an official server. The f
 | Deathmatch | Every player fights for themselves. Track individual frags. |
 | Team deathmatch | Players join opposing teams. The match has a friendly-fire on/off option. Track frags for the team contest. |
 
-Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build bridges or structures to protect a position. Players can find weapon boxes on the map. Air-dropped boxes descend visibly by parachute so rivals can contest the landing site.
+Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build bridges or structures to protect a position. Some terrain breaks readily. Other materials resist damage so strongly that they act as permanent boundaries during a match. A placed concrete block resists ordinary gunfire and can close a passage to a miner who lacks a suitable demolition item, such as the in-game dynamite pickup.
+
+### Spawn and resupply
+
+Players enter with a shared default kit of basic guns and limited supplies. Ammo and building blocks can run out independently, and a miner can be low on armor while still carrying useful tools. After elimination, the miner respawns immediately with the default kit. Prefer spawn points far from other active players where the map allows.
+
+Ammo and weapon boxes replenish at designated map locations. A miner can revisit a pickup to reload or acquire another gun, such as a shotgun. Air-dropped boxes also descend visibly by parachute so rivals can contest the landing site. Tune the starting quantities, pickup timers, and spawn distances in playtests.
 
 ## Controls
 
