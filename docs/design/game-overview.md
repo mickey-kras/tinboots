@@ -25,6 +25,14 @@ Maps span multiple screen widths and heights. Each player's camera follows their
 
 The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how a grapnel duel, a tunnel ambush, a bridge defense, and a supply drop might feel. Treat their framing, terrain proportions, HUD, and rendering as visual inspiration. Final presentation remains open.
 
+### Boundaries, water, and extreme falls
+
+Each map defines its floor and side edges. Solid boundaries use indestructible concrete. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
+
+On floodable maps, digging into a body of water can open a breach. Water rises gradually, giving miners time to abandon a low tunnel and climb. Miners caught in the water move slowly and are easier to hit. Playtest whether a miner below the breach has time to spot an escape route before it floods.
+
+Ordinary falls deal no landing damage. An exceptionally long fall turns the miner into a meteor: landing eliminates the falling miner. A direct hit also eliminates the miner they land on. A near miss deals nonlethal damage to nearby miners. Tune the fall threshold and impact radius during playtests.
+
 ## First playable
 
 Start with two players on one map. Multiplayer gives the physics an immediate test: each player supplies an opponent, a moving target, and a reason to try another route. A scripted campaign can wait.
@@ -33,7 +41,7 @@ A proposed first encounter puts a gap between two ledges. One player takes posit
 
 ### Playtest: the blocked passage
 
-Give the defender an empty gun and a few building blocks. Give the pursuer ammunition and leave demolition gear out of their kit. Place an ammo box beyond a narrow passage. The defender seals the passage with concrete and runs for the pickup. The two miners can still see each other across the opening above the block, but the pursuer must take the longer route. Swap roles and repeat with a demolition pickup available. Does each player recognize how their remaining supplies change the chase? Does the detour buy enough time to rearm while keeping the pursuit alive?
+Start the defender just after their gun runs dry, with a few building blocks left. Give the pursuer ammunition and leave demolition gear out of their kit. Place a respawning shotgun beyond a narrow passage. The defender seals the passage with concrete and runs for the pickup. The two miners can still see each other across the opening above the block, but the pursuer must take the longer route. Swap roles and repeat with a demolition pickup available. Does each player recognize how their remaining supplies change the chase? Can the defender reach the shotgun, pick it up, and turn back into the fight while the pursuer is still close?
 
 ## Matches
 
@@ -44,13 +52,13 @@ A player can create a match for others to join or join an official server. The f
 | Deathmatch | Every player fights for themselves. Track individual frags. |
 | Team deathmatch | Players join opposing teams. The match has a friendly-fire on/off option. Track frags for the team contest. |
 
-Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build bridges or structures to protect a position. Some terrain breaks readily. Other materials resist damage so strongly that they act as permanent boundaries during a match. A placed concrete block resists ordinary gunfire and can close a passage to a miner who lacks a suitable demolition item, such as the in-game dynamite pickup.
+Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build bridges or structures to protect a position. Some terrain breaks readily. Some interior terrain can be breached only by a designated high-destruction weapon. Indestructible map boundaries withstand even those weapons. A placed concrete block resists ordinary gunfire and can close a passage to a miner who lacks a suitable demolition item, such as the in-game dynamite pickup.
 
 ### Spawn and resupply
 
 Players enter with a shared default kit of basic guns and limited supplies. Ammo and building blocks can run out independently, and a miner can be low on armor while still carrying useful tools. After elimination, the miner respawns immediately with the default kit. Prefer spawn points far from other active players where the map allows.
 
-Ammo and weapon boxes replenish at designated map locations. A miner can revisit a pickup to reload or acquire another gun, such as a shotgun. Air-dropped boxes also descend visibly by parachute so rivals can contest the landing site. Tune the starting quantities, pickup timers, and spawn distances in playtests.
+Firing the last round discards that gun from the miner’s inventory. Each weapon pickup respawns at a fixed, learnable point with the same gun. A rival can wait at a known shotgun spawn, so maps need enough alternative pickups to get an unarmed miner back into the fight quickly. Air-dropped boxes also descend visibly by parachute so rivals can contest the landing site. Test the time from losing a gun to firing the next one. Whether the number of active pickup points should scale with player count remains open.
 
 ## Controls
 
