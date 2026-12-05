@@ -1,6 +1,23 @@
 # Tinboots game overview
 
-Tinboots is a multiplayer action game about a crew of wasteland miners fighting over terrain they can reshape. A player can hold the high ground with a weapon, dig a tunnel beneath a defended position, or build a bridge that either side can use. A plane dropping a weapon crate by parachute gives everyone a reason to move.
+Tinboots is a fast 2D arena slasher-shooter where cartoon miners fight over ground they can reshape. Grapple up a shaft, tunnel beneath a defended position, or build a bridge your rival can use against you. Every miner starts on equal footing. Aim, momentum, and what you do to the map decide the fight.
+
+## Vision and core pillars
+
+- **Player skill.** Every miner shares baseline health, speed, and weapon handling. Players master aiming, movement, melee timing, and material response through practice. Special and heavy weapons are contested during a match. Progression grants no competitive stats.
+- **Terrain as a defense.** Under pressure, a miner can raise cover, dig out of the line of fire, or leave an obstacle that a pursuer must climb, breach, or go around. An opponent can shoot through penetrable material or dig through it. A defensive move should buy time and leave room for a response.
+- **Arena speed.** Fast traversal, immediate respawns, and fluid switches between melee and shooting keep players involved. The side view makes a grapple overhead and a tunnel underfoot readable in the same encounter.
+- **Grounded projectile behavior.** Travel time, drop, recoil, penetration, and ricochet give materials and cover distinct behavior. Stylized projectile and impact effects help players read the result at speed.
+- **Warm-lamp slapstick.** Hand-inked miners move with exaggerated anticipation and follow-through. Players can choose red, green, or blue cartoon blood, or sparks and soot.
+
+Mine Bombers is a reference for the way excavating terrain changes a multiplayer encounter. Doom 2D is the reference for the side-on action. Tinboots carries those ideas into large, vertically traversable arenas at a fast, real-time pace.
+
+## Development priorities
+
+1. Establish free-for-all deathmatch and team deathmatch. Team hosts can enable or disable friendly fire.
+2. Once multiplayer is fun, introduce a map editor so players can design arenas for the original game.
+3. Develop story mode for solo play and drop-in/drop-out co-op.
+4. Explore additional customization and mods that run in Tinboots. Skins and creator-authored game modes are candidates. Their scope and access requirements remain open.
 
 ## Map scale and camera
 
@@ -12,7 +29,7 @@ The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how
 
 Start with two players on one map. Multiplayer gives the physics an immediate test: each player supplies an opponent, a moving target, and a reason to try another route. A scripted campaign can wait.
 
-A proposed first encounter puts a gap between two ledges. One player takes position on a ledge. The other jumps and uses the grapnel to cross. Give both a weapon and let them trade places and try again. Watch whether they can aim while moving, predict where a landing or hit will carry them, and agree on what happened on both screens. Once that feels good, introduce digging and bridge building at the same gap. See whether players discover a new route or expose themselves by changing the terrain.
+A proposed first encounter puts a gap between two ledges. One player takes position on a ledge. The other jumps and uses the grapnel to cross. Give both a weapon and let them trade places and try again. Watch whether they can aim while moving, predict where a landing or hit will carry them, and agree on what happened on both screens. Once that feels good, repeat the encounter under pressure. Can the exposed player raise cover or dig out of sight before the next hit? Can the pursuer read the change and choose to breach, climb, or go around? Record whether both players can explain what bought the defender time.
 
 ## Matches
 
@@ -34,6 +51,10 @@ Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build b
 | Mouse wheel | Cycle through weapons and tools, including digging and building tools. |
 | Gamepad | Support the same movement, aiming, combat, and tool actions. Exact bindings remain open. |
 
+## Characters
+
+The courier, gunner, and pilot are the founding crew. Expand the roster over time. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. Competitive baseline stats are shared across the roster.
+
 ## Visual direction and movement
 
 Use the [crew poster](../../art/posters/tinboots-crew.png) as the character reference. The compact courier, broad gunner, and lanky pilot share dark oval eyes, expressive brows, and worn mining gear. Push silhouettes further in motion: limbs trail in a skid, a face stretches on impact, and eyes can pop wide for a startled beat.
@@ -50,4 +71,4 @@ Build comedy into the physics. A fighter skids on their heels, body-checks a riv
 
 ## Decisions to make in playtests
 
-Set respawn timing, frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
+Test how quickly players find a meaningful encounter after an immediate respawn. Set frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
