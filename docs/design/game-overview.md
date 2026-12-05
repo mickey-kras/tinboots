@@ -29,7 +29,7 @@ The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how
 
 Each map defines its floor and side edges. Solid boundaries use indestructible concrete. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
 
-On floodable maps, water starts flowing when terrain destruction connects a body of water to an open passage. Digging, a bomb blast, or another change to the terrain can open that connection. Water rises gradually, giving miners time to abandon a low tunnel and climb. Miners caught in the water move slowly and are easier to hit. Playtest whether a miner below the breach has time to spot an escape route before it floods.
+On floodable maps, water starts flowing when terrain destruction connects a body of water to an open passage. Digging, a bomb blast, or another change to the terrain can open that connection. Water rises gradually, giving miners time to abandon a low tunnel and climb. Heavy boots keep miners on the bottom. With ground underfoot, they can wade, slowing as depth increases. Losing footing over bottomless water is deadly. Breathing while fully submerged over solid ground remains open. Prototype submerged muzzle effects, underwater shot sounds, and whether a flamethrower should function underwater. Playtest whether a miner below the breach has time to spot an escape route before it floods.
 
 Ordinary falls deal no landing damage. During an exceptionally long fall the miner streaks downward like a meteor. On landing, the miner is eliminated in a cartoon splatter. With blood effects enabled, the impact leaves cartoon remains and persistent stains on nearby surfaces. A direct hit also eliminates the miner they land on. A near miss deals nonlethal damage to nearby miners. Tune the fall threshold and impact radius during playtests.
 
@@ -58,9 +58,9 @@ Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build b
 
 ### Spawn and resupply
 
-Players enter with a shared default kit of basic guns and limited supplies. Ammo and building blocks can run out independently, and a miner can be low on armor while still carrying useful tools. After elimination, the miner respawns immediately with the default kit. Prefer spawn points far from other active players where the map allows.
+Every miner spawns ready to fight with a loaded basic firearm, a small supply of building or utility items, a permanent pickaxe, and a permanent grapnel. The starting firearm and supplies depend on the chosen character. The pickaxe digs and doubles as the ammo-free melee fallback: its swing must reach the opponent. Each character can carry a distinct-looking tool with equivalent melee performance. A faster digging tool is a candidate map pickup. Ammo and building blocks can run out independently, and a miner can be low on armor while still carrying useful tools. After elimination, the miner respawns immediately with their character’s starting kit. Prefer spawn points far from other active players where the map allows.
 
-Firing the last round discards that gun from the miner’s inventory. Each weapon pickup respawns at a fixed, learnable point with the same gun. A rival can wait at a known shotgun spawn, so maps need enough alternative pickups to get a miner who has exhausted all firearms back into the fight quickly. Air-dropped boxes also descend visibly by parachute so rivals can contest the landing site. Test the time from losing a gun to firing the next one. Whether the number of active pickup points should scale with player count remains open.
+When a firearm exhausts its ammunition, discard it. Compatible ammo pickups can replenish a carried gun before it runs dry. If no usable firearm remains, return to the pickaxe. Each weapon pickup respawns at a fixed, learnable point with the same gun. A rival can wait at a known shotgun spawn, so maps need enough alternative pickups to get a miner who has exhausted all firearms back into the fight quickly. Proposed ammo drop: a plane releases a parachute crate. An intact landing leaves a box players must break open. Shooting the canopy makes the crate fall and break on impact. Breaking the crate in flight releases loose ammunition that players can intercept before it lands. Test the time from losing a gun to firing the next one. Whether the number of active pickup points should scale with player count remains open.
 
 ## Controls
 
@@ -71,9 +71,11 @@ Firing the last round discards that gun from the miner’s inventory. Each weapo
 | Mouse wheel | Cycle through weapons and tools, including digging and building tools. |
 | Gamepad | Support the same movement, aiming, combat, and tool actions. Exact bindings remain open. |
 
+The grapnel is a limited-range traversal action with a dedicated input. It briefly deploys, attempts to attach to terrain, and returns control to the previously equipped firearm or pickaxe. Right mouse and middle-click are candidate bindings. Pulling another player is a separate idea to test later.
+
 ## Characters
 
-The courier, gunner, and pilot are the founding crew. Expand the roster over time. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. Competitive baseline stats are shared across the roster.
+The courier, gunner, and pilot are the founding crew. Aim for about ten customizable character types, each with a recognizable base build and silhouette. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. Competitive baseline stats are shared across the roster.
 
 ## Visual direction and movement
 
@@ -91,4 +93,4 @@ Build comedy into the physics. A fighter skids on their heels, body-checks a riv
 
 ## Decisions to make in playtests
 
-Test how quickly players find a meaningful encounter after an immediate respawn. Decide what remains available when the last firearm runs dry. Set frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
+Test how quickly players find a meaningful encounter after an immediate respawn. Test the transition to the pickaxe when the last firearm runs dry. Set frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
