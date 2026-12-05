@@ -29,9 +29,11 @@ The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how
 
 Each map defines its floor and side edges. Solid boundaries use indestructible concrete. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
 
-On floodable maps, digging into a body of water can open a breach. Water rises gradually, giving miners time to abandon a low tunnel and climb. Miners caught in the water move slowly and are easier to hit. Playtest whether a miner below the breach has time to spot an escape route before it floods.
+On floodable maps, water starts flowing when terrain destruction connects a body of water to an open passage. Digging, a bomb blast, or another change to the terrain can open that connection. Water rises gradually, giving miners time to abandon a low tunnel and climb. Miners caught in the water move slowly and are easier to hit. Playtest whether a miner below the breach has time to spot an escape route before it floods.
 
-Ordinary falls deal no landing damage. An exceptionally long fall turns the miner into a meteor: landing eliminates the falling miner. A direct hit also eliminates the miner they land on. A near miss deals nonlethal damage to nearby miners. Tune the fall threshold and impact radius during playtests.
+Ordinary falls deal no landing damage. During an exceptionally long fall the miner streaks downward like a meteor. On landing, the miner is eliminated in a cartoon splatter. With blood effects enabled, the impact leaves cartoon remains and persistent stains on nearby surfaces. A direct hit also eliminates the miner they land on. A near miss deals nonlethal damage to nearby miners. Tune the fall threshold and impact radius during playtests.
+
+Visual idea to playtest: floodwater washes stains from newly submerged surfaces. The color disperses locally over a short, visible interval. Heavier staining produces a stronger tint at that elevation. Respect the player's chosen blood color, and use the sparks-and-soot presentation when blood is disabled. The visual setting leaves damage and flooding rules unchanged.
 
 ## First playable
 
@@ -58,7 +60,7 @@ Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build b
 
 Players enter with a shared default kit of basic guns and limited supplies. Ammo and building blocks can run out independently, and a miner can be low on armor while still carrying useful tools. After elimination, the miner respawns immediately with the default kit. Prefer spawn points far from other active players where the map allows.
 
-Firing the last round discards that gun from the miner’s inventory. Each weapon pickup respawns at a fixed, learnable point with the same gun. A rival can wait at a known shotgun spawn, so maps need enough alternative pickups to get an unarmed miner back into the fight quickly. Air-dropped boxes also descend visibly by parachute so rivals can contest the landing site. Test the time from losing a gun to firing the next one. Whether the number of active pickup points should scale with player count remains open.
+Firing the last round discards that gun from the miner’s inventory. Each weapon pickup respawns at a fixed, learnable point with the same gun. A rival can wait at a known shotgun spawn, so maps need enough alternative pickups to get a miner who has exhausted all firearms back into the fight quickly. Air-dropped boxes also descend visibly by parachute so rivals can contest the landing site. Test the time from losing a gun to firing the next one. Whether the number of active pickup points should scale with player count remains open.
 
 ## Controls
 
@@ -89,4 +91,4 @@ Build comedy into the physics. A fighter skids on their heels, body-checks a riv
 
 ## Decisions to make in playtests
 
-Test how quickly players find a meaningful encounter after an immediate respawn. Set frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
+Test how quickly players find a meaningful encounter after an immediate respawn. Decide what remains available when the last firearm runs dry. Set frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
