@@ -83,7 +83,11 @@ The grapnel is a limited-range traversal action with a dedicated input. It brief
 
 ## Characters
 
-The courier, gunner, and pilot are the founding crew. Aim for about ten customizable character types, each with a recognizable base build and silhouette. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. All ten should offer a fair opening fight, regardless of which face a player prefers. Share baseline stats and melee effectiveness; use silhouette, sound, and animation to express character. Test starting kits against one another with players swapping sides and characters. A proposed roster has two opposing crews of five. Whether the characters form mirrored pairs remains open.
+The courier, gunner, and pilot are the founding crew. Aim for about ten customizable character types, each with a recognizable base build and silhouette. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. All ten should offer a fair opening fight, regardless of which face a player prefers. Share baseline stats and melee effectiveness; use silhouette, sound, and animation to express character. In free-for-all, each miner competes independently, including against members of their own crew. Every playable miner can pick up and use every gun. A given gun has the same damage, accuracy, recoil, firing cadence, and reload timing in any miner’s hands. Character-specific voices, sounds, and animations must preserve those gameplay timings.
+
+Balance the opening kits across all ten miners in free-for-all as well as across teams. For example, a slow, hard-hitting rifle and a rapid-fire gun can present different opportunities. Compare them across starting distances, missed shots, cover, and routes to the first pickup. Swap characters between players to distinguish a kit advantage from player skill.
+
+A proposed roster has two opposing crews of five. Whether the characters form mirrored pairs remains open.
 
 ## Visual direction and movement
 
