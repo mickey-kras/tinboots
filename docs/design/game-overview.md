@@ -29,7 +29,7 @@ The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how
 
 Each map defines its floor and side edges. Solid boundaries use indestructible concrete. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
 
-On floodable maps, water starts flowing when terrain destruction connects a body of water to an open passage. Digging, a bomb blast, or another change to the terrain can open that connection. Water rises gradually, giving miners time to abandon a low tunnel and climb. Heavy boots keep miners on the bottom. With ground underfoot, they can wade, slowing as depth increases. Losing footing over bottomless water is deadly. Breathing while fully submerged over solid ground remains open. Prototype submerged muzzle effects, underwater shot sounds, and whether a flamethrower should function underwater. Playtest whether a miner below the breach has time to spot an escape route before it floods.
+On floodable maps, water starts flowing when terrain destruction connects a body of water to an open passage. Digging, a bomb blast, or another change to the terrain can open that connection. Water rises gradually, giving miners time to abandon a low tunnel and climb. Heavy boots keep miners on the bottom. With ground underfoot, they can wade, slowing as depth increases. Losing footing over bottomless water is deadly. Once the miner’s head goes underwater, a short breath reserve gives them time to reach air before drowning. Tune its duration in playtests. Prototype submerged muzzle effects, underwater shot sounds, and whether a flamethrower should function underwater. Playtest whether a miner below the breach has time to spot an escape route before it floods.
 
 Ordinary falls deal no landing damage. During an exceptionally long fall the miner streaks downward like a meteor. On landing, the miner is eliminated in a cartoon splatter. With blood effects enabled, the impact leaves cartoon remains and persistent stains on nearby surfaces. A direct hit also eliminates the miner they land on. A near miss deals nonlethal damage to nearby miners. Tune the fall threshold and impact radius during playtests.
 
@@ -56,6 +56,14 @@ A player can create a match for others to join or join an official server. The f
 
 Players shoot, jump, climb, grapple, dig tunnels, harvest resources, and build bridges or structures to protect a position. Some terrain breaks readily. Some interior terrain can be breached only by a designated high-destruction weapon. Indestructible map boundaries withstand even those weapons. A placed concrete block resists ordinary gunfire and can close a passage to a miner who lacks a suitable demolition item, such as the in-game dynamite pickup.
 
+### Match end, rotation, and statistics
+
+Hosts choose a time limit, a frag limit, or both. The first enabled limit reached ends the match. In free-for-all, compare individual scores. In team deathmatch, compare team scores. If time expires with a tie for first, continue until a player or team takes the lead.
+
+Show the match scoreboard with player frags and deaths, grouped by team in team play. Then advance to the next map in the host’s ordered rotation so players can stay on the server for successive matches.
+
+Keep three views of results: the completed match, server totals for all time or a selected period, and each player’s record across matches. The player record includes matches played, frags, and deaths. These records confer no gameplay advantages.
+
 ### Spawn and resupply
 
 Every miner spawns ready to fight with a loaded basic firearm, a small supply of building or utility items, a permanent pickaxe, and a permanent grapnel. The starting firearm and supplies depend on the chosen character. The pickaxe digs and doubles as the ammo-free melee fallback: its swing must reach the opponent. Each character can carry a distinct-looking tool with equivalent melee performance. A faster digging tool is a candidate map pickup. Ammo and building blocks can run out independently, and a miner can be low on armor while still carrying useful tools. After elimination, the miner respawns immediately with their character’s starting kit. Prefer spawn points far from other active players where the map allows.
@@ -75,7 +83,7 @@ The grapnel is a limited-range traversal action with a dedicated input. It brief
 
 ## Characters
 
-The courier, gunner, and pilot are the founding crew. Aim for about ten customizable character types, each with a recognizable base build and silhouette. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. Competitive baseline stats are shared across the roster.
+The courier, gunner, and pilot are the founding crew. Aim for about ten customizable character types, each with a recognizable base build and silhouette. Document each additional miner’s silhouette, personality, and animation cues here as the design develops. All ten should offer a fair opening fight, regardless of which face a player prefers. Share baseline stats and melee effectiveness; use silhouette, sound, and animation to express character. Test starting kits against one another with players swapping sides and characters. A proposed roster has two opposing crews of five. Whether the characters form mirrored pairs remains open.
 
 ## Visual direction and movement
 
@@ -93,4 +101,4 @@ Build comedy into the physics. A fighter skids on their heels, body-checks a riv
 
 ## Decisions to make in playtests
 
-Test how quickly players find a meaningful encounter after an immediate respawn. Test the transition to the pickaxe when the last firearm runs dry. Set frag limits, match duration, and how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
+Test how quickly players find a meaningful encounter after an immediate respawn. Test the transition to the pickaxe when the last firearm runs dry. Tune recommended time and frag limits, and decide how team kills affect scoring. Test which terrain can be destroyed, how fast players can dig or build during a fight, and what resources a defensive structure costs. Use the first map to settle those rules before designing a rotation of maps around them.
