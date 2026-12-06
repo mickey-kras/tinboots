@@ -87,7 +87,13 @@ The courier, gunner, and pilot are the founding crew. Aim for about ten customiz
 
 Balance the opening kits across all ten miners in free-for-all as well as across teams. For example, a slow, hard-hitting rifle and a rapid-fire gun can present different opportunities. Compare them across starting distances, missed shots, cover, and routes to the first pickup. Swap characters between players to distinguish a kit advantage from player skill.
 
-A proposed roster has two opposing crews of five. Whether the characters form mirrored pairs remains open.
+Each crew fields a Courier, Gunner, Pilot, Surveyor, and Riveter. Opposing counterparts share starting kits and role cues. Faces, helmet details, voices, and crew emblems distinguish them.
+
+The Surveyor stands upright with narrow shoulders, a flat-brim lamp hat, and a folded brass sight behind one shoulder. A flip-down lens punctuates the run animation. Try a slow-firing precision carbine as the starting weapon.
+
+The Riveter wears a square leather apron, a raised face shield, and oversized gauntlets. Bent knees and a pocket of rattling bolts give the run a distinctive rhythm. Try a short-range scattergun and building material as the starting kit.
+
+See the [character sheets and gameplay-scale lineup](../../art/concepts/characters/).
 
 ## Visual direction and movement
 
