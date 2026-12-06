@@ -25,6 +25,13 @@ Maps span multiple screen widths and heights. Each player's camera follows their
 
 The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how a grapnel duel, a tunnel ambush, a bridge defense, and a supply drop might feel. Treat their framing, terrain proportions, HUD, and rendering as visual inspiration. Final presentation remains open.
 
+The arena encounter sketches explore four decisions during a match:
+
+- [Supply interception](../../art/concepts/gameplay-sketches/arena-encounters/supply-interception.png) — Intercept loose ammunition before it lands.
+- [Borrowed bridge](../../art/concepts/gameplay-sketches/arena-encounters/borrowed-bridge.png) — Cross a bridge built by the opposing team or dig a second route.
+- [Blocked passage](../../art/concepts/gameplay-sketches/arena-encounters/blocked-passage.png) — Use a concrete block to buy time to reach a shotgun pickup.
+- [Flood breach](../../art/concepts/gameplay-sketches/arena-encounters/flood-breach.png) — Grapple to a dry ledge as water rises in the lower passage.
+
 ### Boundaries, water, and extreme falls
 
 Each map defines its floor and side edges. Solid boundaries use indestructible concrete. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
