@@ -23,6 +23,8 @@ Mine Bombers is a reference for the way excavating terrain changes a multiplayer
 
 Maps span multiple screen widths and heights. Each player's camera follows their character horizontally and vertically. A player can build upward from a ledge, climb or grapple to a higher route, then descend into shafts and dig beneath the surface. A single encounter occupies one part of the map.
 
+The [XL map concept](../../art/concepts/gameplay-sketches/xl-map-concept.png) shows the full arena in cross-section, from the surface lake and scaffold to the pump house, ore tipper, and flooded lower tunnels.
+
 The [early gameplay sketches](../../art/concepts/gameplay-sketches/) explore how a grapnel duel, a tunnel ambush, a bridge defense, and a supply drop might feel. Treat their framing, terrain proportions, HUD, and rendering as visual inspiration. Final presentation remains open.
 
 The arena encounter sketches explore four decisions during a match:
