@@ -39,6 +39,11 @@ namespace Tinboots.Gameplay.Miner
         SpriteRenderer heldItem;
         float phase;
         float breath;
+        float lastFacing = 1f;
+        float turnUntil;
+        string view = "three_quarter";
+
+        const float TurnSeconds = 0.12f;
 
         sealed class Arm
         {
@@ -91,13 +96,21 @@ namespace Tinboots.Gameplay.Miner
                 return;
             float facing = s.Aim.x >= s.Position.x ? 1f : -1f;
             rig.transform.localScale = new Vector3(facing, 1f, 1f);
+            // Turning swings through the front view, so the body reads as rotating.
+            if (facing != lastFacing)
+                turnUntil = Time.time + TurnSeconds;
+            lastFacing = facing;
+            view = Time.time < turnUntil ? "front" : "three_quarter";
+            rig.SetView(view);
             float forwardSpeed = s.Velocity.x * facing;
             float speed01 = Mathf.Clamp01(Mathf.Abs(s.Velocity.x) / 9f);
 
             ResetBones();
             PoseLegs(s, forwardSpeed, speed01, dt);
             breath += dt;
-            torso.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(breath * 2.2f) * 1.2f - (s.Grounded ? speed01 * 7f * Mathf.Sign(forwardSpeed) : 0f));
+            // A fighter's forward lean, deeper when running toward the aim.
+            float lean = -11f - (s.Grounded ? speed01 * 6f * Mathf.Sign(forwardSpeed) : 0f);
+            torso.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(breath * 2.2f) * 1.2f + lean);
 
             Vector2 aimLocal = rig.transform.InverseTransformPoint(s.Aim);
             Vector2 shoulder = rig.transform.InverseTransformPoint(near.Upper.position);
@@ -152,12 +165,23 @@ namespace Tinboots.Gameplay.Miner
             // Run cycle: phase advances with ground speed, so feet keep pace and a backpedal
             // plays the cycle in reverse.
             phase += forwardSpeed * dt * (2f * Mathf.PI / StrideLength);
-            float swing = 34f * speed01;
+            float swing = 38f * speed01;
             float n = Mathf.Sin(phase);
             float f = Mathf.Sin(phase + Mathf.PI);
-            SetLeg(nearLeg, n * swing, -Mathf.Max(0f, Mathf.Cos(phase)) * 70f * speed01, -n * swing * 0.3f);
-            SetLeg(farLeg, f * swing, -Mathf.Max(0f, Mathf.Cos(phase + Mathf.PI)) * 70f * speed01, -f * swing * 0.3f);
-            pelvis.localPosition = pelvisRest + Vector3.up * (Mathf.Abs(Mathf.Sin(phase)) * 0.05f * speed01);
+            // Standing still is a fighting lunge: front leg forward, back leg braced behind.
+            float stance = 1f - speed01;
+            SetLeg(nearLeg,
+                n * swing + 42f * stance,
+                -Mathf.Max(0f, Mathf.Cos(phase)) * 75f * speed01 - 14f * stance,
+                -n * swing * 0.3f - 18f * stance);
+            SetLeg(farLeg,
+                f * swing - 38f * stance,
+                -Mathf.Max(0f, Mathf.Cos(phase + Mathf.PI)) * 75f * speed01 - 30f * stance,
+                -f * swing * 0.3f + 40f * stance);
+            pelvis.localPosition = pelvisRest
+                + Vector3.up * (Mathf.Abs(Mathf.Sin(phase)) * 0.06f * speed01)
+                + Vector3.down * (0.16f * stance);
+            pelvis.localRotation = Quaternion.Euler(0f, 0f, -4f * stance - 3f * speed01);
         }
 
         static void SetLeg(Leg leg, float thigh, float shin, float boot)
@@ -190,11 +214,12 @@ namespace Tinboots.Gameplay.Miner
                     bool pistol = weapon == WeaponSpec.Pistol;
                     float scale = pistol ? 0.6f : 1f;
                     // Grip and foregrip as fractions of the carbine drawing.
-                    Vector2 grip = shoulder + aimDir * (pistol ? 0.42f : 0.3f) + (Vector2)(aimRotation * new Vector3(0f, -0.08f));
+                    // Held out at shoulder height with both arms extended, as in the concept.
+                    Vector2 grip = shoulder + aimDir * (pistol ? 0.55f : 0.47f) + (Vector2)(aimRotation * new Vector3(0f, -0.04f));
                     float recoil = Mathf.Clamp01(1f - s.LastShotAge / 0.08f) * 0.05f;
                     grip -= aimDir * recoil;
                     Hold(roster.Carbine, grip, aimAngle, new Vector2(0.27f, 0.3f), scale);
-                    Vector2 foregrip = grip + (Vector2)(aimRotation * new Vector3(0.3f * scale, 0.04f));
+                    Vector2 foregrip = grip + (Vector2)(aimRotation * new Vector3(0.24f * scale, 0.03f));
                     Reach(near, grip, -1f);
                     Reach(far, pistol ? grip + aimDir * 0.05f : foregrip, -1f);
                     break;
@@ -297,14 +322,15 @@ namespace Tinboots.Gameplay.Miner
 
         void PoseFace(in State s)
         {
-            string expression = "neutral";
+            // A gun in hand means the scowl from the concept art.
+            string expression = s.Weapon != null && s.Weapon.Kind == WeaponKind.Gun ? "focused" : "neutral";
             if (s.LastHurtAge < 0.4f)
                 expression = "pain";
             else if (!s.Grounded && !s.HasRope && s.Velocity.y < -14f)
                 expression = "startled";
             else if (s.LastShotAge < 0.6f || s.SwingAge < 0.4f || s.Charge >= 0f)
                 expression = "focused";
-            rig.SetExpression(expression);
+            rig.SetExpression(expression, view);
         }
     }
 }

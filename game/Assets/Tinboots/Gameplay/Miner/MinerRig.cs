@@ -60,7 +60,11 @@ namespace Tinboots.Gameplay.Miner
 
         public SpriteRenderer SlotRenderer(string name) => slotLookup.TryGetValue(name, out var r) ? r : null;
 
-        /// <summary>Swaps a slot to one of its drawn variants, such as eyes to "startled".</summary>
+        /// <summary>
+        /// Swaps a slot to one of its drawn variants, such as eyes to "startled", in a given
+        /// view (side, three_quarter or front). Falls back to the side view when the artist
+        /// didn't draw that view for this slot.
+        /// </summary>
         public void SetVariant(string slot, string variant, string view = "side")
         {
             string key = variant + "|" + view;
@@ -69,23 +73,37 @@ namespace Tinboots.Gameplay.Miner
             var renderer = SlotRenderer(slot);
             if (renderer == null)
                 return;
-            foreach (var v in Variants)
-            {
-                if (v.Slot != slot || v.Name != variant || v.View != view)
-                    continue;
-                renderer.sprite = v.Sprite;
-                renderer.transform.localPosition = v.LocalPosition;
-                current[slot] = key;
+            Variant match = Find(slot, variant, view) ?? Find(slot, variant, "side");
+            if (match == null)
                 return;
-            }
+            renderer.sprite = match.Sprite;
+            renderer.transform.localPosition = match.LocalPosition;
+            current[slot] = key;
+        }
+
+        Variant Find(string slot, string variant, string view)
+        {
+            foreach (var v in Variants)
+                if (v.Slot == slot && v.Name == variant && v.View == view)
+                    return v;
+            return null;
         }
 
         /// <summary>Sets an expression on the eyes, brows and mouth together.</summary>
-        public void SetExpression(string expression)
+        public void SetExpression(string expression, string view = "side")
         {
-            SetVariant("eyes", expression);
-            SetVariant("brows", expression);
-            SetVariant("mouth", expression);
+            SetVariant("eyes", expression, view);
+            SetVariant("brows", expression, view);
+            SetVariant("mouth", expression, view);
         }
+
+        /// <summary>Turns the head, hair, helmet, torso and pelvis to a drawn view.</summary>
+        public void SetView(string view)
+        {
+            foreach (var slot in ViewSlots)
+                SetVariant(slot, "base", view);
+        }
+
+        static readonly string[] ViewSlots = { "head", "hair", "helmet", "helmet_lamp", "torso", "pelvis" };
     }
 }
