@@ -25,4 +25,4 @@ Commit Unity-generated `.meta` files alongside their assets. Apply Unity ignore 
 
 ## Terrain sandbox
 
-Open `game/` in Unity Hub, then open `Assets/Tinboots/Scenes/Sandbox.unity`. To regenerate the scene, choose **Tinboots > Build Sandbox Scene**. Enter Play mode and choose **Host**. To test with a second player, activate the `TwoPlayerSandbox` Play Mode Scenario in `Assets/Tinboots/Networking/`, start it, and choose **Join** in the second player's window.
+Open `game/` in Unity Hub, then open `Assets/Tinboots/Scenes/Sandbox.unity`. To regenerate the scene, choose **Tinboots > Build Sandbox Scene**. Play Mode Scenarios in `Assets/Tinboots/Networking/` choose who plays: activate `SoloSandbox` to play alone, or `TwoPlayerSandbox` to add a second player window. Enter Play mode and choose **Host**, and in the second player's window choose **Join**. Press F1 in the game for the controls.
