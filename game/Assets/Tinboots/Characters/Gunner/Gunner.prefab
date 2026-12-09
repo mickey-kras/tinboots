@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 46585682774760747}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.0349316406, y: 0.441123047, z: 0}
+  m_LocalPosition: {x: -0.0497314453, y: 0.416787109, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -63,7 +63,7 @@ Transform:
   m_GameObject: {fileID: 624031230658157285}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.264243164, y: 0.210683594, z: 0}
+  m_LocalPosition: {x: 0.279042969, y: 0.235019531, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -846,7 +846,7 @@ Transform:
   m_GameObject: {fileID: 2868332305702236615}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.253989258, y: -0.00123046875, z: 0}
+  m_LocalPosition: {x: 0.268789062, y: 0.0231054687, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1154,7 +1154,7 @@ Transform:
   m_GameObject: {fileID: 3573050852294420674}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.0208837891, y: 0.29644043, z: 0}
+  m_LocalPosition: {x: 0.0356835937, y: 0.320776367, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1413,297 +1413,297 @@ MonoBehaviour:
     Name: base
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 81b09d3f879ef4f7d9c13aa1b5d7bbf5, type: 3}
-    LocalPosition: {x: 0.0711279297, y: 0.114980469}
+    LocalPosition: {x: 0.0859277344, y: 0.139316406}
   - Slot: head
     Name: base
     View: front
     Sprite: {fileID: 21300000, guid: f5b67e02daf264189a4a5ee447b6da58, type: 3}
-    LocalPosition: {x: 0.0437841797, y: 0.114980469}
+    LocalPosition: {x: 0.0585839844, y: 0.139316406}
   - Slot: hair
     Name: base
     View: side
     Sprite: {fileID: 21300000, guid: 1699d1f8172024f10a01d6b8e41044bf, type: 3}
-    LocalPosition: {x: 0.0677099609, y: 0.114980469}
+    LocalPosition: {x: 0.0825097656, y: 0.139316406}
   - Slot: hair
     Name: base
     View: front
     Sprite: {fileID: 21300000, guid: b6d1c3c94056a4e8f9efebea39d9d355, type: 3}
-    LocalPosition: {x: 0.0437841797, y: 0.114980469}
+    LocalPosition: {x: 0.0585839844, y: 0.139316406}
   - Slot: hair
     Name: base
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 0a2a0fa1440ee4ee5be2e817cfd3b3f8, type: 3}
-    LocalPosition: {x: 0.0711279297, y: 0.114980469}
+    LocalPosition: {x: 0.0859277344, y: 0.139316406}
   - Slot: eyes
     Name: neutral
     View: side
     Sprite: {fileID: 21300000, guid: b7eda71ecb9c5431dac1537833178923, type: 3}
-    LocalPosition: {x: 0.265952148, y: 0.154287109}
+    LocalPosition: {x: 0.280751953, y: 0.178623047}
   - Slot: eyes
     Name: focused
     View: side
     Sprite: {fileID: 21300000, guid: 0e6191398246744e48e401ffb89e0c05, type: 3}
-    LocalPosition: {x: 0.265952148, y: 0.154287109}
+    LocalPosition: {x: 0.280751953, y: 0.178623047}
   - Slot: eyes
     Name: startled
     View: side
     Sprite: {fileID: 21300000, guid: 59b993c5e904d48dbaee41849e18fedf, type: 3}
-    LocalPosition: {x: 0.265952148, y: 0.154287109}
+    LocalPosition: {x: 0.280751953, y: 0.178623047}
   - Slot: eyes
     Name: pain
     View: side
     Sprite: {fileID: 21300000, guid: 1f9f3de820efc40488ffcd05ec8375ed, type: 3}
-    LocalPosition: {x: 0.265952148, y: 0.154287109}
+    LocalPosition: {x: 0.280751953, y: 0.178623047}
   - Slot: eyes
     Name: laugh
     View: side
     Sprite: {fileID: 21300000, guid: 156256f44cb7f40a78aebc5889067bbe, type: 3}
-    LocalPosition: {x: 0.265952148, y: 0.154287109}
+    LocalPosition: {x: 0.280751953, y: 0.178623047}
   - Slot: eyes
     Name: dead
     View: side
     Sprite: {fileID: 21300000, guid: 057912cdd6e8b4da1b46afd6aad128c3, type: 3}
-    LocalPosition: {x: 0.265952148, y: 0.154287109}
+    LocalPosition: {x: 0.280751953, y: 0.178623047}
   - Slot: eyes
     Name: neutral
     View: front
     Sprite: {fileID: 21300000, guid: 59debf8f55240496eb1371a859f8f959, type: 3}
-    LocalPosition: {x: 0.0489111328, y: 0.137197266}
+    LocalPosition: {x: 0.0637109375, y: 0.161533203}
   - Slot: eyes
     Name: focused
     View: front
     Sprite: {fileID: 21300000, guid: 1ebc114bd34d743208beeaa666444449, type: 3}
-    LocalPosition: {x: 0.0489111328, y: 0.137197266}
+    LocalPosition: {x: 0.0637109375, y: 0.161533203}
   - Slot: eyes
     Name: startled
     View: front
     Sprite: {fileID: 21300000, guid: 2540b3fb39a074ff994733a78a4ed23f, type: 3}
-    LocalPosition: {x: 0.0489111328, y: 0.137197266}
+    LocalPosition: {x: 0.0637109375, y: 0.161533203}
   - Slot: eyes
     Name: pain
     View: front
     Sprite: {fileID: 21300000, guid: 01f40bca3359e42e3a367a1aaceddeba, type: 3}
-    LocalPosition: {x: 0.0489111328, y: 0.137197266}
+    LocalPosition: {x: 0.0637109375, y: 0.161533203}
   - Slot: eyes
     Name: laugh
     View: front
     Sprite: {fileID: 21300000, guid: b78acb559870246b48d3a026792d9897, type: 3}
-    LocalPosition: {x: 0.0489111328, y: 0.137197266}
+    LocalPosition: {x: 0.0637109375, y: 0.161533203}
   - Slot: eyes
     Name: dead
     View: front
     Sprite: {fileID: 21300000, guid: 518b1b7f0e46b4b50ae8472863b23151, type: 3}
-    LocalPosition: {x: 0.0489111328, y: 0.137197266}
+    LocalPosition: {x: 0.0637109375, y: 0.161533203}
   - Slot: eyes
     Name: neutral
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 47d2366f4caf04d3f9611b410d1b9ade, type: 3}
-    LocalPosition: {x: 0.141196289, y: 0.116689453}
+    LocalPosition: {x: 0.155996094, y: 0.141025391}
   - Slot: eyes
     Name: focused
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 1d05fd096a6414e249f3338138e3b4cc, type: 3}
-    LocalPosition: {x: 0.141196289, y: 0.116689453}
+    LocalPosition: {x: 0.155996094, y: 0.141025391}
   - Slot: eyes
     Name: startled
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 84831a20a37de439fb78d3fa55ac5983, type: 3}
-    LocalPosition: {x: 0.141196289, y: 0.116689453}
+    LocalPosition: {x: 0.155996094, y: 0.141025391}
   - Slot: eyes
     Name: pain
     View: three_quarter
     Sprite: {fileID: 21300000, guid: fd41fc179ecf747d38103f4074d8a4e2, type: 3}
-    LocalPosition: {x: 0.141196289, y: 0.116689453}
+    LocalPosition: {x: 0.155996094, y: 0.141025391}
   - Slot: eyes
     Name: laugh
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 91d198b3b1a854a42b299c5b4d316f49, type: 3}
-    LocalPosition: {x: 0.141196289, y: 0.116689453}
+    LocalPosition: {x: 0.155996094, y: 0.141025391}
   - Slot: eyes
     Name: dead
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 9e0c87811d3dd4f1ea6f9a1bcc0b82f2, type: 3}
-    LocalPosition: {x: 0.141196289, y: 0.116689453}
+    LocalPosition: {x: 0.155996094, y: 0.141025391}
   - Slot: brows
     Name: neutral
     View: side
     Sprite: {fileID: 21300000, guid: 07b1306bf46904a6e9a415f8affd2bfc, type: 3}
-    LocalPosition: {x: 0.264243164, y: 0.210683594}
+    LocalPosition: {x: 0.279042969, y: 0.235019531}
   - Slot: brows
     Name: focused
     View: side
     Sprite: {fileID: 21300000, guid: 4780c9fc2d13b4776a5d2048a5a9d761, type: 3}
-    LocalPosition: {x: 0.264243164, y: 0.224355469}
+    LocalPosition: {x: 0.279042969, y: 0.248691406}
   - Slot: brows
     Name: startled
     View: side
     Sprite: {fileID: 21300000, guid: 7232f61d97daf4aa58c46b71f5e9ef74, type: 3}
-    LocalPosition: {x: 0.264243164, y: 0.224355469}
+    LocalPosition: {x: 0.279042969, y: 0.248691406}
   - Slot: brows
     Name: pain
     View: side
     Sprite: {fileID: 21300000, guid: 74a1facbddb4445b38dab1dcda6a7938, type: 3}
-    LocalPosition: {x: 0.264243164, y: 0.224355469}
+    LocalPosition: {x: 0.279042969, y: 0.248691406}
   - Slot: brows
     Name: laugh
     View: side
     Sprite: {fileID: 21300000, guid: 1a4f9d5a2567349c49b434b86477b5ae, type: 3}
-    LocalPosition: {x: 0.264243164, y: 0.224355469}
+    LocalPosition: {x: 0.279042969, y: 0.248691406}
   - Slot: brows
     Name: dead
     View: side
     Sprite: {fileID: 21300000, guid: 80167c605e134468684870183bdb6201, type: 3}
-    LocalPosition: {x: 0.264243164, y: 0.224355469}
+    LocalPosition: {x: 0.279042969, y: 0.248691406}
   - Slot: brows
     Name: neutral
     View: front
     Sprite: {fileID: 21300000, guid: cf834b7499c074015b42ee1e4e282b1b, type: 3}
-    LocalPosition: {x: 0.0506201172, y: 0.212392578}
+    LocalPosition: {x: 0.0654199219, y: 0.236728516}
   - Slot: brows
     Name: focused
     View: front
     Sprite: {fileID: 21300000, guid: 0416c1ca58e474ef49fe41449ab42ab5, type: 3}
-    LocalPosition: {x: 0.0506201172, y: 0.212392578}
+    LocalPosition: {x: 0.0654199219, y: 0.236728516}
   - Slot: brows
     Name: startled
     View: front
     Sprite: {fileID: 21300000, guid: 48d91731136564e27a93d5e05fe70ab9, type: 3}
-    LocalPosition: {x: 0.0506201172, y: 0.212392578}
+    LocalPosition: {x: 0.0654199219, y: 0.236728516}
   - Slot: brows
     Name: pain
     View: front
     Sprite: {fileID: 21300000, guid: 4e0655f6739f44ac1b5d5d5726075059, type: 3}
-    LocalPosition: {x: 0.0506201172, y: 0.212392578}
+    LocalPosition: {x: 0.0654199219, y: 0.236728516}
   - Slot: brows
     Name: laugh
     View: front
     Sprite: {fileID: 21300000, guid: c0ed1c811acfb41549c6da7d20062630, type: 3}
-    LocalPosition: {x: 0.0506201172, y: 0.212392578}
+    LocalPosition: {x: 0.0654199219, y: 0.236728516}
   - Slot: brows
     Name: dead
     View: front
     Sprite: {fileID: 21300000, guid: 29a25143b2af34b99b8a0a9e51727ca3, type: 3}
-    LocalPosition: {x: 0.0506201172, y: 0.212392578}
+    LocalPosition: {x: 0.0654199219, y: 0.236728516}
   - Slot: brows
     Name: neutral
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 4d5094cf7416642a68e024af5bb24365, type: 3}
-    LocalPosition: {x: 0.142905273, y: 0.19359375}
+    LocalPosition: {x: 0.157705078, y: 0.217929687}
   - Slot: brows
     Name: focused
     View: three_quarter
     Sprite: {fileID: 21300000, guid: faf433b0437bc429a98f89d3b9b7ece3, type: 3}
-    LocalPosition: {x: 0.142905273, y: 0.19359375}
+    LocalPosition: {x: 0.157705078, y: 0.217929687}
   - Slot: brows
     Name: startled
     View: three_quarter
     Sprite: {fileID: 21300000, guid: b2c9c7ae4806043aaaa1c6fd7a183c4b, type: 3}
-    LocalPosition: {x: 0.142905273, y: 0.19359375}
+    LocalPosition: {x: 0.157705078, y: 0.217929687}
   - Slot: brows
     Name: pain
     View: three_quarter
     Sprite: {fileID: 21300000, guid: fe7b0bd0cc6a245f89fff9a7f844aeab, type: 3}
-    LocalPosition: {x: 0.142905273, y: 0.19359375}
+    LocalPosition: {x: 0.157705078, y: 0.217929687}
   - Slot: brows
     Name: laugh
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 3343f76c6bbc94f4594f2e52bfc4b15d, type: 3}
-    LocalPosition: {x: 0.142905273, y: 0.19359375}
+    LocalPosition: {x: 0.157705078, y: 0.217929687}
   - Slot: brows
     Name: dead
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 8d04299a773ac4d749078ec51e34d2dd, type: 3}
-    LocalPosition: {x: 0.142905273, y: 0.19359375}
+    LocalPosition: {x: 0.157705078, y: 0.217929687}
   - Slot: mouth
     Name: neutral
     View: side
     Sprite: {fileID: 21300000, guid: 98001dc278daa47748750c251247054a, type: 3}
-    LocalPosition: {x: 0.253989258, y: -0.00123046875}
+    LocalPosition: {x: 0.268789062, y: 0.0231054687}
   - Slot: mouth
     Name: focused
     View: side
     Sprite: {fileID: 21300000, guid: fc433c23d3c904a2abe52a596b976afd, type: 3}
-    LocalPosition: {x: 0.253989258, y: -0.00123046875}
+    LocalPosition: {x: 0.268789062, y: 0.0231054687}
   - Slot: mouth
     Name: startled
     View: side
     Sprite: {fileID: 21300000, guid: a59c06483ba7a40df9c9fbda9cb4d6c2, type: 3}
-    LocalPosition: {x: 0.255698242, y: -0.0234472656}
+    LocalPosition: {x: 0.270498047, y: 0.000888671875}
   - Slot: mouth
     Name: pain
     View: side
     Sprite: {fileID: 21300000, guid: fcb69f44a431a4a729d3b7b539023540, type: 3}
-    LocalPosition: {x: 0.255698242, y: -0.0234472656}
+    LocalPosition: {x: 0.270498047, y: 0.000888671875}
   - Slot: mouth
     Name: laugh
     View: side
     Sprite: {fileID: 21300000, guid: 5e68123f8979b40eca1ec37fcaf703fc, type: 3}
-    LocalPosition: {x: 0.255698242, y: -0.0234472656}
+    LocalPosition: {x: 0.270498047, y: 0.000888671875}
   - Slot: mouth
     Name: dead
     View: side
     Sprite: {fileID: 21300000, guid: 3feac53c7c2bd48f0a0dc1b6f1e516e8, type: 3}
-    LocalPosition: {x: 0.255698242, y: -0.0234472656}
+    LocalPosition: {x: 0.270498047, y: 0.000888671875}
   - Slot: mouth
     Name: neutral
     View: front
     Sprite: {fileID: 21300000, guid: 565e6c1f3ed214996bef70d9cead5a7f, type: 3}
-    LocalPosition: {x: 0.0403662109, y: -0.0319921875}
+    LocalPosition: {x: 0.0551660156, y: -0.00765625}
   - Slot: mouth
     Name: focused
     View: front
     Sprite: {fileID: 21300000, guid: 018e34e78218f415ca29496ce266c769, type: 3}
-    LocalPosition: {x: 0.0403662109, y: -0.0319921875}
+    LocalPosition: {x: 0.0551660156, y: -0.00765625}
   - Slot: mouth
     Name: startled
     View: front
     Sprite: {fileID: 21300000, guid: f5652a3b3dbb04df3a8dfb4c46b5c57f, type: 3}
-    LocalPosition: {x: 0.0403662109, y: -0.0507910156}
+    LocalPosition: {x: 0.0551660156, y: -0.0264550781}
   - Slot: mouth
     Name: pain
     View: front
     Sprite: {fileID: 21300000, guid: 4bb9855e2fe86468d8fd554f4b0f05ba, type: 3}
-    LocalPosition: {x: 0.0403662109, y: -0.0507910156}
+    LocalPosition: {x: 0.0551660156, y: -0.0264550781}
   - Slot: mouth
     Name: laugh
     View: front
     Sprite: {fileID: 21300000, guid: abea821c5086e448c935dbff1993fce0, type: 3}
-    LocalPosition: {x: 0.0403662109, y: -0.0507910156}
+    LocalPosition: {x: 0.0551660156, y: -0.0264550781}
   - Slot: mouth
     Name: dead
     View: front
     Sprite: {fileID: 21300000, guid: 054409e16332c4876ab033ec24756c03, type: 3}
-    LocalPosition: {x: 0.0403662109, y: -0.0507910156}
+    LocalPosition: {x: 0.0551660156, y: -0.0264550781}
   - Slot: mouth
     Name: neutral
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 63a1312bc637d413394f1674aaaef3dc, type: 3}
-    LocalPosition: {x: 0.142905273, y: -0.0319921875}
+    LocalPosition: {x: 0.157705078, y: -0.00765625}
   - Slot: mouth
     Name: focused
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 5ac5c57126c0d4c758d1336e8d620345, type: 3}
-    LocalPosition: {x: 0.142905273, y: -0.0319921875}
+    LocalPosition: {x: 0.157705078, y: -0.00765625}
   - Slot: mouth
     Name: startled
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 96ab4b32ebd564a0089c0c6c1d369465, type: 3}
-    LocalPosition: {x: 0.142905273, y: -0.0507910156}
+    LocalPosition: {x: 0.157705078, y: -0.0264550781}
   - Slot: mouth
     Name: pain
     View: three_quarter
     Sprite: {fileID: 21300000, guid: 087577f9565284a119c84c2bd1d597b8, type: 3}
-    LocalPosition: {x: 0.142905273, y: -0.0507910156}
+    LocalPosition: {x: 0.157705078, y: -0.0264550781}
   - Slot: mouth
     Name: laugh
     View: three_quarter
     Sprite: {fileID: 21300000, guid: d2b9ee19075d841c4807950d8193a53f, type: 3}
-    LocalPosition: {x: 0.142905273, y: -0.0507910156}
+    LocalPosition: {x: 0.157705078, y: -0.0264550781}
   - Slot: mouth
     Name: dead
     View: three_quarter
     Sprite: {fileID: 21300000, guid: f9bcc460a606e481aa8a29b1716e9a26, type: 3}
-    LocalPosition: {x: 0.142905273, y: -0.0507910156}
+    LocalPosition: {x: 0.157705078, y: -0.0264550781}
   - Slot: helmet
     Name: base
     View: side
@@ -2399,7 +2399,7 @@ Transform:
   m_GameObject: {fileID: 4503911721870862913}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.265952148, y: 0.154287109, z: 0}
+  m_LocalPosition: {x: 0.280751953, y: 0.178623047, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2582,7 +2582,7 @@ Transform:
   m_GameObject: {fileID: 5218331598898577566}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.0633691406, y: -0.102402344, z: 0}
+  m_LocalPosition: {x: -0.06890625, y: -0.107836914, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2925,7 +2925,7 @@ Transform:
   m_GameObject: {fileID: 6124166552191763925}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.0677099609, y: 0.114980469, z: 0}
+  m_LocalPosition: {x: 0.0825097656, y: 0.139316406, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3330,7 +3330,7 @@ Transform:
   m_GameObject: {fileID: 8787320655036675122}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.312197266, y: 0.235908203, z: 0}
+  m_LocalPosition: {x: -0.306660156, y: 0.241342773, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
