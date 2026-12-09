@@ -33,6 +33,13 @@ namespace Tinboots.Gameplay.Miner
         [Tooltip("Upward speed kept when W is released early, for short hops.")]
         [SerializeField] float jumpCutFactor = 0.5f;
 
+        [Header("Falling")]
+        [Tooltip("Downward speed, in metres per second, above which a landing is fatal. About a 22 m drop.")]
+        [SerializeField] float fatalFallSpeed = 36f;
+
+        [Tooltip("Downward speed at which the miner starts to streak like a meteor.")]
+        [SerializeField] float meteorSpeed = 28f;
+
         [Header("Body")]
         [SerializeField] float standHeight = 1.75f;
         [SerializeField] float crouchHeight = 1.1f;
@@ -54,6 +61,7 @@ namespace Tinboots.Gameplay.Miner
         bool rising;
         bool placed;
         float submersion;
+        float fallSpeed;
         float waitForOthersUntil;
 
         /// <summary>The miner this machine controls, if any.</summary>
@@ -68,6 +76,9 @@ namespace Tinboots.Gameplay.Miner
 
         /// <summary>How much of the miner is under water, 0 to 1.</summary>
         public float Submersion => submersion;
+
+        /// <summary>Downward speed above which a fall streaks like a meteor.</summary>
+        public float MeteorSpeed => meteorSpeed;
 
         /// <summary>Shoulder height, where tools and the rope attach.</summary>
         public Vector2 Shoulder => (Vector2)transform.position + Vector2.up * (Crouched ? 0.05f : 0.35f);
@@ -144,6 +155,7 @@ namespace Tinboots.Gameplay.Miner
 
             bool roped = rope != null && rope.IsAttached;
             UpdateCrouch(commands.Crouch && !roped);
+            TrackFall(roped);
 
             if (roped)
             {
@@ -174,6 +186,28 @@ namespace Tinboots.Gameplay.Miner
             if (idleOnGround)
                 velocity.y = 0f;
             body.linearVelocity = velocity;
+        }
+
+        /// <summary>A long fall onto ground is fatal. Water, a rope or a ledge catch the miner.</summary>
+        void TrackFall(bool roped)
+        {
+            if (roped || submersion > 0.3f)
+            {
+                fallSpeed = 0f;
+                return;
+            }
+            if (!Grounded)
+            {
+                fallSpeed = Mathf.Min(fallSpeed, body.linearVelocity.y);
+                return;
+            }
+            if (fallSpeed < -fatalFallSpeed)
+            {
+                var health = GetComponent<MinerHealth>();
+                if (health != null)
+                    health.ReportHardLanding(transform.position);
+            }
+            fallSpeed = 0f;
         }
 
         float Horizontal(float vx)
@@ -248,6 +282,9 @@ namespace Tinboots.Gameplay.Miner
             if (terrain == null)
                 terrain = FindAnyObjectByType<TerrainNetwork>();
             if (terrain == null || !terrain.Ready)
+                return;
+            // Wait for the water to arrive too, so the spawn point can avoid it.
+            if (Time.time < waitForOthersUntil + 1.5f && (WaterNetwork.Instance == null || WaterNetwork.Instance.Grid == null || Time.time < waitForOthersUntil - 0.9f))
                 return;
             // Wait briefly for other miners to be placed, so we spawn away from where they are.
             if (Time.time < waitForOthersUntil)

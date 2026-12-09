@@ -97,7 +97,7 @@ namespace Tinboots.UI
             }
             else
             {
-                row.Add(Name("  blew it"));
+                row.Add(Name(weapon == MinerHealth.FallWeapon ? "  hit the ground" : weapon == MinerHealth.DrownWeapon ? "  drowned" : "  blew it"));
             }
             if (headshot)
             {

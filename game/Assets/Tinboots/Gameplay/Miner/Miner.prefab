@@ -54,7 +54,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 179456688
+  GlobalObjectIdHash: 3489516463
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -239,6 +239,8 @@ MonoBehaviour:
   coyoteTime: 0.1
   jumpBuffer: 0.12
   jumpCutFactor: 0.5
+  fatalFallSpeed: 36
+  meteorSpeed: 28
   standHeight: 1.75
   crouchHeight: 1.1
 --- !u!114 &7223993945630174675

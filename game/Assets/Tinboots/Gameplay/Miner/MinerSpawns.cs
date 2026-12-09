@@ -1,4 +1,5 @@
 using Tinboots.Gameplay.Terrain;
+using Tinboots.Gameplay.Water;
 using UnityEngine;
 
 namespace Tinboots.Gameplay.Miner
@@ -11,6 +12,7 @@ namespace Tinboots.Gameplay.Miner
         public static Vector2 Choose(TerrainGrid grid, MinerMotor self, float height)
         {
             var others = Object.FindObjectsByType<MinerMotor>();
+            var water = WaterNetwork.Instance != null ? WaterNetwork.Instance.Grid : null;
             Vector2 best = Vector2.zero;
             float bestScore = float.NegativeInfinity;
             for (int i = 0; i < Candidates; i++)
@@ -25,6 +27,9 @@ namespace Tinboots.Gameplay.Miner
                     if (other != self && other.IsSpawned)
                         nearest = Mathf.Min(nearest, Vector2.Distance(other.transform.position, spot));
                 float score = nearest + Random.value * 2f;
+                // Never start a miner under water if there's dry ground to pick instead.
+                if (water != null && water.Submersion(spot, height) > 0f)
+                    score -= 10000f;
                 if (score > bestScore)
                 {
                     bestScore = score;

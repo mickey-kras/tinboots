@@ -38,6 +38,7 @@ namespace Tinboots.Gameplay.Miner
         Vector2 lastPosition;
         Vector2 velocity;
         float lastHurtTime = float.NegativeInfinity;
+        bool wasWet;
         LineRenderer ghost;
         SpriteRenderer bodyRenderer;
         SpriteRenderer lampRenderer;
@@ -130,6 +131,19 @@ namespace Tinboots.Gameplay.Miner
 
         void Update()
         {
+            float fall = IsOwner ? motor.Body.linearVelocity.y : velocity.y;
+            if (fall < -motor.MeteorSpeed && Tinboots.Gameplay.Terrain.TerrainHitFx.Instance != null)
+            {
+                // Streaking down like a meteor: a trail of flame and soot above the head.
+                var fx = Tinboots.Gameplay.Terrain.TerrainHitFx.Instance;
+                fx.Burst((Vector2)transform.position + Vector2.up * 0.9f, Vector2.up, new Color(1f, 0.6f, 0.2f), 3, 4f, 0.09f, 50f, 0.15f, 0.4f);
+                fx.Burst((Vector2)transform.position + Vector2.up * 1.1f, Vector2.up, new Color(0.2f, 0.18f, 0.17f), 1, 2f, 0.16f, 40f, 0.3f, 0.7f);
+            }
+            var water = Water.WaterNetwork.Instance != null ? Water.WaterNetwork.Instance.Grid : null;
+            bool wet = water != null && water.IsWater((Vector2)transform.position + Vector2.up * 0.1f);
+            if (wet != wasWet && Tinboots.Gameplay.Terrain.TerrainHitFx.Instance != null && Mathf.Abs(velocity.y) > 2f)
+                Tinboots.Gameplay.Terrain.TerrainHitFx.Instance.Burst((Vector2)transform.position + Vector2.up * 0.1f, Vector2.up, new Color(0.78f, 0.93f, 0.96f), 18, 5f, 0.06f, 80f, 0.3f, 0.8f);
+            wasWet = wet;
             Vector2 position = transform.position;
             if (Time.deltaTime > 0f)
                 velocity = Vector2.Lerp(velocity, (position - lastPosition) / Time.deltaTime, 0.35f);

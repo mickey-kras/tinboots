@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Structures;
 using Tinboots.Gameplay.Terrain;
+using Tinboots.Gameplay.Water;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -48,6 +49,7 @@ namespace Tinboots.Gameplay.Weapons
             public float EndsAt;
             public bool Stopped;
             public readonly HashSet<Collider2D> HitCorpses = new HashSet<Collider2D>();
+            public bool Wet;
         }
 
         readonly List<Round> rounds = new List<Round>();
@@ -143,6 +145,16 @@ namespace Tinboots.Gameplay.Weapons
                 {
                     round.Position = next;
                     round.Velocity += gravity * remaining;
+                    var water = WaterNetwork.Instance != null ? WaterNetwork.Instance.Grid : null;
+                    if (water != null && water.IsWater(round.Position))
+                    {
+                        // Water stops a round within a metre or two.
+                        float drag = Mathf.Pow(0.9f, remaining / Time.fixedDeltaTime);
+                        round.Velocity *= drag;
+                        round.Energy -= Mathf.RoundToInt(8f * remaining / Time.fixedDeltaTime);
+                        if (round.Energy <= 0 || round.Velocity.sqrMagnitude < 25f)
+                            return false;
+                    }
                     return InsideWorld(round.Position);
                 }
 
@@ -378,6 +390,7 @@ namespace Tinboots.Gameplay.Weapons
                     tracer.Position += tracer.Velocity * dt + 0.5f * dt * dt * gravity;
                     tracer.Velocity += gravity * dt;
                     HitCorpses(tracer, before);
+                    Splash(tracer);
                 }
                 // A short streak behind the round, never reaching back past where it started.
                 Vector2 tail = tracer.Position - tracer.Velocity.normalized * Mathf.Min(2.5f, tracer.Velocity.magnitude * 0.012f);
@@ -393,6 +406,16 @@ namespace Tinboots.Gameplay.Weapons
                 Recycle(tracers[id].Line);
                 tracers.Remove(id);
             }
+        }
+
+        /// <summary>A round entering water throws up a small splash.</summary>
+        static void Splash(Tracer tracer)
+        {
+            var water = WaterNetwork.Instance != null ? WaterNetwork.Instance.Grid : null;
+            bool wet = water != null && water.IsWater(tracer.Position);
+            if (wet && !tracer.Wet && TerrainHitFx.Instance != null)
+                TerrainHitFx.Instance.Burst(tracer.Position, Vector2.up, new Color(0.78f, 0.93f, 0.96f), 8, 4.5f, 0.045f, 60f, 0.25f, 0.6f);
+            tracer.Wet = wet;
         }
 
         /// <summary>Bodies are local decoration, so each machine checks its own tracers against them.</summary>

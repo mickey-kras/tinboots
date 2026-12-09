@@ -47,6 +47,12 @@ namespace Tinboots.Gameplay.Miner
         /// <summary>A weapon id meaning "no weapon", for self-eliminations.</summary>
         public const byte NoWeapon = 255;
 
+        /// <summary>A weapon id meaning "fell from too high", for the kill feed.</summary>
+        public const byte FallWeapon = 254;
+
+        /// <summary>A weapon id meaning "ran out of breath", for the kill feed.</summary>
+        public const byte DrownWeapon = 253;
+
         /// <summary>Raised on every machine for each elimination: killer, victim, headshot, weapon id.</summary>
         public static event Action<ulong, ulong, bool, byte> Eliminated;
 
@@ -85,7 +91,7 @@ namespace Tinboots.Gameplay.Miner
                     if (drownTimer >= 0.4f)
                     {
                         drownTimer = 0f;
-                        ApplyDamage(10, OwnerClientId, head, Vector2.up, false, NoWeapon);
+                        ApplyDamage(10, OwnerClientId, head, Vector2.up, false, DrownWeapon);
                     }
                 }
             }
@@ -131,6 +137,37 @@ namespace Tinboots.Gameplay.Miner
             if (health.Value == 0)
                 Eliminate(attacker, headshot, weapon, direction);
             return damage;
+        }
+
+        /// <summary>Owner: this miner just landed after an exceptionally long fall.</summary>
+        public void ReportHardLanding(Vector2 at) => HardLandingRpc(at);
+
+        /// <summary>
+        /// The fall kills the faller in a splatter. Anyone under them dies too, and anyone close
+        /// is hurt and thrown clear.
+        /// </summary>
+        [Rpc(SendTo.Server)]
+        void HardLandingRpc(Vector2 at)
+        {
+            if (health.Value <= 0 || Vector2.Distance(at, transform.position) > 3f)
+                return;
+            foreach (var other in FindObjectsByType<MinerHealth>())
+            {
+                if (other == this || other.Health <= 0)
+                    continue;
+                float distance = Vector2.Distance(other.transform.position, at);
+                Vector2 away = ((Vector2)other.transform.position - at).normalized;
+                if (distance < 1f)
+                    other.ApplyDamage(other.Health, OwnerClientId, other.transform.position, Vector2.down, false, FallWeapon);
+                else if (distance < 3.5f)
+                {
+                    float scale = 1f - distance / 3.5f;
+                    other.ApplyDamage(Mathf.Max(1, Mathf.RoundToInt(45f * scale)), OwnerClientId, other.transform.position, away, false, FallWeapon);
+                    other.GetComponent<MinerMotor>().Knockback((away + Vector2.up * 0.5f).normalized * (12f * scale));
+                }
+            }
+            health.Value = 0;
+            Eliminate(OwnerClientId, false, FallWeapon, Vector2.up);
         }
 
         /// <summary>Server only. Kills the miner outright, as if by its own hand.</summary>
@@ -185,11 +222,16 @@ namespace Tinboots.Gameplay.Miner
         [Rpc(SendTo.Everyone)]
         void EliminatedRpc(ulong attacker, bool headshot, byte weapon, Vector2 at, Vector2 direction)
         {
+            bool splat = weapon == FallWeapon;
             var view = GetComponent<MinerView>();
-            if (view != null)
+            if (view != null && !splat)
                 view.LeaveCorpse(direction, headshot, weapon);
             if (BloodSystem.Instance != null)
-                BloodSystem.Instance.Spray(at + Vector2.up * 0.5f, Vector2.up, 70, 6.5f, 360f);
+            {
+                BloodSystem.Instance.Spray(at + Vector2.up * 0.5f, Vector2.up, splat ? 220 : 70, splat ? 9f : 6.5f, 360f);
+                if (splat)
+                    BloodSystem.Instance.Spray(at, Vector2.up, 120, 5f, 160f);
+            }
             Eliminated?.Invoke(attacker, OwnerClientId, headshot, weapon);
         }
 
