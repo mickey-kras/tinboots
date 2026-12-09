@@ -10,13 +10,15 @@ Tinboots is a fast 2D arena slasher-shooter where cartoon miners fight over grou
 - **Grounded projectile behavior.** Travel time, drop, recoil, penetration, and ricochet give materials and cover distinct behavior. For the machine gun, a deliberate single shot is more precise than a sustained burst. In the surreal cartoon world, impacts should still communicate whether a round stopped, passed through, or ricocheted.
 - **Warm-lamp slapstick.** Hand-inked miners move with exaggerated anticipation and follow-through. Players can choose red, green, or blue cartoon blood, or sparks and soot.
 
-Mine Bombers is a reference for the way excavating terrain changes a multiplayer encounter. Doom 2D is the reference for the side-on action. These are the primary gameplay references. Counter-Strike informs the feel of weapon handling and material response. Broforce informs the over-the-top action atmosphere.
+The pace is Worms played in real time at Quake III Arena speed, with Doom 2D's side-on action. Worms is the reference for terrain maps, the swinging rope, and the cartoon arsenal. Quake III Arena sets the deathmatch pace: instant respawns and weapon spawns. Mine Bombers shows how excavating terrain changes a multiplayer encounter. Noita is the reference for destruction and simulation: terrain, liquids, and blood that react to everything. Counter-Strike sets the weapon handling and material response. Broforce informs the over-the-top action atmosphere.
+
+The world, the characters' bodies, and the jokes can be wildly surreal. Shooting, blood, liquids, and objects behave realistically. The contrast should make players laugh.
 
 ## Development priorities
 
-1. Establish free-for-all deathmatch and team deathmatch. Team hosts can enable or disable friendly fire.
+1. Establish free-for-all deathmatch and team deathmatch. Team hosts can enable or disable friendly fire. Build every mechanic networked from the start, and playtest with stream viewers before moving on.
 2. Once multiplayer is fun, introduce a map editor so players can design arenas for the original game.
-3. Develop story mode for solo play and drop-in/drop-out co-op.
+3. Develop story mode for solo play and drop-in/drop-out multiplayer co-op.
 4. Explore additional customization and mods that run in Tinboots. Skins and creator-authored game modes are candidates. Their scope and access requirements remain open.
 
 ## Map scale and camera
@@ -43,6 +45,19 @@ On floodable maps, water starts flowing when terrain destruction connects a body
 Ordinary falls deal no landing damage. During an exceptionally long fall the miner streaks downward like a meteor. On landing, the miner is eliminated in a cartoon splatter. With blood effects enabled, the impact leaves cartoon remains and persistent stains on nearby surfaces. A direct hit also eliminates the miner they land on. A near miss deals nonlethal damage to nearby miners. Tune the fall threshold and impact radius during playtests.
 
 Visual idea to playtest: floodwater washes stains from newly submerged surfaces. The color disperses locally over a short, visible interval. Heavier staining produces a stronger tint at that elevation. Respect the player's chosen blood color, and use the sparks-and-soot presentation when blood is disabled. The visual setting leaves damage and flooding rules unchanged.
+
+## Simulation and destruction
+
+Terrain works like a Worms map that reacts like Noita. Each fine terrain cell holds a material, such as dirt, rock, concrete, or indestructible bedrock. Collision follows the cells as they change.
+
+- **Bullet impacts.** A round removes a bullet-sized hole, never a block. Dirt gives way quickly. Concrete chips slowly. Bedrock only scars. Every impact leaves a visible mark, and a ricochet leaves a scrape.
+- **Weapons.** Handling matches Counter-Strike: an accurate first shot, recoil that climbs with sustained fire, and lower accuracy while moving. Rounds have travel time and slight drop. They penetrate thin material and ricochet at shallow angles.
+- **Liquids.** Water is simulated as small particles that flow, splash, and fill dug spaces. Blood that reaches water tints the water it touches red.
+- **Blood.** Drops fly as particles and stick as stains to the surface they hit. When the terrain under a stain is destroyed, the stain falls with it or drips away. Blood never hangs in the air.
+- **Structures.** Trees, houses, and other buildings are physical objects, not terrain cells. They break into realistic pieces. A minigun burst at the base of a tree fells it. A building loses walls, and its roof comes down. Anything heavy that falls on a miner crushes them.
+- **Bodies.** An eliminated miner becomes a ragdoll. A miner killed while hanging from a grapnel stays on the rope and swings like a pendulum when shot, until another weapon destroys the body or cuts it down. Shots can sever limbs.
+
+Every outcome that affects play, such as terrain changes, falling structures, water level, and eliminations, must match on every player's screen. Purely visual debris can differ.
 
 ## First playable
 
@@ -108,7 +123,7 @@ See the [character sheets and gameplay-scale lineup](../../art/concepts/characte
 
 Use the [crew poster](../../art/posters/tinboots-crew.png) as the character reference. The compact courier, broad gunner, and lanky pilot share dark oval eyes, expressive brows, and worn mining gear. Push silhouettes further in motion: limbs trail in a skid, a face stretches on impact, and eyes can pop wide for a startled beat.
 
-Layer slightly uneven hand-inked cel animation over chunky pixels and sunlit gouache scenery. Amber light, a soft vignette, fine grain, and occasional film dust suggest an old living-room television. Test those effects during a firefight: the crosshair, ledge edges, and falling crate should remain easy to pick out.
+Aim for a mid-1990s hand-drawn cartoon and comic look, in the spirit of that era's wild theatrical animation and its merchandise art, without Comix Zone's comic-panel framing. Tinboots is not pixel art: the simulation runs on fine cells, but terrain, liquids, and blood render with smooth, inked edges. Layer slightly uneven hand-inked cel animation over sunlit gouache scenery. Amber light, a soft vignette, fine grain, and occasional film dust suggest an old living-room television. Test those effects during a firefight: the crosshair, ledge edges, and falling crate should remain easy to pick out.
 
 Build comedy into the physics. A fighter skids on their heels, body-checks a rival into a wall, or sails awkwardly across a gap. Give heavy actions a readable windup, a quick smear at release, and a follow-through that sells the weight. A blast can leave a soot silhouette with two blinking eyes before the fighter scrambles away.
 
