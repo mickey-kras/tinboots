@@ -19,6 +19,7 @@ namespace Tinboots.Gameplay.Terrain
 
         static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         static readonly int CellTexSizeId = Shader.PropertyToID("_CellTexSize");
+        static readonly int StainTexId = Shader.PropertyToID("_StainTex");
 
         [SerializeField] Material cellMaterial;
 
@@ -30,6 +31,7 @@ namespace Tinboots.Gameplay.Terrain
         Mesh quad;
         MaterialPropertyBlock block;
         readonly Color32[] pixels = new Color32[TexSize * TexSize];
+        readonly byte[] stainPixels = new byte[TexSize * TexSize];
         readonly ContourTracer tracer = new ContourTracer();
 
         sealed class Chunk
@@ -37,6 +39,7 @@ namespace Tinboots.Gameplay.Terrain
             public Transform Transform;
             public MeshRenderer Renderer;
             public Texture2D Texture;
+            public Texture2D Stains;
             public readonly List<EdgeCollider2D> Edges = new List<EdgeCollider2D>();
         }
 
@@ -71,7 +74,13 @@ namespace Tinboots.Gameplay.Terrain
                         wrapMode = TextureWrapMode.Clamp,
                         name = go.name,
                     };
-                    chunks[cy * grid.ChunksX + cx] = new Chunk { Transform = go.transform, Renderer = renderer, Texture = texture };
+                    var stains = new Texture2D(TexSize, TexSize, TextureFormat.R8, false, true)
+                    {
+                        filterMode = FilterMode.Bilinear,
+                        wrapMode = TextureWrapMode.Clamp,
+                        name = go.name + " Stains",
+                    };
+                    chunks[cy * grid.ChunksX + cx] = new Chunk { Transform = go.transform, Renderer = renderer, Texture = texture, Stains = stains };
                 }
             }
             grid.MarkAllDirty();
@@ -82,6 +91,32 @@ namespace Tinboots.Gameplay.Terrain
         {
             if (grid != null && grid.AnyDirty)
                 RebuildDirty();
+            if (grid != null && grid.AnyStainDirty)
+                RebuildStains();
+        }
+
+        /// <summary>Blood changes often and never moves terrain, so it redraws on its own.</summary>
+        void RebuildStains()
+        {
+            grid.ClearAnyStainDirty();
+            for (int cy = 0; cy < grid.ChunksY; cy++)
+                for (int cx = 0; cx < grid.ChunksX; cx++)
+                    if (grid.ConsumeStainDirty(cx, cy))
+                        WriteStains(chunks[cy * grid.ChunksX + cx], cx, cy);
+        }
+
+        void WriteStains(Chunk chunk, int cx, int cy)
+        {
+            int baseX = cx * ChunkSize - Apron;
+            int baseY = cy * ChunkSize - Apron;
+            for (int ty = 0; ty < TexSize; ty++)
+                for (int tx = 0; tx < TexSize; tx++)
+                {
+                    int x = baseX + tx, y = baseY + ty;
+                    stainPixels[ty * TexSize + tx] = grid.InBounds(x, y) ? grid.Stain[grid.Index(x, y)] : (byte)0;
+                }
+            chunk.Stains.SetPixelData(stainPixels, 0);
+            chunk.Stains.Apply(false);
         }
 
         void OnDestroy() => Clear();
@@ -97,6 +132,7 @@ namespace Tinboots.Gameplay.Terrain
                         continue;
                     var chunk = chunks[cy * grid.ChunksX + cx];
                     RebuildTexture(chunk, cx, cy);
+                    WriteStains(chunk, cx, cy);
                     RebuildColliders(chunk, cx, cy);
                 }
             }
@@ -127,6 +163,7 @@ namespace Tinboots.Gameplay.Terrain
             chunk.Texture.Apply(false);
             block.Clear();
             block.SetTexture(MainTexId, chunk.Texture);
+            block.SetTexture(StainTexId, chunk.Stains);
             block.SetVector(CellTexSizeId, new Vector4(TexSize, TexSize, 1f / TexSize, 1f / TexSize));
             chunk.Renderer.SetPropertyBlock(block);
         }
@@ -203,6 +240,8 @@ namespace Tinboots.Gameplay.Terrain
                         continue;
                     if (chunk.Texture != null)
                         Destroy(chunk.Texture);
+                    if (chunk.Stains != null)
+                        Destroy(chunk.Stains);
                     if (chunk.Transform != null)
                         Destroy(chunk.Transform.gameObject);
                 }

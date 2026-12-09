@@ -1,4 +1,5 @@
 using System;
+using Tinboots.Gameplay.Blood;
 using Tinboots.Gameplay.Terrain;
 using Tinboots.Gameplay.Weapons;
 using Tinboots.Networking;
@@ -132,16 +133,18 @@ namespace Tinboots.Gameplay.Miner
         [Rpc(SendTo.Everyone)]
         void HitRpc(Vector2 point, Vector2 direction, bool headshot)
         {
-            // Placeholder spurt until blood arrives in step 4.
-            if (TerrainHitFx.Instance != null)
-                TerrainHitFx.Instance.Burst(point, direction, new Color(0.62f, 0.05f, 0.04f), headshot ? 22 : 10, 4.5f, 0.05f, 50f);
+            if (BloodSystem.Instance == null)
+                return;
+            // Blood sprays out of the wound, and a smaller spurt leaves the exit side.
+            BloodSystem.Instance.Spray(point, direction, headshot ? 26 : 12, 5f, 50f);
+            BloodSystem.Instance.Spray(point, -direction * 0.6f + Vector2.up * 0.3f, headshot ? 10 : 5, 3f, 70f);
         }
 
         [Rpc(SendTo.Everyone)]
         void EliminatedRpc(ulong attacker, bool headshot, byte weapon, Vector2 at)
         {
-            if (TerrainHitFx.Instance != null)
-                TerrainHitFx.Instance.Burst(at, Vector2.up, new Color(0.55f, 0.04f, 0.03f), 40, 6f, 0.07f, 360f);
+            if (BloodSystem.Instance != null)
+                BloodSystem.Instance.Spray(at + Vector2.up * 0.5f, Vector2.up, 70, 6.5f, 360f);
             Eliminated?.Invoke(attacker, OwnerClientId, headshot, weapon);
         }
 

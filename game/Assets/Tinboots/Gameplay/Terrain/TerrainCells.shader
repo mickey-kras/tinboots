@@ -33,6 +33,9 @@ Shader "Tinboots/TerrainCells"
 
             TEXTURE2D(_MainTex);
             SAMPLER(sampler_MainTex);
+            TEXTURE2D(_StainTex);
+            SAMPLER(sampler_StainTex);
+            float4 _TinbootsBlood; // Global: the player's chosen blood colour, alpha 0 for soot.
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _MainTex_ST;
@@ -175,6 +178,12 @@ Shader "Tinboots/TerrainCells"
                 // Pebbles and grit drawn as small inked flecks.
                 float fleck = step(0.965, ValueNoise(input.world * 9.0));
                 ground = lerp(ground, _InkColor.rgb, fleck * 0.55 * (id == 1 || id == 2 ? 1.0 : 0.4));
+
+                // Blood stains: splats with ragged, ink-darkened edges in the chosen colour.
+                float stain = SAMPLE_TEXTURE2D(_StainTex, sampler_StainTex, input.uv).r;
+                float splat = smoothstep(0.08, 0.3, stain * (0.75 + 0.5 * ValueNoise(input.world * 18.0)));
+                float3 blood = _TinbootsBlood.a > 0.5 ? _TinbootsBlood.rgb : float3(0.08, 0.07, 0.07);
+                ground = lerp(ground, blood * (0.7 + 0.3 * saturate(1.0 - stain)), splat * 0.92);
 
                 // Wear: scorch and chips darken the surface with speckle.
                 float speck = ValueNoise(input.world * 24.0);

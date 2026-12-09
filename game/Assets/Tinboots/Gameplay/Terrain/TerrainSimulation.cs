@@ -261,6 +261,7 @@ namespace Tinboots.Gameplay.Terrain
                 grid.Material[i] = (byte)TerrainMaterial.Air;
                 grid.Hp[i] = 0;
                 grid.Mark[i] = 0;
+                grid.OnCellDestroyed(x, y);
             }
             else
             {

@@ -35,10 +35,22 @@ namespace Tinboots.Gameplay.Terrain
         /// </summary>
         public readonly byte[] Back;
 
+        /// <summary>
+        /// How much blood stains each cell, 0 to 255. Purely visual and local to each machine:
+        /// it isn't synced, and it isn't part of the snapshot.
+        /// </summary>
+        public readonly byte[] Stain;
+
+        /// <summary>Raised when a solid cell is destroyed and had a stain, so the blood can drip off.</summary>
+        public event System.Action<int, int, byte> StainedCellDestroyed;
+
         /// <summary>World position of the bottom-left corner of cell (0, 0).</summary>
         public Vector2 Origin;
 
         readonly bool[] dirtyChunks;
+        readonly bool[] stainDirty;
+
+        public bool AnyStainDirty { get; private set; }
 
         public bool AnyDirty { get; private set; }
 
@@ -52,6 +64,8 @@ namespace Tinboots.Gameplay.Terrain
             Hp = new byte[width * height];
             Mark = new byte[width * height];
             Back = new byte[width * height];
+            Stain = new byte[width * height];
+            stainDirty = new bool[ChunksX * ChunksY];
             dirtyChunks = new bool[ChunksX * ChunksY];
             MarkAllDirty();
         }
@@ -127,6 +141,50 @@ namespace Tinboots.Gameplay.Terrain
         }
 
         public void ClearAnyDirty() => AnyDirty = false;
+
+        /// <summary>Adds blood to a cell and flags its chunk to redraw stains only.</summary>
+        public void AddStain(int x, int y, int amount)
+        {
+            if (!InBounds(x, y) || Material[Index(x, y)] == 0)
+                return;
+            int i = Index(x, y);
+            Stain[i] = (byte)Mathf.Min(255, Stain[i] + amount);
+            int cx = x / ChunkSize;
+            int cy = y / ChunkSize;
+            for (int yy = cy - 1; yy <= cy + 1; yy++)
+                for (int xx = cx - 1; xx <= cx + 1; xx++)
+                    if ((uint)xx < (uint)ChunksX && (uint)yy < (uint)ChunksY)
+                    {
+                        int lx = x - xx * ChunkSize, ly = y - yy * ChunkSize;
+                        if (lx >= -NeighbourReach && lx < ChunkSize + NeighbourReach && ly >= -NeighbourReach && ly < ChunkSize + NeighbourReach)
+                        {
+                            stainDirty[yy * ChunksX + xx] = true;
+                            AnyStainDirty = true;
+                        }
+                    }
+        }
+
+        public bool ConsumeStainDirty(int cx, int cy)
+        {
+            int i = cy * ChunksX + cx;
+            if (!stainDirty[i])
+                return false;
+            stainDirty[i] = false;
+            return true;
+        }
+
+        public void ClearAnyStainDirty() => AnyStainDirty = false;
+
+        /// <summary>Called by the simulation when a cell breaks: its stain falls away.</summary>
+        public void OnCellDestroyed(int x, int y)
+        {
+            int i = Index(x, y);
+            byte stain = Stain[i];
+            if (stain == 0)
+                return;
+            Stain[i] = 0;
+            StainedCellDestroyed?.Invoke(x, y, stain);
+        }
 
         public Vector2 CellCenter(int x, int y) =>
             Origin + new Vector2((x + 0.5f) * CellSize, (y + 0.5f) * CellSize);

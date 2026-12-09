@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Tinboots.Gameplay;
 using Tinboots.Gameplay.Backdrop;
+using Tinboots.Gameplay.Blood;
 using Tinboots.Gameplay.Grapnel;
 using Tinboots.Gameplay.Match;
 using Tinboots.Gameplay.Miner;
@@ -91,6 +92,11 @@ namespace Tinboots.Editor
             var terrain = terrainObject.AddComponent<TerrainNetwork>();
             var fx = terrainObject.AddComponent<TerrainHitFx>();
             SetReference(fx, "fxMaterial", fxMaterial);
+
+            var bloodObject = new GameObject("Blood");
+            var blood = bloodObject.AddComponent<BloodSystem>();
+            SetReference(blood, "dropMaterial", fxMaterial);
+            SetReference(blood, "terrain", terrain);
 
             var ballisticsObject = new GameObject("Ballistics");
             ballisticsObject.AddComponent<NetworkObject>();
