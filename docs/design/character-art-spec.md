@@ -19,7 +19,7 @@ Hand-drawn swaps keep the cartoon feel: expressions, hand shapes, smear frames, 
 | --- | --- |
 | File | One layered `.psb` or `.psd` per miner, one part per layer. Unity's PSD Importer reads the layers into a rig directly. Krita, Procreate, and Clip Studio all export layered PSD. |
 | Pose | Side view facing right, standing straight, arms hanging slightly away from the body, parts placed where they sit on the body. |
-| Scale | 512 px from the boot soles to the helmet top for the Courier. Draw the Gunner and Pilot at the same pixel scale, so their size differences carry over. |
+| Scale | Courier, Gunner, and Pilot each measure 512 px from boot soles to helmet top in the neutral pose. Use a 600 × 576 px canvas with the helmet at y=32 and the sole boundary at y=544. Distinguish the miners through build and silhouette. |
 | Background | Transparent. No shadows or lighting baked in. The game adds the warm lamp light. |
 | Line | Consistent ink weight across all three miners. |
 | Joints | Draw extra, rounded overlap at every joint, such as the top of the forearm under the upper arm, so no gap opens when the limb bends. |
