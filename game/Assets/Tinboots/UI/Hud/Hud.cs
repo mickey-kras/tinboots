@@ -23,7 +23,7 @@ namespace Tinboots.UI
 
         static int GrapnelSlot => WeaponSpec.All.Length;
 
-        VisualElement root, crosshair, killFeed, weaponBar, scoreboard, boardRows, healthFill, scorePanel;
+        VisualElement breathPanel, breathFill, root, crosshair, killFeed, weaponBar, scoreboard, boardRows, healthFill, scorePanel;
         Label healthValue, scoreLeft, scoreRight, clock, weaponName, ammoCount, boardTitle, boardMode, resultLine, resultNote;
         readonly VisualElement[] bars = new VisualElement[4];
         readonly List<(VisualElement row, float until)> feed = new List<(VisualElement, float)>();
@@ -38,6 +38,8 @@ namespace Tinboots.UI
             scoreboard = root.Q("scoreboard");
             boardRows = root.Q("boardRows");
             healthFill = root.Q("healthFill");
+            breathPanel = root.Q("breathPanel");
+            breathFill = root.Q("breathFill");
             scorePanel = root.Q("scorePanel");
             healthValue = root.Q<Label>("healthValue");
             scoreLeft = root.Q<Label>("scoreLeft");
@@ -150,6 +152,8 @@ namespace Tinboots.UI
             var rope = miner.GetComponent<GrapnelRope>();
             healthValue.text = health.Health.ToString();
             healthFill.style.width = Length.Percent(health.Health);
+            breathPanel.EnableInClassList("hidden", health.Breath >= 100);
+            breathFill.style.width = Length.Percent(health.Breath);
 
             var spec = weapons.Current;
             weaponName.text = spec.Name.ToUpperInvariant();

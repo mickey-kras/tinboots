@@ -527,6 +527,22 @@
     background-color: rgb(232, 168, 64);
 }
 
+.hud-breath {
+    position: absolute;
+    left: 40px;
+    top: 152px;
+    width: 360px;
+    height: 14px;
+    background-color: rgba(10, 30, 40, 0.6);
+    border-width: 2px;
+    border-color: rgba(190, 235, 240, 0.7);
+}
+
+.hud-breath__fill {
+    height: 100%;
+    background-color: rgb(120, 205, 222);
+}
+
 .hud-score {
     position: absolute;
     left: 760px;

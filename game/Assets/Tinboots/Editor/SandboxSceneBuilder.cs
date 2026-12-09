@@ -7,6 +7,7 @@ using Tinboots.Gameplay.Match;
 using Tinboots.Gameplay.Pickups;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
+using Tinboots.Gameplay.Water;
 using Tinboots.Gameplay.Weapons;
 using Tinboots.UI;
 using Tinboots.UI.Menu;
@@ -40,6 +41,7 @@ namespace Tinboots.Editor
         const string IconsPath = "Assets/Tinboots/UI/Art/Icons";
         const string TerrainMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainCells.mat";
         const string FxMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainFx.mat";
+        const string WaterMaterialPath = "Assets/Tinboots/Gameplay/Water/Water.mat";
         const string BackdropMaterialPath = "Assets/Tinboots/Gameplay/Backdrop/Backdrop.mat";
         const string MinerPrefabPath = "Assets/Tinboots/Gameplay/Miner/Miner.prefab";
         const string MinerPhysicsPath = "Assets/Tinboots/Gameplay/Miner/MinerBody.physicsMaterial2D";
@@ -92,6 +94,9 @@ namespace Tinboots.Editor
             var view = terrainObject.AddComponent<TerrainView>();
             SetReference(view, "cellMaterial", terrainMaterial);
             var terrain = terrainObject.AddComponent<TerrainNetwork>();
+            terrainObject.AddComponent<WaterNetwork>();
+            var waterView = terrainObject.AddComponent<WaterView>();
+            SetReference(waterView, "material", LoadOrCreateMaterial(WaterMaterialPath, "Tinboots/Water"));
             var fx = terrainObject.AddComponent<TerrainHitFx>();
             SetReference(fx, "fxMaterial", fxMaterial);
 

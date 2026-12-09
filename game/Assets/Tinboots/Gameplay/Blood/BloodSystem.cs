@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Tinboots.Gameplay.Terrain;
+using Tinboots.Gameplay.Water;
 using UnityEngine;
 
 namespace Tinboots.Gameplay.Blood
@@ -98,6 +99,7 @@ namespace Tinboots.Gameplay.Blood
 
             float dt = Time.deltaTime;
             Vector2 gravity = Physics2D.gravity;
+            var water = WaterNetwork.Instance != null ? WaterNetwork.Instance.Grid : null;
             for (int i = drops.Count - 1; i >= 0; i--)
             {
                 var d = drops[i];
@@ -107,6 +109,13 @@ namespace Tinboots.Gameplay.Blood
                 if (grid != null && Hit(grid, d.Position, next, out Vector2Int cell))
                 {
                     Stain(grid, cell, d.Size);
+                    drops.RemoveAt(i);
+                    continue;
+                }
+                if (water != null && water.IsWater(next))
+                {
+                    // Blood that reaches water tints the water it touches.
+                    water.AddTint(next, Mathf.RoundToInt(d.Size * 4200f));
                     drops.RemoveAt(i);
                     continue;
                 }

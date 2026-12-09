@@ -1,6 +1,7 @@
 using System;
 using Tinboots.Gameplay.Blood;
 using Tinboots.Gameplay.Terrain;
+using Tinboots.Gameplay.Water;
 using Tinboots.Gameplay.Weapons;
 using Tinboots.Networking;
 using Unity.Netcode;
@@ -31,7 +32,14 @@ namespace Tinboots.Gameplay.Miner
         readonly NetworkVariable<int> frags = new NetworkVariable<int>();
         readonly NetworkVariable<int> deaths = new NetworkVariable<int>();
 
+        /// <summary>Seconds a miner can stay under water before drowning starts.</summary>
+        public const float BreathSeconds = 8f;
+
+        readonly NetworkVariable<byte> breath = new NetworkVariable<byte>(100);
+
         float protectedUntil;
+        float breathLeft = BreathSeconds;
+        float drownTimer;
 
         /// <summary>Raised on every machine when health changes: before, after.</summary>
         public event Action<int, int> HealthChanged;
@@ -48,6 +56,9 @@ namespace Tinboots.Gameplay.Miner
 
         public int Deaths => deaths.Value;
 
+        /// <summary>Remaining breath, 0 to 100. Below 100 only while the head is under water.</summary>
+        public int Breath => breath.Value;
+
         public string DisplayName =>
             MatchSession.Instance != null ? MatchSession.Instance.NameOf(OwnerClientId) : $"Player {OwnerClientId + 1}";
 
@@ -56,6 +67,36 @@ namespace Tinboots.Gameplay.Miner
             health.OnValueChanged += (before, after) => HealthChanged?.Invoke(before, after);
             if (IsServer)
                 protectedUntil = Time.time + spawnProtection;
+        }
+
+        void FixedUpdate()
+        {
+            if (!IsServer || !IsSpawned || health.Value <= 0)
+                return;
+            var water = WaterNetwork.Instance != null ? WaterNetwork.Instance.Grid : null;
+            bool crouching = GetComponent<MinerMotor>().Crouched;
+            Vector2 head = (Vector2)transform.position + Vector2.up * (crouching ? 0.4f : 0.72f);
+            if (water != null && water.IsWater(head))
+            {
+                breathLeft = Mathf.Max(0f, breathLeft - Time.fixedDeltaTime);
+                if (breathLeft <= 0f)
+                {
+                    drownTimer += Time.fixedDeltaTime;
+                    if (drownTimer >= 0.4f)
+                    {
+                        drownTimer = 0f;
+                        ApplyDamage(10, OwnerClientId, head, Vector2.up, false, NoWeapon);
+                    }
+                }
+            }
+            else
+            {
+                breathLeft = Mathf.Min(BreathSeconds, breathLeft + Time.fixedDeltaTime * 4f);
+                drownTimer = 0f;
+            }
+            byte shown = (byte)Mathf.RoundToInt(breathLeft / BreathSeconds * 100f);
+            if (breath.Value != shown)
+                breath.Value = shown;
         }
 
         /// <summary>Which part of the miner a point on their body is.</summary>
@@ -126,6 +167,7 @@ namespace Tinboots.Gameplay.Miner
             }
             EliminatedRpc(attacker, headshot, weapon, transform.position, direction);
             health.Value = MaxHealth;
+            breathLeft = BreathSeconds;
             protectedUntil = Time.time + spawnProtection;
             RespawnRpc();
         }

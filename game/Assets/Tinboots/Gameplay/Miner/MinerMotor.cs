@@ -1,5 +1,6 @@
 using Tinboots.Gameplay.Grapnel;
 using Tinboots.Gameplay.Terrain;
+using Tinboots.Gameplay.Water;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -52,6 +53,7 @@ namespace Tinboots.Gameplay.Miner
         float lastJumpPressTime = float.NegativeInfinity;
         bool rising;
         bool placed;
+        float submersion;
         float waitForOthersUntil;
 
         /// <summary>The miner this machine controls, if any.</summary>
@@ -63,6 +65,9 @@ namespace Tinboots.Gameplay.Miner
         public bool Crouched => crouched.Value;
 
         public bool Grounded { get; private set; }
+
+        /// <summary>How much of the miner is under water, 0 to 1.</summary>
+        public float Submersion => submersion;
 
         /// <summary>Shoulder height, where tools and the rope attach.</summary>
         public Vector2 Shoulder => (Vector2)transform.position + Vector2.up * (Crouched ? 0.05f : 0.35f);
@@ -134,6 +139,8 @@ namespace Tinboots.Gameplay.Miner
             Grounded = body.IsTouching(groundFilter);
             if (Grounded)
                 lastGroundedTime = Time.time;
+            var water = WaterNetwork.Instance != null ? WaterNetwork.Instance.Grid : null;
+            submersion = water != null ? water.Submersion(transform.position, standHeight) : 0f;
 
             bool roped = rope != null && rope.IsAttached;
             UpdateCrouch(commands.Crouch && !roped);
@@ -150,6 +157,15 @@ namespace Tinboots.Gameplay.Miner
             Vector2 velocity = body.linearVelocity;
             velocity.x = Horizontal(velocity.x);
             velocity.y = Vertical(velocity.y);
+            if (submersion > 0f)
+            {
+                // Wading: water drags at the body, and heavy boots sink at a steady pace.
+                float drag = 1f - Mathf.Clamp01(3f * submersion * Time.fixedDeltaTime);
+                velocity.x *= drag;
+                if (velocity.y > 0f)
+                    velocity.y *= drag;
+                velocity.y = Mathf.Max(velocity.y, -Mathf.Lerp(40f, 3.5f, submersion));
+            }
 
             // Standing still on a slope: switch gravity off so the miner doesn't creep downhill
             // on its frictionless body. It comes back the moment the ground goes away.
@@ -162,7 +178,7 @@ namespace Tinboots.Gameplay.Miner
 
         float Horizontal(float vx)
         {
-            float target = commands.Move * runSpeed * (Crouched ? crouchSpeedFactor : 1f);
+            float target = commands.Move * runSpeed * (Crouched ? crouchSpeedFactor : 1f) * (1f - 0.55f * submersion);
             if (!Grounded)
             {
                 // Air: input adds speed toward its direction but never brakes extra momentum.
@@ -186,7 +202,7 @@ namespace Tinboots.Gameplay.Miner
             if (canJump && wantsJump && !rising)
             {
                 float gravity = -Physics2D.gravity.y * gravityScale;
-                vy = Mathf.Sqrt(2f * gravity * jumpHeight);
+                vy = Mathf.Sqrt(2f * gravity * jumpHeight) * (1f - 0.4f * submersion);
                 lastJumpPressTime = float.NegativeInfinity;
                 lastGroundedTime = float.NegativeInfinity;
                 rising = true;

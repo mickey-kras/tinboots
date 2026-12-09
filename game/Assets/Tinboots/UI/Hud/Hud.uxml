@@ -11,6 +11,9 @@
         </ui:VisualElement>
       </ui:VisualElement>
     </ui:VisualElement>
+    <ui:VisualElement name="breathPanel" class="hud-breath hidden" picking-mode="Ignore">
+      <ui:VisualElement name="breathFill" class="hud-breath__fill" />
+    </ui:VisualElement>
     <ui:VisualElement name="scorePanel" class="hud-score panel" picking-mode="Ignore">
       <ui:Label name="scoreLeft" text="0" class="hud-score__value mono" />
       <ui:Label name="clock" text="--:--" class="hud-score__value mono" />
