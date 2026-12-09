@@ -117,7 +117,7 @@ The Surveyor stands upright with narrow shoulders, a flat-brim lamp hat, and a f
 
 The Riveter wears a square leather apron, a raised face shield, and oversized gauntlets. Bent knees and a pocket of rattling bolts give the run a distinctive rhythm. Try a short-range scattergun and building material as the starting kit.
 
-See the [character sheets and gameplay-scale lineup](../../art/concepts/characters/).
+See the [character sheets and gameplay-scale lineup](../../art/concepts/characters/). The [character art spec](character-art-spec.md) lists the parts and drawings each miner needs for the game.
 
 ## Visual direction and movement
 
