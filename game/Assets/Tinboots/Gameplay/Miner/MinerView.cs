@@ -5,10 +5,10 @@ using UnityEngine;
 namespace Tinboots.Gameplay.Miner
 {
     /// <summary>
-    /// Grey placeholder look until the rigged miner art exists: an inked capsule body with a
-    /// helmet lamp on the facing side and a bar for the held weapon, which swings for the
-    /// pickaxe. Your own miner is warm; everyone else is cool. When you hold concrete, a frame
-    /// shows where the block will go.
+    /// How a miner looks. Shows the drawn, rigged character chosen for this player from the
+    /// roster and poses it every frame (see <see cref="MinerRigAnimator"/>). Without a roster it
+    /// falls back to a grey capsule with a bar for the held weapon. When you hold concrete, a
+    /// frame shows where the block will go.
     /// </summary>
     [RequireComponent(typeof(MinerMotor))]
     public sealed class MinerView : NetworkBehaviour
@@ -18,6 +18,7 @@ namespace Tinboots.Gameplay.Miner
         const float PixelsPerUnit = 100f;
 
         [SerializeField] Material lineMaterial;
+        [SerializeField] CharacterRoster roster;
         [SerializeField] Color localTint = new Color(1f, 0.86f, 0.62f);
         [SerializeField] Color remoteTint = new Color(0.68f, 0.82f, 1f);
 
@@ -25,8 +26,18 @@ namespace Tinboots.Gameplay.Miner
 
         const float SwingSeconds = 0.22f;
 
+        readonly NetworkVariable<byte> character = new NetworkVariable<byte>(
+            0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+
         MinerMotor motor;
         MinerWeapons weapons;
+        MinerHealth health;
+        Grapnel.GrapnelRope rope;
+        MinerRig rig;
+        MinerRigAnimator animator;
+        Vector2 lastPosition;
+        Vector2 velocity;
+        float lastHurtTime = float.NegativeInfinity;
         LineRenderer ghost;
         SpriteRenderer bodyRenderer;
         SpriteRenderer lampRenderer;
@@ -36,6 +47,8 @@ namespace Tinboots.Gameplay.Miner
         {
             motor = GetComponent<MinerMotor>();
             weapons = GetComponent<MinerWeapons>();
+            health = GetComponent<MinerHealth>();
+            rope = GetComponent<Grapnel.GrapnelRope>();
             if (placeholder == null)
                 placeholder = BuildSprite();
 
@@ -72,10 +85,71 @@ namespace Tinboots.Gameplay.Miner
             ghost.enabled = false;
         }
 
-        public override void OnNetworkSpawn() => bodyRenderer.color = IsOwner ? localTint : remoteTint;
+        public override void OnNetworkSpawn()
+        {
+            bodyRenderer.color = IsOwner ? localTint : remoteTint;
+            character.OnValueChanged += (_, _) => BuildRig();
+            if (health != null)
+                health.HealthChanged += (before, after) => { if (after < before) lastHurtTime = Time.time; };
+            // Until there's a character select, players take turns through the roster.
+            if (IsOwner && roster != null && roster.Characters.Count > 0)
+                character.Value = (byte)(OwnerClientId % (ulong)roster.Characters.Count);
+            BuildRig();
+            lastPosition = transform.position;
+        }
+
+        void BuildRig()
+        {
+            if (rig != null)
+                Destroy(rig.gameObject);
+            rig = null;
+            var prefab = roster != null ? roster.Get(character.Value) : null;
+            if (prefab == null)
+                return;
+            rig = Instantiate(prefab, transform).GetComponent<MinerRig>();
+            rig.transform.localPosition = Vector3.zero;
+            animator = rig.gameObject.AddComponent<MinerRigAnimator>();
+            animator.Init(rig, roster);
+            bodyRenderer.enabled = lampRenderer.enabled = aimBar.enabled = false;
+        }
+
+        void Update()
+        {
+            Vector2 position = transform.position;
+            if (Time.deltaTime > 0f)
+                velocity = Vector2.Lerp(velocity, (position - lastPosition) / Time.deltaTime, 0.35f);
+            lastPosition = position;
+        }
+
+        void PoseRig()
+        {
+            bool grounded = IsOwner ? motor.Grounded
+                : Physics2D.Raycast(transform.position, Vector2.down, 0.95f, GameLayers.SolidMask & ~(1 << gameObject.layer)).collider != null;
+            Vector2 ropeTarget = default;
+            bool hasRope = rope != null && rope.TryGetRopeTarget(out ropeTarget);
+            var state = new MinerRigAnimator.State
+            {
+                Position = transform.position,
+                Velocity = IsOwner ? motor.Body.linearVelocity : velocity,
+                Aim = motor.Aim,
+                Grounded = grounded,
+                Crouched = motor.Crouched,
+                Weapon = weapons != null ? weapons.Current : null,
+                SwingAge = weapons != null ? Time.time - weapons.LastSwingTime : 99f,
+                Charge = weapons != null ? weapons.Charge : -1f,
+                HasRope = hasRope,
+                RopeTarget = ropeTarget,
+                LastShotAge = weapons != null ? Time.time - weapons.LastShotTime : 99f,
+                LastHurtAge = Time.time - lastHurtTime,
+            };
+            animator.Pose(state, Time.deltaTime);
+        }
 
         void LateUpdate()
         {
+            if (rig != null)
+                PoseRig();
+
             Vector2 shoulder = motor.Shoulder;
             Vector2 aim = motor.Aim - shoulder;
             if (aim.sqrMagnitude < 1e-4f)

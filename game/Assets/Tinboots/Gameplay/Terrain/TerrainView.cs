@@ -12,7 +12,10 @@ namespace Tinboots.Gameplay.Terrain
     public sealed class TerrainView : MonoBehaviour
     {
         const int ChunkSize = TerrainGrid.ChunkSize;
-        const int TexSize = ChunkSize + 2; // One cell of apron on each side for seamless filtering.
+        // Cells of apron on each side, so the shader can look a few cells past the chunk edge
+        // for rims and shadows without seams.
+        const int Apron = 4;
+        const int TexSize = ChunkSize + Apron * 2;
 
         static readonly int MainTexId = Shader.PropertyToID("_MainTex");
         static readonly int CellTexSizeId = Shader.PropertyToID("_CellTexSize");
@@ -101,8 +104,8 @@ namespace Tinboots.Gameplay.Terrain
 
         void RebuildTexture(Chunk chunk, int cx, int cy)
         {
-            int baseX = cx * ChunkSize - 1;
-            int baseY = cy * ChunkSize - 1;
+            int baseX = cx * ChunkSize - Apron;
+            int baseY = cy * ChunkSize - Apron;
             for (int ty = 0; ty < TexSize; ty++)
             {
                 for (int tx = 0; tx < TexSize; tx++)
@@ -112,16 +115,12 @@ namespace Tinboots.Gameplay.Terrain
                     // Outside the map is solid for collisions but drawn as empty.
                     var material = TerrainMaterial.Air;
                     byte mark = 0;
-                    byte hp = 0;
                     if (grid.InBounds(x, y))
                     {
                         material = grid.Get(x, y);
-                        int i = grid.Index(x, y);
-                        mark = grid.Mark[i];
-                        byte max = TerrainMaterials.CellHp[(int)material];
-                        hp = max == 0 ? (byte)0 : (byte)(grid.Hp[i] * 255 / max);
+                        mark = grid.Mark[grid.Index(x, y)];
                     }
-                    pixels[ty * TexSize + tx] = new Color32(SoftSolid(x, y), (byte)material, mark, hp);
+                    pixels[ty * TexSize + tx] = new Color32(SoftSolid(x, y), (byte)material, mark, SoftBack(x, y));
                 }
             }
             chunk.Texture.SetPixels32(pixels);
@@ -153,6 +152,17 @@ namespace Tinboots.Gameplay.Terrain
         }
 
         bool Drawn(int x, int y) => grid.InBounds(x, y) && grid.IsSolid(x, y);
+
+        /// <summary>How much back wall a cell shows, softened like <see cref="SoftSolid"/>.</summary>
+        byte SoftBack(int x, int y)
+        {
+            int sum = 0;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                    if (grid.InBounds(x + dx, y + dy) && grid.Back[grid.Index(x + dx, y + dy)] != 0)
+                        sum += dx == 0 && dy == 0 ? 4 : 1;
+            return (byte)(sum * 255 / 12);
+        }
 
         void RebuildColliders(Chunk chunk, int cx, int cy)
         {
@@ -204,8 +214,8 @@ namespace Tinboots.Gameplay.Terrain
         static Mesh BuildQuad()
         {
             float size = ChunkSize * TerrainGrid.CellSize;
-            float uv0 = 1f / TexSize;
-            float uv1 = (TexSize - 1f) / TexSize;
+            float uv0 = (float)Apron / TexSize;
+            float uv1 = (float)(TexSize - Apron) / TexSize;
             var mesh = new Mesh { name = "Terrain Chunk Quad" };
             mesh.SetVertices(new List<Vector3>
             {

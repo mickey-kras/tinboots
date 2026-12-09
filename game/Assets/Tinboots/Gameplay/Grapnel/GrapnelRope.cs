@@ -51,6 +51,24 @@ namespace Tinboots.Gameplay.Grapnel
 
         public bool IsAttached => mode == RopeMode.Attached;
 
+        /// <summary>The nearest point the rope pulls toward, on any machine, while it's attached.</summary>
+        public bool TryGetRopeTarget(out Vector2 target)
+        {
+            target = default;
+            if (IsOwner)
+            {
+                if (mode != RopeMode.Attached || pivots.Count == 0)
+                    return false;
+                target = pivots[pivots.Count - 1].Point;
+                return true;
+            }
+            RopeState shown = state.Value;
+            if (shown.Mode != RopeMode.Attached || shown.Count == 0)
+                return false;
+            target = shown[shown.Count - 1];
+            return true;
+        }
+
         void Awake()
         {
             motor = GetComponent<MinerMotor>();

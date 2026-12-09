@@ -31,6 +31,9 @@ namespace Tinboots.Gameplay.Miner
 
         float protectedUntil;
 
+        /// <summary>Raised on every machine when health changes: before, after.</summary>
+        public event Action<int, int> HealthChanged;
+
         /// <summary>Raised on every machine for each elimination: killer, victim, headshot.</summary>
         public static event Action<ulong, ulong, bool> Eliminated;
 
@@ -44,6 +47,7 @@ namespace Tinboots.Gameplay.Miner
 
         public override void OnNetworkSpawn()
         {
+            health.OnValueChanged += (before, after) => HealthChanged?.Invoke(before, after);
             if (IsServer)
                 protectedUntil = Time.time + spawnProtection;
         }

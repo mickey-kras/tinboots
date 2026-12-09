@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Tinboots.Gameplay;
+using Tinboots.Gameplay.Backdrop;
 using Tinboots.Gameplay.Grapnel;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
@@ -23,6 +24,7 @@ namespace Tinboots.Editor
         public const string ScenePath = "Assets/Tinboots/Scenes/Sandbox.unity";
         const string TerrainMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainCells.mat";
         const string FxMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainFx.mat";
+        const string BackdropMaterialPath = "Assets/Tinboots/Gameplay/Backdrop/Backdrop.mat";
         const string MinerPrefabPath = "Assets/Tinboots/Gameplay/Miner/Miner.prefab";
         const string MinerPhysicsPath = "Assets/Tinboots/Gameplay/Miner/MinerBody.physicsMaterial2D";
         const string DynamitePrefabPath = "Assets/Tinboots/Gameplay/Weapons/Dynamite.prefab";
@@ -32,6 +34,7 @@ namespace Tinboots.Editor
         [MenuItem("Tinboots/Build Sandbox Scene")]
         public static void Build()
         {
+            CharacterRigImporter.ImportAll();
             var terrainMaterial = LoadOrCreateMaterial(TerrainMaterialPath, "Tinboots/TerrainCells");
             var fxMaterial = LoadOrCreateMaterial(FxMaterialPath, "Universal Render Pipeline/2D/Sprite-Unlit-Default");
             EnsureLayer(6, GameLayers.TerrainName);
@@ -46,7 +49,7 @@ namespace Tinboots.Editor
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = 9f;
+            camera.orthographicSize = 6.5f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.42f, 0.36f, 0.30f); // Placeholder cave backdrop.
             cameraObject.transform.position = new Vector3(0f, 6f, -10f);
@@ -80,6 +83,13 @@ namespace Tinboots.Editor
             SetReference(ballistics, "tracerMaterial", fxMaterial);
 
             new GameObject("HUD").AddComponent<Hud>();
+
+            var backdropObject = new GameObject("Backdrop");
+            backdropObject.AddComponent<MeshFilter>();
+            backdropObject.AddComponent<MeshRenderer>().sharedMaterial = LoadOrCreateMaterial(BackdropMaterialPath, "Tinboots/Backdrop");
+            var backdrop = backdropObject.AddComponent<Backdrop>();
+            SetReference(backdrop, "viewCamera", camera);
+            SetReference(backdrop, "terrain", terrain);
 
             var toolsObject = new GameObject("Sandbox Tools");
             var tools = toolsObject.AddComponent<SandboxTools>();
@@ -150,6 +160,7 @@ namespace Tinboots.Editor
             SetReference(rope, "ropeMaterial", lineMaterial);
             var view = root.AddComponent<MinerView>();
             SetReference(view, "lineMaterial", lineMaterial);
+            SetReference(view, "roster", AssetDatabase.LoadAssetAtPath<CharacterRoster>(CharacterRigImporter.RosterPath));
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, MinerPrefabPath);
             Object.DestroyImmediate(root);

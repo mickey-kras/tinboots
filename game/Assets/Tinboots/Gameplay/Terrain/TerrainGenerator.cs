@@ -55,6 +55,7 @@ namespace Tinboots.Gameplay.Terrain
                     int i = grid.Index(x, y);
                     grid.Material[i] = (byte)material;
                     grid.Hp[i] = TerrainMaterials.CellHp[(int)material];
+                    grid.Back[i] = y < surface ? (byte)1 : (byte)0;
                 }
             }
 
@@ -83,6 +84,7 @@ namespace Tinboots.Gameplay.Terrain
                     if (d > 1f)
                         continue;
                     SetRaw(grid, x, y, d < 0.25f ? TerrainMaterial.Rock : TerrainMaterial.Dirt);
+                    grid.Back[grid.Index(x, y)] = 1;
                 }
             }
         }

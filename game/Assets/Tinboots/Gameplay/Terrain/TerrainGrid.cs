@@ -12,6 +12,9 @@ namespace Tinboots.Gameplay.Terrain
         public const float CellSize = 1f / CellsPerUnit;
         public const int ChunkSize = 64;
 
+        /// <summary>How many cells past its own edge a chunk reads when it's drawn.</summary>
+        public const int NeighbourReach = 5;
+
         public readonly int Width;
         public readonly int Height;
         public readonly int ChunksX;
@@ -25,6 +28,12 @@ namespace Tinboots.Gameplay.Terrain
 
         /// <summary>Visible wear per cell: chips, scorch and bullet marks. 0 is clean.</summary>
         public readonly byte[] Mark;
+
+        /// <summary>
+        /// 1 where the cell is inside the ground, so a back wall shows once it's dug out; 0 where
+        /// it's open sky. Purely visual, and never changed by digging.
+        /// </summary>
+        public readonly byte[] Back;
 
         /// <summary>World position of the bottom-left corner of cell (0, 0).</summary>
         public Vector2 Origin;
@@ -42,6 +51,7 @@ namespace Tinboots.Gameplay.Terrain
             Material = new byte[width * height];
             Hp = new byte[width * height];
             Mark = new byte[width * height];
+            Back = new byte[width * height];
             dirtyChunks = new bool[ChunksX * ChunksY];
             MarkAllDirty();
         }
@@ -74,7 +84,7 @@ namespace Tinboots.Gameplay.Terrain
 
         /// <summary>
         /// Flags the chunks whose texture or collider depends on this cell. Neighbouring chunks
-        /// are included at chunk borders, because each chunk reads one cell past its own edge.
+        /// are included near chunk borders, because each chunk reads a few cells past its own edge.
         /// </summary>
         public void Touch(int x, int y)
         {
@@ -82,10 +92,10 @@ namespace Tinboots.Gameplay.Terrain
             int cy = y / ChunkSize;
             int lx = x - cx * ChunkSize;
             int ly = y - cy * ChunkSize;
-            int x0 = lx == 0 ? cx - 1 : cx;
-            int x1 = lx == ChunkSize - 1 ? cx + 1 : cx;
-            int y0 = ly == 0 ? cy - 1 : cy;
-            int y1 = ly == ChunkSize - 1 ? cy + 1 : cy;
+            int x0 = lx < NeighbourReach ? cx - 1 : cx;
+            int x1 = lx >= ChunkSize - NeighbourReach ? cx + 1 : cx;
+            int y0 = ly < NeighbourReach ? cy - 1 : cy;
+            int y1 = ly >= ChunkSize - NeighbourReach ? cy + 1 : cy;
             for (int yy = y0; yy <= y1; yy++)
                 for (int xx = x0; xx <= x1; xx++)
                     MarkChunkDirty(xx, yy);

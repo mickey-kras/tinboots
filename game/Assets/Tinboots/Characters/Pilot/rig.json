@@ -1,0 +1,2552 @@
+{
+ "name": "Pilot",
+ "canvas": [
+  600,
+  576
+ ],
+ "pixelsPerUnit": 292.57142857142856,
+ "feet": [
+  300.0,
+  544.0
+ ],
+ "bones": {
+  "pelvis": null,
+  "torso": "pelvis",
+  "head": "torso",
+  "helmet": "head",
+  "upper_arm_near": "torso",
+  "forearm_near": "upper_arm_near",
+  "hand_near": "forearm_near",
+  "upper_arm_far": "torso",
+  "forearm_far": "upper_arm_far",
+  "hand_far": "forearm_far",
+  "thigh_near": "pelvis",
+  "shin_near": "thigh_near",
+  "boot_near": "shin_near",
+  "thigh_far": "pelvis",
+  "shin_far": "thigh_far",
+  "boot_far": "shin_far"
+ },
+ "parts": [
+  {
+   "layer": "smear_run_2",
+   "file": "smear_run_2.png",
+   "slot": "gag",
+   "variant": "smear_run_2",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    48,
+    296,
+    504,
+    248
+   ],
+   "pivot": [
+    300.0,
+    420.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "smear_run_1",
+   "file": "smear_run_1.png",
+   "slot": "gag",
+   "variant": "smear_run_1",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    60,
+    189,
+    480,
+    355
+   ],
+   "pivot": [
+    300.0,
+    366.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "smear_pickaxe_2",
+   "file": "smear_pickaxe_2.png",
+   "slot": "gag",
+   "variant": "smear_pickaxe_2",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    48,
+    192,
+    504,
+    352
+   ],
+   "pivot": [
+    300.0,
+    368.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "smear_pickaxe_1",
+   "file": "smear_pickaxe_1.png",
+   "slot": "gag",
+   "variant": "smear_pickaxe_1",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    74,
+    189,
+    452,
+    355
+   ],
+   "pivot": [
+    300.0,
+    366.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "splat",
+   "file": "splat.png",
+   "slot": "gag",
+   "variant": "splat",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    48,
+    230,
+    504,
+    314
+   ],
+   "pivot": [
+    300.0,
+    387.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "pancake",
+   "file": "pancake.png",
+   "slot": "gag",
+   "variant": "pancake",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    48,
+    340,
+    504,
+    204
+   ],
+   "pivot": [
+    300.0,
+    442.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "soot_closed",
+   "file": "soot_closed.png",
+   "slot": "gag",
+   "variant": "soot_closed",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    83,
+    32,
+    434,
+    512
+   ],
+   "pivot": [
+    300.0,
+    288.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "soot_half",
+   "file": "soot_half.png",
+   "slot": "gag",
+   "variant": "soot_half",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    82,
+    32,
+    436,
+    512
+   ],
+   "pivot": [
+    300.0,
+    288.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "soot_open",
+   "file": "soot_open.png",
+   "slot": "gag",
+   "variant": "soot_open",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    82,
+    32,
+    436,
+    512
+   ],
+   "pivot": [
+    300.0,
+    288.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_knee_limb_soot",
+   "file": "cap_knee_limb_soot.png",
+   "slot": "cap_knee_limb",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    253,
+    423,
+    52,
+    31
+   ],
+   "pivot": [
+    279.0,
+    438.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_knee_stump_soot",
+   "file": "cap_knee_stump_soot.png",
+   "slot": "cap_knee_stump",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    253,
+    423,
+    52,
+    31
+   ],
+   "pivot": [
+    279.0,
+    438.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_knee_limb",
+   "file": "cap_knee_limb.png",
+   "slot": "cap_knee_limb",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    253,
+    423,
+    52,
+    31
+   ],
+   "pivot": [
+    279.0,
+    438.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_knee_stump",
+   "file": "cap_knee_stump.png",
+   "slot": "cap_knee_stump",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    253,
+    423,
+    52,
+    31
+   ],
+   "pivot": [
+    279.0,
+    438.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_hip_limb_soot",
+   "file": "cap_hip_limb_soot.png",
+   "slot": "cap_hip_limb",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    243,
+    350,
+    59,
+    36
+   ],
+   "pivot": [
+    272.5,
+    368.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_hip_stump_soot",
+   "file": "cap_hip_stump_soot.png",
+   "slot": "cap_hip_stump",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    243,
+    350,
+    59,
+    36
+   ],
+   "pivot": [
+    272.5,
+    368.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_hip_limb",
+   "file": "cap_hip_limb.png",
+   "slot": "cap_hip_limb",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    243,
+    350,
+    59,
+    36
+   ],
+   "pivot": [
+    272.5,
+    368.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_hip_stump",
+   "file": "cap_hip_stump.png",
+   "slot": "cap_hip_stump",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    243,
+    350,
+    59,
+    36
+   ],
+   "pivot": [
+    272.5,
+    368.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_elbow_limb_soot",
+   "file": "cap_elbow_limb_soot.png",
+   "slot": "cap_elbow_limb",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    197,
+    274,
+    45,
+    23
+   ],
+   "pivot": [
+    219.5,
+    285.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_elbow_stump_soot",
+   "file": "cap_elbow_stump_soot.png",
+   "slot": "cap_elbow_stump",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    197,
+    274,
+    45,
+    23
+   ],
+   "pivot": [
+    219.5,
+    285.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_elbow_limb",
+   "file": "cap_elbow_limb.png",
+   "slot": "cap_elbow_limb",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    197,
+    274,
+    45,
+    23
+   ],
+   "pivot": [
+    219.5,
+    285.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_elbow_stump",
+   "file": "cap_elbow_stump.png",
+   "slot": "cap_elbow_stump",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    197,
+    274,
+    45,
+    23
+   ],
+   "pivot": [
+    219.5,
+    285.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_shoulder_limb_soot",
+   "file": "cap_shoulder_limb_soot.png",
+   "slot": "cap_shoulder_limb",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    223,
+    226,
+    45,
+    28
+   ],
+   "pivot": [
+    245.5,
+    240.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_shoulder_stump_soot",
+   "file": "cap_shoulder_stump_soot.png",
+   "slot": "cap_shoulder_stump",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    223,
+    226,
+    45,
+    28
+   ],
+   "pivot": [
+    245.5,
+    240.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_shoulder_limb",
+   "file": "cap_shoulder_limb.png",
+   "slot": "cap_shoulder_limb",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    223,
+    226,
+    45,
+    28
+   ],
+   "pivot": [
+    245.5,
+    240.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_shoulder_stump",
+   "file": "cap_shoulder_stump.png",
+   "slot": "cap_shoulder_stump",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    223,
+    226,
+    45,
+    28
+   ],
+   "pivot": [
+    245.5,
+    240.0
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_neck_limb_soot",
+   "file": "cap_neck_limb_soot.png",
+   "slot": "cap_neck_limb",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    263,
+    207,
+    48,
+    29
+   ],
+   "pivot": [
+    287.0,
+    221.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_neck_stump_soot",
+   "file": "cap_neck_stump_soot.png",
+   "slot": "cap_neck_stump",
+   "variant": "soot",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    263,
+    207,
+    48,
+    29
+   ],
+   "pivot": [
+    287.0,
+    221.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_neck_limb",
+   "file": "cap_neck_limb.png",
+   "slot": "cap_neck_limb",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    263,
+    207,
+    48,
+    29
+   ],
+   "pivot": [
+    287.0,
+    221.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "cap_neck_stump",
+   "file": "cap_neck_stump.png",
+   "slot": "cap_neck_stump",
+   "variant": "blood",
+   "view": "side",
+   "bone": null,
+   "visible": false,
+   "rect": [
+    263,
+    207,
+    48,
+    29
+   ],
+   "pivot": [
+    287.0,
+    221.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "hand_near_point",
+   "file": "hand_near_point.png",
+   "slot": "hand_near",
+   "variant": "point",
+   "view": "side",
+   "bone": "hand_near",
+   "visible": false,
+   "rect": [
+    203,
+    331,
+    82,
+    48
+   ],
+   "pivot": [
+    244.0,
+    355.0
+   ],
+   "order": 23
+  },
+  {
+   "layer": "hand_near_fist",
+   "file": "hand_near_fist.png",
+   "slot": "hand_near",
+   "variant": "fist",
+   "view": "side",
+   "bone": "hand_near",
+   "visible": false,
+   "rect": [
+    203,
+    331,
+    64,
+    59
+   ],
+   "pivot": [
+    235.0,
+    360.5
+   ],
+   "order": 23
+  },
+  {
+   "layer": "hand_near_grip",
+   "file": "hand_near_grip.png",
+   "slot": "hand_near",
+   "variant": "grip",
+   "view": "side",
+   "bone": "hand_near",
+   "visible": false,
+   "rect": [
+    203,
+    331,
+    60,
+    62
+   ],
+   "pivot": [
+    233.0,
+    362.0
+   ],
+   "order": 23
+  },
+  {
+   "layer": "hand_near",
+   "file": "hand_near.png",
+   "slot": "hand_near",
+   "variant": "base",
+   "view": "side",
+   "bone": "hand_near",
+   "visible": true,
+   "rect": [
+    203,
+    331,
+    66,
+    70
+   ],
+   "pivot": [
+    233.14,
+    340.65
+   ],
+   "order": 23
+  },
+  {
+   "layer": "forearm_near",
+   "file": "forearm_near.png",
+   "slot": "forearm_near",
+   "variant": "base",
+   "view": "side",
+   "bone": "forearm_near",
+   "visible": true,
+   "rect": [
+    208,
+    276,
+    54,
+    75
+   ],
+   "pivot": [
+    234.3,
+    283.61
+   ],
+   "order": 22
+  },
+  {
+   "layer": "upper_arm_near",
+   "file": "upper_arm_near.png",
+   "slot": "upper_arm_near",
+   "variant": "base",
+   "view": "side",
+   "bone": "upper_arm_near",
+   "visible": true,
+   "rect": [
+    210,
+    218,
+    60,
+    78
+   ],
+   "pivot": [
+    248.5,
+    252.65
+   ],
+   "order": 21
+  },
+  {
+   "layer": "helmet_lamp_three_quarter",
+   "file": "helmet_lamp_three_quarter.png",
+   "slot": "helmet_lamp",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "helmet",
+   "visible": false,
+   "rect": [
+    293,
+    49,
+    68,
+    63
+   ],
+   "pivot": [
+    327.0,
+    80.5
+   ],
+   "order": 16
+  },
+  {
+   "layer": "helmet_lamp_front",
+   "file": "helmet_lamp_front.png",
+   "slot": "helmet_lamp",
+   "variant": "base",
+   "view": "front",
+   "bone": "helmet",
+   "visible": false,
+   "rect": [
+    279,
+    49,
+    55,
+    56
+   ],
+   "pivot": [
+    306.5,
+    77.0
+   ],
+   "order": 16
+  },
+  {
+   "layer": "helmet_lamp",
+   "file": "helmet_lamp.png",
+   "slot": "helmet_lamp",
+   "variant": "base",
+   "view": "side",
+   "bone": "helmet",
+   "visible": true,
+   "rect": [
+    332,
+    46,
+    68,
+    62
+   ],
+   "pivot": [
+    366.0,
+    77.0
+   ],
+   "order": 16
+  },
+  {
+   "layer": "helmet_hole",
+   "file": "helmet_hole.png",
+   "slot": "helmet",
+   "variant": "hole",
+   "view": "side",
+   "bone": "helmet",
+   "visible": false,
+   "rect": [
+    196,
+    32,
+    207,
+    108
+   ],
+   "pivot": [
+    299.5,
+    86.0
+   ],
+   "order": 15
+  },
+  {
+   "layer": "helmet_dented",
+   "file": "helmet_dented.png",
+   "slot": "helmet",
+   "variant": "dented",
+   "view": "side",
+   "bone": "helmet",
+   "visible": false,
+   "rect": [
+    196,
+    32,
+    207,
+    108
+   ],
+   "pivot": [
+    299.5,
+    86.0
+   ],
+   "order": 15
+  },
+  {
+   "layer": "helmet_front",
+   "file": "helmet_front.png",
+   "slot": "helmet",
+   "variant": "base",
+   "view": "front",
+   "bone": "helmet",
+   "visible": false,
+   "rect": [
+    198,
+    32,
+    205,
+    108
+   ],
+   "pivot": [
+    300.5,
+    86.0
+   ],
+   "order": 15
+  },
+  {
+   "layer": "helmet_three_quarter",
+   "file": "helmet_three_quarter.png",
+   "slot": "helmet",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "helmet",
+   "visible": false,
+   "rect": [
+    196,
+    32,
+    207,
+    108
+   ],
+   "pivot": [
+    299.5,
+    86.0
+   ],
+   "order": 15
+  },
+  {
+   "layer": "helmet",
+   "file": "helmet.png",
+   "slot": "helmet",
+   "variant": "base",
+   "view": "side",
+   "bone": "helmet",
+   "visible": true,
+   "rect": [
+    196,
+    32,
+    207,
+    108
+   ],
+   "pivot": [
+    279.18,
+    109.88
+   ],
+   "order": 15
+  },
+  {
+   "layer": "mouth_dead_three_quarter",
+   "file": "mouth_dead_three_quarter.png",
+   "slot": "mouth",
+   "variant": "dead",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    309,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    328.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_laugh_three_quarter",
+   "file": "mouth_laugh_three_quarter.png",
+   "slot": "mouth",
+   "variant": "laugh",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    309,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    328.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_pain_three_quarter",
+   "file": "mouth_pain_three_quarter.png",
+   "slot": "mouth",
+   "variant": "pain",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    309,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    328.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_startled_three_quarter",
+   "file": "mouth_startled_three_quarter.png",
+   "slot": "mouth",
+   "variant": "startled",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    309,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    328.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_focused_three_quarter",
+   "file": "mouth_focused_three_quarter.png",
+   "slot": "mouth",
+   "variant": "focused",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    309,
+    200,
+    38,
+    9
+   ],
+   "pivot": [
+    328.0,
+    204.5
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_neutral_three_quarter",
+   "file": "mouth_neutral_three_quarter.png",
+   "slot": "mouth",
+   "variant": "neutral",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    309,
+    200,
+    38,
+    9
+   ],
+   "pivot": [
+    328.0,
+    204.5
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_dead_front",
+   "file": "mouth_dead_front.png",
+   "slot": "mouth",
+   "variant": "dead",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    287,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    306.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_laugh_front",
+   "file": "mouth_laugh_front.png",
+   "slot": "mouth",
+   "variant": "laugh",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    287,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    306.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_pain_front",
+   "file": "mouth_pain_front.png",
+   "slot": "mouth",
+   "variant": "pain",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    287,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    306.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_startled_front",
+   "file": "mouth_startled_front.png",
+   "slot": "mouth",
+   "variant": "startled",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    287,
+    200,
+    38,
+    20
+   ],
+   "pivot": [
+    306.0,
+    210.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_focused_front",
+   "file": "mouth_focused_front.png",
+   "slot": "mouth",
+   "variant": "focused",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    287,
+    200,
+    38,
+    9
+   ],
+   "pivot": [
+    306.0,
+    204.5
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_neutral_front",
+   "file": "mouth_neutral_front.png",
+   "slot": "mouth",
+   "variant": "neutral",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    287,
+    200,
+    38,
+    9
+   ],
+   "pivot": [
+    306.0,
+    204.5
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_dead",
+   "file": "mouth_dead.png",
+   "slot": "mouth",
+   "variant": "dead",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    347,
+    192,
+    37,
+    20
+   ],
+   "pivot": [
+    365.5,
+    202.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_laugh",
+   "file": "mouth_laugh.png",
+   "slot": "mouth",
+   "variant": "laugh",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    347,
+    192,
+    37,
+    20
+   ],
+   "pivot": [
+    365.5,
+    202.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_pain",
+   "file": "mouth_pain.png",
+   "slot": "mouth",
+   "variant": "pain",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    347,
+    192,
+    37,
+    20
+   ],
+   "pivot": [
+    365.5,
+    202.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_startled",
+   "file": "mouth_startled.png",
+   "slot": "mouth",
+   "variant": "startled",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    347,
+    192,
+    37,
+    20
+   ],
+   "pivot": [
+    365.5,
+    202.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_focused",
+   "file": "mouth_focused.png",
+   "slot": "mouth",
+   "variant": "focused",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    347,
+    192,
+    37,
+    10
+   ],
+   "pivot": [
+    365.5,
+    197.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "mouth_neutral",
+   "file": "mouth_neutral.png",
+   "slot": "mouth",
+   "variant": "neutral",
+   "view": "side",
+   "bone": "head",
+   "visible": true,
+   "rect": [
+    347,
+    192,
+    37,
+    10
+   ],
+   "pivot": [
+    365.5,
+    197.0
+   ],
+   "order": 14
+  },
+  {
+   "layer": "brows_dead_three_quarter",
+   "file": "brows_dead_three_quarter.png",
+   "slot": "brows",
+   "variant": "dead",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    296,
+    139,
+    63,
+    11
+   ],
+   "pivot": [
+    327.5,
+    144.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_laugh_three_quarter",
+   "file": "brows_laugh_three_quarter.png",
+   "slot": "brows",
+   "variant": "laugh",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    296,
+    139,
+    63,
+    11
+   ],
+   "pivot": [
+    327.5,
+    144.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_pain_three_quarter",
+   "file": "brows_pain_three_quarter.png",
+   "slot": "brows",
+   "variant": "pain",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    296,
+    139,
+    63,
+    11
+   ],
+   "pivot": [
+    327.5,
+    144.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_startled_three_quarter",
+   "file": "brows_startled_three_quarter.png",
+   "slot": "brows",
+   "variant": "startled",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    296,
+    139,
+    63,
+    11
+   ],
+   "pivot": [
+    327.5,
+    144.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_focused_three_quarter",
+   "file": "brows_focused_three_quarter.png",
+   "slot": "brows",
+   "variant": "focused",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    296,
+    139,
+    63,
+    11
+   ],
+   "pivot": [
+    327.5,
+    144.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_neutral_three_quarter",
+   "file": "brows_neutral_three_quarter.png",
+   "slot": "brows",
+   "variant": "neutral",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    296,
+    139,
+    63,
+    11
+   ],
+   "pivot": [
+    327.5,
+    144.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_dead_front",
+   "file": "brows_dead_front.png",
+   "slot": "brows",
+   "variant": "dead",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    263,
+    133,
+    86,
+    11
+   ],
+   "pivot": [
+    306.0,
+    138.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_laugh_front",
+   "file": "brows_laugh_front.png",
+   "slot": "brows",
+   "variant": "laugh",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    263,
+    133,
+    86,
+    11
+   ],
+   "pivot": [
+    306.0,
+    138.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_pain_front",
+   "file": "brows_pain_front.png",
+   "slot": "brows",
+   "variant": "pain",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    263,
+    133,
+    86,
+    11
+   ],
+   "pivot": [
+    306.0,
+    138.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_startled_front",
+   "file": "brows_startled_front.png",
+   "slot": "brows",
+   "variant": "startled",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    263,
+    133,
+    86,
+    11
+   ],
+   "pivot": [
+    306.0,
+    138.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_focused_front",
+   "file": "brows_focused_front.png",
+   "slot": "brows",
+   "variant": "focused",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    263,
+    133,
+    86,
+    11
+   ],
+   "pivot": [
+    306.0,
+    138.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_neutral_front",
+   "file": "brows_neutral_front.png",
+   "slot": "brows",
+   "variant": "neutral",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    263,
+    133,
+    86,
+    11
+   ],
+   "pivot": [
+    306.0,
+    138.5
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_dead",
+   "file": "brows_dead.png",
+   "slot": "brows",
+   "variant": "dead",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    334,
+    129,
+    42,
+    14
+   ],
+   "pivot": [
+    355.0,
+    136.0
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_laugh",
+   "file": "brows_laugh.png",
+   "slot": "brows",
+   "variant": "laugh",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    334,
+    129,
+    42,
+    14
+   ],
+   "pivot": [
+    355.0,
+    136.0
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_pain",
+   "file": "brows_pain.png",
+   "slot": "brows",
+   "variant": "pain",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    334,
+    129,
+    42,
+    14
+   ],
+   "pivot": [
+    355.0,
+    136.0
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_startled",
+   "file": "brows_startled.png",
+   "slot": "brows",
+   "variant": "startled",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    334,
+    129,
+    42,
+    14
+   ],
+   "pivot": [
+    355.0,
+    136.0
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_focused",
+   "file": "brows_focused.png",
+   "slot": "brows",
+   "variant": "focused",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    334,
+    129,
+    42,
+    14
+   ],
+   "pivot": [
+    355.0,
+    136.0
+   ],
+   "order": 13
+  },
+  {
+   "layer": "brows_neutral",
+   "file": "brows_neutral.png",
+   "slot": "brows",
+   "variant": "neutral",
+   "view": "side",
+   "bone": "head",
+   "visible": true,
+   "rect": [
+    334,
+    129,
+    42,
+    14
+   ],
+   "pivot": [
+    355.0,
+    136.0
+   ],
+   "order": 13
+  },
+  {
+   "layer": "eyes_dead_three_quarter",
+   "file": "eyes_dead_three_quarter.png",
+   "slot": "eyes",
+   "variant": "dead",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    299,
+    147,
+    56,
+    38
+   ],
+   "pivot": [
+    327.0,
+    166.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_laugh_three_quarter",
+   "file": "eyes_laugh_three_quarter.png",
+   "slot": "eyes",
+   "variant": "laugh",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    299,
+    147,
+    56,
+    38
+   ],
+   "pivot": [
+    327.0,
+    166.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_pain_three_quarter",
+   "file": "eyes_pain_three_quarter.png",
+   "slot": "eyes",
+   "variant": "pain",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    299,
+    147,
+    56,
+    38
+   ],
+   "pivot": [
+    327.0,
+    166.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_startled_three_quarter",
+   "file": "eyes_startled_three_quarter.png",
+   "slot": "eyes",
+   "variant": "startled",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    299,
+    147,
+    56,
+    38
+   ],
+   "pivot": [
+    327.0,
+    166.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_focused_three_quarter",
+   "file": "eyes_focused_three_quarter.png",
+   "slot": "eyes",
+   "variant": "focused",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    299,
+    147,
+    56,
+    38
+   ],
+   "pivot": [
+    327.0,
+    166.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_neutral_three_quarter",
+   "file": "eyes_neutral_three_quarter.png",
+   "slot": "eyes",
+   "variant": "neutral",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    299,
+    147,
+    56,
+    38
+   ],
+   "pivot": [
+    327.0,
+    166.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_dead_front",
+   "file": "eyes_dead_front.png",
+   "slot": "eyes",
+   "variant": "dead",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    267,
+    142,
+    79,
+    37
+   ],
+   "pivot": [
+    306.5,
+    160.5
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_laugh_front",
+   "file": "eyes_laugh_front.png",
+   "slot": "eyes",
+   "variant": "laugh",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    267,
+    142,
+    79,
+    37
+   ],
+   "pivot": [
+    306.5,
+    160.5
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_pain_front",
+   "file": "eyes_pain_front.png",
+   "slot": "eyes",
+   "variant": "pain",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    267,
+    142,
+    79,
+    37
+   ],
+   "pivot": [
+    306.5,
+    160.5
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_startled_front",
+   "file": "eyes_startled_front.png",
+   "slot": "eyes",
+   "variant": "startled",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    267,
+    142,
+    79,
+    37
+   ],
+   "pivot": [
+    306.5,
+    160.5
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_focused_front",
+   "file": "eyes_focused_front.png",
+   "slot": "eyes",
+   "variant": "focused",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    267,
+    142,
+    79,
+    37
+   ],
+   "pivot": [
+    306.5,
+    160.5
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_neutral_front",
+   "file": "eyes_neutral_front.png",
+   "slot": "eyes",
+   "variant": "neutral",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    267,
+    142,
+    79,
+    37
+   ],
+   "pivot": [
+    306.5,
+    160.5
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_dead",
+   "file": "eyes_dead.png",
+   "slot": "eyes",
+   "variant": "dead",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    340,
+    137,
+    32,
+    38
+   ],
+   "pivot": [
+    356.0,
+    156.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_laugh",
+   "file": "eyes_laugh.png",
+   "slot": "eyes",
+   "variant": "laugh",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    340,
+    137,
+    32,
+    38
+   ],
+   "pivot": [
+    356.0,
+    156.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_pain",
+   "file": "eyes_pain.png",
+   "slot": "eyes",
+   "variant": "pain",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    340,
+    137,
+    32,
+    38
+   ],
+   "pivot": [
+    356.0,
+    156.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_startled",
+   "file": "eyes_startled.png",
+   "slot": "eyes",
+   "variant": "startled",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    340,
+    137,
+    32,
+    38
+   ],
+   "pivot": [
+    356.0,
+    156.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_focused",
+   "file": "eyes_focused.png",
+   "slot": "eyes",
+   "variant": "focused",
+   "view": "side",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    340,
+    137,
+    32,
+    38
+   ],
+   "pivot": [
+    356.0,
+    156.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "eyes_neutral",
+   "file": "eyes_neutral.png",
+   "slot": "eyes",
+   "variant": "neutral",
+   "view": "side",
+   "bone": "head",
+   "visible": true,
+   "rect": [
+    340,
+    137,
+    32,
+    38
+   ],
+   "pivot": [
+    356.0,
+    156.0
+   ],
+   "order": 12
+  },
+  {
+   "layer": "forelock_front",
+   "file": "forelock_front.png",
+   "slot": "forelock",
+   "variant": "base",
+   "view": "front",
+   "bone": "torso",
+   "visible": false,
+   "rect": [
+    278,
+    107,
+    47,
+    37
+   ],
+   "pivot": [
+    301.5,
+    125.5
+   ],
+   "order": 9
+  },
+  {
+   "layer": "forelock_three_quarter",
+   "file": "forelock_three_quarter.png",
+   "slot": "forelock",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "torso",
+   "visible": false,
+   "rect": [
+    300,
+    109,
+    52,
+    39
+   ],
+   "pivot": [
+    326.0,
+    128.5
+   ],
+   "order": 9
+  },
+  {
+   "layer": "forelock",
+   "file": "forelock.png",
+   "slot": "forelock",
+   "variant": "base",
+   "view": "side",
+   "bone": "torso",
+   "visible": true,
+   "rect": [
+    310,
+    106,
+    60,
+    43
+   ],
+   "pivot": [
+    340.0,
+    127.5
+   ],
+   "order": 9
+  },
+  {
+   "layer": "hair_three_quarter",
+   "file": "hair_three_quarter.png",
+   "slot": "hair",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    170,
+    104,
+    118,
+    102
+   ],
+   "pivot": [
+    229.0,
+    155.0
+   ],
+   "order": 11
+  },
+  {
+   "layer": "hair_front",
+   "file": "hair_front.png",
+   "slot": "hair",
+   "variant": "base",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    228,
+    102,
+    120,
+    55
+   ],
+   "pivot": [
+    288.0,
+    129.5
+   ],
+   "order": 11
+  },
+  {
+   "layer": "hair",
+   "file": "hair.png",
+   "slot": "hair",
+   "variant": "base",
+   "view": "side",
+   "bone": "head",
+   "visible": true,
+   "rect": [
+    179,
+    103,
+    131,
+    106
+   ],
+   "pivot": [
+    244.5,
+    156.0
+   ],
+   "order": 11
+  },
+  {
+   "layer": "head_front",
+   "file": "head_front.png",
+   "slot": "head",
+   "variant": "base",
+   "view": "front",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    213,
+    93,
+    185,
+    147
+   ],
+   "pivot": [
+    305.5,
+    166.5
+   ],
+   "order": 10
+  },
+  {
+   "layer": "head_three_quarter",
+   "file": "head_three_quarter.png",
+   "slot": "head",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "head",
+   "visible": false,
+   "rect": [
+    218,
+    93,
+    186,
+    147
+   ],
+   "pivot": [
+    311.0,
+    166.5
+   ],
+   "order": 10
+  },
+  {
+   "layer": "head",
+   "file": "head.png",
+   "slot": "head",
+   "variant": "base",
+   "view": "side",
+   "bone": "head",
+   "visible": true,
+   "rect": [
+    218,
+    93,
+    185,
+    147
+   ],
+   "pivot": [
+    297.7,
+    221.29
+   ],
+   "order": 10
+  },
+  {
+   "layer": "pouch",
+   "file": "pouch.png",
+   "slot": "pouch",
+   "variant": "base",
+   "view": "side",
+   "bone": "pelvis",
+   "visible": true,
+   "rect": [
+    322,
+    328,
+    42,
+    39
+   ],
+   "pivot": [
+    343.0,
+    347.5
+   ],
+   "order": 9
+  },
+  {
+   "layer": "pouch_far",
+   "file": "pouch_far.png",
+   "slot": "pouch_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "pelvis",
+   "visible": true,
+   "rect": [
+    217,
+    312,
+    54,
+    48
+   ],
+   "pivot": [
+    244.0,
+    336.0
+   ],
+   "order": 6
+  },
+  {
+   "layer": "torso_front",
+   "file": "torso_front.png",
+   "slot": "torso",
+   "variant": "base",
+   "view": "front",
+   "bone": "torso",
+   "visible": false,
+   "rect": [
+    219,
+    202,
+    146,
+    135
+   ],
+   "pivot": [
+    292.0,
+    269.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "torso_three_quarter",
+   "file": "torso_three_quarter.png",
+   "slot": "torso",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "torso",
+   "visible": false,
+   "rect": [
+    223,
+    202,
+    139,
+    135
+   ],
+   "pivot": [
+    292.5,
+    269.5
+   ],
+   "order": 8
+  },
+  {
+   "layer": "torso",
+   "file": "torso.png",
+   "slot": "torso",
+   "variant": "base",
+   "view": "side",
+   "bone": "torso",
+   "visible": true,
+   "rect": [
+    225,
+    202,
+    134,
+    135
+   ],
+   "pivot": [
+    299.71,
+    324.36
+   ],
+   "order": 8
+  },
+  {
+   "layer": "pelvis_front",
+   "file": "pelvis_front.png",
+   "slot": "pelvis",
+   "variant": "base",
+   "view": "front",
+   "bone": "pelvis",
+   "visible": false,
+   "rect": [
+    231,
+    312,
+    132,
+    74
+   ],
+   "pivot": [
+    297.0,
+    349.0
+   ],
+   "order": 7
+  },
+  {
+   "layer": "pelvis_three_quarter",
+   "file": "pelvis_three_quarter.png",
+   "slot": "pelvis",
+   "variant": "base",
+   "view": "three_quarter",
+   "bone": "pelvis",
+   "visible": false,
+   "rect": [
+    235,
+    312,
+    124,
+    74
+   ],
+   "pivot": [
+    297.0,
+    349.0
+   ],
+   "order": 7
+  },
+  {
+   "layer": "pelvis",
+   "file": "pelvis.png",
+   "slot": "pelvis",
+   "variant": "base",
+   "view": "side",
+   "bone": "pelvis",
+   "visible": true,
+   "rect": [
+    237,
+    312,
+    118,
+    73
+   ],
+   "pivot": [
+    296.0,
+    348.5
+   ],
+   "order": 7
+  },
+  {
+   "layer": "hand_far_point",
+   "file": "hand_far_point.png",
+   "slot": "hand_far",
+   "variant": "point",
+   "view": "side",
+   "bone": "hand_far",
+   "visible": false,
+   "rect": [
+    324,
+    333,
+    83,
+    49
+   ],
+   "pivot": [
+    365.5,
+    357.5
+   ],
+   "order": 2
+  },
+  {
+   "layer": "hand_far_fist",
+   "file": "hand_far_fist.png",
+   "slot": "hand_far",
+   "variant": "fist",
+   "view": "side",
+   "bone": "hand_far",
+   "visible": false,
+   "rect": [
+    324,
+    333,
+    64,
+    59
+   ],
+   "pivot": [
+    356.0,
+    362.5
+   ],
+   "order": 2
+  },
+  {
+   "layer": "hand_far_grip",
+   "file": "hand_far_grip.png",
+   "slot": "hand_far",
+   "variant": "grip",
+   "view": "side",
+   "bone": "hand_far",
+   "visible": false,
+   "rect": [
+    324,
+    333,
+    60,
+    63
+   ],
+   "pivot": [
+    354.0,
+    364.5
+   ],
+   "order": 2
+  },
+  {
+   "layer": "hand_far",
+   "file": "hand_far.png",
+   "slot": "hand_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "hand_far",
+   "visible": true,
+   "rect": [
+    324,
+    333,
+    66,
+    70
+   ],
+   "pivot": [
+    354.14,
+    342.65
+   ],
+   "order": 2
+  },
+  {
+   "layer": "forearm_far",
+   "file": "forearm_far.png",
+   "slot": "forearm_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "forearm_far",
+   "visible": true,
+   "rect": [
+    329,
+    278,
+    54,
+    75
+   ],
+   "pivot": [
+    355.3,
+    285.61
+   ],
+   "order": 1
+  },
+  {
+   "layer": "upper_arm_far",
+   "file": "upper_arm_far.png",
+   "slot": "upper_arm_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "upper_arm_far",
+   "visible": true,
+   "rect": [
+    331,
+    220,
+    60,
+    78
+   ],
+   "pivot": [
+    343.95,
+    256.44
+   ],
+   "order": 0
+  },
+  {
+   "layer": "thigh_near",
+   "file": "thigh_near.png",
+   "slot": "thigh_near",
+   "variant": "base",
+   "view": "side",
+   "bone": "thigh_near",
+   "visible": true,
+   "rect": [
+    246,
+    351,
+    74,
+    99
+   ],
+   "pivot": [
+    285.71,
+    367.89
+   ],
+   "order": 17
+  },
+  {
+   "layer": "shin_near",
+   "file": "shin_near.png",
+   "slot": "shin_near",
+   "variant": "base",
+   "view": "side",
+   "bone": "shin_near",
+   "visible": true,
+   "rect": [
+    249,
+    427,
+    66,
+    71
+   ],
+   "pivot": [
+    278.65,
+    437.59
+   ],
+   "order": 18
+  },
+  {
+   "layer": "boot_near",
+   "file": "boot_near.png",
+   "slot": "boot_near",
+   "variant": "base",
+   "view": "side",
+   "bone": "boot_near",
+   "visible": true,
+   "rect": [
+    247,
+    476,
+    110,
+    68
+   ],
+   "pivot": [
+    280.21,
+    486.48
+   ],
+   "order": 19
+  },
+  {
+   "layer": "thigh_far",
+   "file": "thigh_far.png",
+   "slot": "thigh_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "thigh_far",
+   "visible": true,
+   "rect": [
+    278,
+    346,
+    74,
+    99
+   ],
+   "pivot": [
+    310.91,
+    365.77
+   ],
+   "order": 3
+  },
+  {
+   "layer": "shin_far",
+   "file": "shin_far.png",
+   "slot": "shin_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "shin_far",
+   "visible": true,
+   "rect": [
+    281,
+    422,
+    66,
+    72
+   ],
+   "pivot": [
+    310.67,
+    432.59
+   ],
+   "order": 4
+  },
+  {
+   "layer": "boot_far",
+   "file": "boot_far.png",
+   "slot": "boot_far",
+   "variant": "base",
+   "view": "side",
+   "bone": "boot_far",
+   "visible": true,
+   "rect": [
+    279,
+    471,
+    110,
+    67
+   ],
+   "pivot": [
+    312.24,
+    481.94
+   ],
+   "order": 5
+  }
+ ]
+}

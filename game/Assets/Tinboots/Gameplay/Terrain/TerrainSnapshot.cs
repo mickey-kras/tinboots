@@ -8,7 +8,7 @@ namespace Tinboots.Gameplay.Terrain
     public static class TerrainSnapshot
     {
         const int Magic = 0x54424D50; // "TBMP"
-        const int Version = 1;
+        const int Version = 2;
 
         public static byte[] Encode(TerrainGrid grid, uint seq)
         {
@@ -24,6 +24,7 @@ namespace Tinboots.Gameplay.Terrain
             WriteRuns(writer, grid.Material);
             WriteRuns(writer, grid.Hp);
             WriteRuns(writer, grid.Mark);
+            WriteRuns(writer, grid.Back);
             writer.Flush();
             return stream.ToArray();
         }
@@ -44,6 +45,7 @@ namespace Tinboots.Gameplay.Terrain
             ReadRuns(reader, grid.Material);
             ReadRuns(reader, grid.Hp);
             ReadRuns(reader, grid.Mark);
+            ReadRuns(reader, grid.Back);
             grid.MarkAllDirty();
             return grid;
         }

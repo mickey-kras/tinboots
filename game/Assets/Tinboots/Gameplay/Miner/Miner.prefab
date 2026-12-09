@@ -54,7 +54,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 3794565402
+  GlobalObjectIdHash: 4094114630
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -305,5 +305,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Tinboots::Tinboots.Gameplay.Miner.MinerView
   ShowTopMostFoldoutHeaderGroup: 1
   lineMaterial: {fileID: 2100000, guid: a1b87744bce54475f8f787ce05383ff2, type: 2}
+  roster: {fileID: 11400000, guid: 9eaf2333fc26e40958783103d9feb641, type: 2}
   localTint: {r: 1, g: 0.86, b: 0.62, a: 1}
   remoteTint: {r: 0.68, g: 0.82, b: 1, a: 1}

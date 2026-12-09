@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 744518378d5414fcc8cb7fc2490054f5, type: 3}
+  m_Name: CharacterRoster
+  m_EditorClassIdentifier: Tinboots::Tinboots.Gameplay.Miner.CharacterRoster
+  Characters:
+  - {fileID: 6324484252225269150, guid: 86f97a5c71a66493aa8ed9d60123176a, type: 3}
+  - {fileID: 3663842325715576946, guid: 8ec33903e145b43fd99d519507dc12c4, type: 3}
+  - {fileID: 563703494017309870, guid: a433286c31a3d470c93cf7c0582ee839, type: 3}
+  - {fileID: 9196572733417282234, guid: e775fbb4df53d4a85b2f2fad4730655c, type: 3}
+  Carbine: {fileID: 21300000, guid: 8f87e25f525bc439aaaed1dd041338cb, type: 3}
+  Pickaxe: {fileID: 21300000, guid: 6862c3455117a47aaa48bd5ec65a82b8, type: 3}
+  GrapnelLauncher: {fileID: 21300000, guid: bb0d6aa39ddec42f88490a0070332eed, type: 3}
+  Concrete: {fileID: 21300000, guid: 0a12d8047578e4ac2af487fa7ed7a044, type: 3}
+  MuzzleFlashes:
+  - {fileID: 21300000, guid: 9d85ed7b7182e46febfb42ee915398cc, type: 3}
+  - {fileID: 21300000, guid: b083b104b2633463a9b275d5ffb8a26c, type: 3}
+  - {fileID: 21300000, guid: 40ebacd1a95494c8484ee2114b72e2ad, type: 3}
+  ShellCasing: {fileID: 21300000, guid: fbc656362e4ab43eeb958841acfec0be, type: 3}

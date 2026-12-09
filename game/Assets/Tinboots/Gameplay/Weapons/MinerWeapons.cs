@@ -42,6 +42,9 @@ namespace Tinboots.Gameplay.Weapons
         /// <summary>How hard a held throw would go, from 0 to 1, or -1 when not charging.</summary>
         public float Charge => chargeStart < 0f ? -1f : Mathf.Clamp01((Time.time - chargeStart) / Current.ChargeSeconds);
 
+        /// <summary>When this machine's miner last fired, for the recoil pose. Owner only.</summary>
+        public float LastShotTime => lastShotTime;
+
         /// <summary>When the last pickaxe swing started, for drawing it. Set on every machine.</summary>
         public float LastSwingTime { get; private set; } = float.NegativeInfinity;
 
