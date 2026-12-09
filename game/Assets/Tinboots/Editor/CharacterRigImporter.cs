@@ -146,7 +146,7 @@ namespace Tinboots.Editor
 
             var root = new GameObject(rig.name);
             var component = root.AddComponent<MinerRig>();
-            component.SideProfileInPlay = rig.name == "Courier";
+            component.SideProfileInPlay = rig.name == "Courier" || rig.name == "Gunner";
             var group = root.AddComponent<SortingGroup>();
             group.sortingOrder = 20;
 
