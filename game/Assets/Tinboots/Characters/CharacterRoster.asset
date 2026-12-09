@@ -17,6 +17,7 @@ MonoBehaviour:
   - {fileID: 3663842325715576946, guid: 8ec33903e145b43fd99d519507dc12c4, type: 3}
   - {fileID: 563703494017309870, guid: a433286c31a3d470c93cf7c0582ee839, type: 3}
   - {fileID: 9196572733417282234, guid: e775fbb4df53d4a85b2f2fad4730655c, type: 3}
+  - {fileID: 1777146178533489109, guid: 73968b575296b4ee58f34dae6b1e40c2, type: 3}
   Carbine: {fileID: 21300000, guid: 8f87e25f525bc439aaaed1dd041338cb, type: 3}
   Pickaxe: {fileID: 21300000, guid: 6862c3455117a47aaa48bd5ec65a82b8, type: 3}
   GrapnelLauncher: {fileID: 21300000, guid: bb0d6aa39ddec42f88490a0070332eed, type: 3}

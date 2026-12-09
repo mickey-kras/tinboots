@@ -21,7 +21,7 @@ namespace Tinboots.Editor
         public const string RosterPath = CharactersRoot + "/CharacterRoster.asset";
 
         /// <summary>Playable characters, in roster order.</summary>
-        static readonly string[] Roster = { "Courier", "Gunner", "Pilot", "Viking" };
+        static readonly string[] Roster = { "Courier", "Gunner", "Pilot", "Viking", "Grunge" };
 
         static readonly string[] BoneNames =
         {
