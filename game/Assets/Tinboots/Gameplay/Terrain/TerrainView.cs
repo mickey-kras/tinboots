@@ -1,0 +1,217 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Tinboots.Gameplay.Terrain
+{
+    /// <summary>
+    /// Draws the terrain grid and keeps its colliders in step with it. The map is split into
+    /// chunks. Each chunk has a small texture of its cells, which the TerrainCells shader turns
+    /// into smooth, inked edges, and a set of edge colliders traced around its solid cells.
+    /// Only chunks whose cells changed are rebuilt.
+    /// </summary>
+    public sealed class TerrainView : MonoBehaviour
+    {
+        const int ChunkSize = TerrainGrid.ChunkSize;
+        const int TexSize = ChunkSize + 2; // One cell of apron on each side for seamless filtering.
+
+        static readonly int MainTexId = Shader.PropertyToID("_MainTex");
+        static readonly int CellTexSizeId = Shader.PropertyToID("_CellTexSize");
+
+        [SerializeField] Material cellMaterial;
+
+        [Tooltip("How far, in cells, a simplified collider edge may stray from the traced outline.")]
+        [SerializeField] float colliderTolerance = 0.35f;
+
+        TerrainGrid grid;
+        Chunk[] chunks;
+        Mesh quad;
+        MaterialPropertyBlock block;
+        readonly Color32[] pixels = new Color32[TexSize * TexSize];
+        readonly ContourTracer tracer = new ContourTracer();
+
+        sealed class Chunk
+        {
+            public Transform Transform;
+            public MeshRenderer Renderer;
+            public Texture2D Texture;
+            public readonly List<EdgeCollider2D> Edges = new List<EdgeCollider2D>();
+        }
+
+        public TerrainGrid Grid => grid;
+
+        public void Bind(TerrainGrid newGrid)
+        {
+            Clear();
+            grid = newGrid;
+            if (grid == null)
+                return;
+
+            quad ??= BuildQuad();
+            block ??= new MaterialPropertyBlock();
+            chunks = new Chunk[grid.ChunksX * grid.ChunksY];
+            float chunkWorld = ChunkSize * TerrainGrid.CellSize;
+            for (int cy = 0; cy < grid.ChunksY; cy++)
+            {
+                for (int cx = 0; cx < grid.ChunksX; cx++)
+                {
+                    var go = new GameObject($"Chunk {cx},{cy}");
+                    go.transform.SetParent(transform, false);
+                    go.transform.position = grid.Origin + new Vector2(cx * chunkWorld, cy * chunkWorld);
+                    go.AddComponent<MeshFilter>().sharedMesh = quad;
+                    var renderer = go.AddComponent<MeshRenderer>();
+                    renderer.sharedMaterial = cellMaterial;
+                    var texture = new Texture2D(TexSize, TexSize, TextureFormat.RGBA32, false, true)
+                    {
+                        filterMode = FilterMode.Bilinear,
+                        wrapMode = TextureWrapMode.Clamp,
+                        name = go.name,
+                    };
+                    chunks[cy * grid.ChunksX + cx] = new Chunk { Transform = go.transform, Renderer = renderer, Texture = texture };
+                }
+            }
+            grid.MarkAllDirty();
+            RebuildDirty();
+        }
+
+        void LateUpdate()
+        {
+            if (grid != null && grid.AnyDirty)
+                RebuildDirty();
+        }
+
+        void OnDestroy() => Clear();
+
+        void RebuildDirty()
+        {
+            grid.ClearAnyDirty();
+            for (int cy = 0; cy < grid.ChunksY; cy++)
+            {
+                for (int cx = 0; cx < grid.ChunksX; cx++)
+                {
+                    if (!grid.ConsumeDirty(cx, cy))
+                        continue;
+                    var chunk = chunks[cy * grid.ChunksX + cx];
+                    RebuildTexture(chunk, cx, cy);
+                    RebuildColliders(chunk, cx, cy);
+                }
+            }
+        }
+
+        void RebuildTexture(Chunk chunk, int cx, int cy)
+        {
+            int baseX = cx * ChunkSize - 1;
+            int baseY = cy * ChunkSize - 1;
+            for (int ty = 0; ty < TexSize; ty++)
+            {
+                for (int tx = 0; tx < TexSize; tx++)
+                {
+                    int x = baseX + tx;
+                    int y = baseY + ty;
+                    TerrainMaterial material = grid.Get(x, y);
+                    byte mark = 0;
+                    byte hp = 255;
+                    if (grid.InBounds(x, y))
+                    {
+                        int i = grid.Index(x, y);
+                        mark = grid.Mark[i];
+                        byte max = TerrainMaterials.CellHp[(int)material];
+                        hp = max == 0 ? (byte)0 : (byte)(grid.Hp[i] * 255 / max);
+                    }
+                    pixels[ty * TexSize + tx] = new Color32(SoftSolid(x, y), (byte)material, mark, hp);
+                }
+            }
+            chunk.Texture.SetPixels32(pixels);
+            chunk.Texture.Apply(false);
+            block.Clear();
+            block.SetTexture(MainTexId, chunk.Texture);
+            block.SetVector(CellTexSizeId, new Vector4(TexSize, TexSize, 1f / TexSize, 1f / TexSize));
+            chunk.Renderer.SetPropertyBlock(block);
+        }
+
+        /// <summary>
+        /// How solid a cell looks, weighted with its neighbours, so the shader's outline rounds
+        /// off stair-steps instead of tracing every cell corner. The centre outweighs all
+        /// neighbours together, so a lone cell or a one-cell bullet hole still shows.
+        /// </summary>
+        byte SoftSolid(int x, int y)
+        {
+            int sum = 0;
+            if (grid.IsSolid(x, y)) sum += 16;
+            if (grid.IsSolid(x - 1, y)) sum += 2;
+            if (grid.IsSolid(x + 1, y)) sum += 2;
+            if (grid.IsSolid(x, y - 1)) sum += 2;
+            if (grid.IsSolid(x, y + 1)) sum += 2;
+            if (grid.IsSolid(x - 1, y - 1)) sum += 1;
+            if (grid.IsSolid(x + 1, y - 1)) sum += 1;
+            if (grid.IsSolid(x - 1, y + 1)) sum += 1;
+            if (grid.IsSolid(x + 1, y + 1)) sum += 1;
+            return (byte)(sum * 255 / 28);
+        }
+
+        void RebuildColliders(Chunk chunk, int cx, int cy)
+        {
+            List<List<Vector2>> lines = tracer.Trace(grid, cx * ChunkSize, cy * ChunkSize, ChunkSize, colliderTolerance);
+            Vector2 offset = chunk.Transform.position;
+            int used = 0;
+            foreach (var line in lines)
+            {
+                if (line.Count < 2)
+                    continue;
+                for (int i = 0; i < line.Count; i++)
+                    line[i] -= offset;
+                EdgeCollider2D edge;
+                if (used < chunk.Edges.Count)
+                {
+                    edge = chunk.Edges[used];
+                    edge.enabled = true;
+                }
+                else
+                {
+                    edge = chunk.Transform.gameObject.AddComponent<EdgeCollider2D>();
+                    chunk.Edges.Add(edge);
+                }
+                edge.SetPoints(line);
+                used++;
+            }
+            for (int i = used; i < chunk.Edges.Count; i++)
+                chunk.Edges[i].enabled = false;
+        }
+
+        void Clear()
+        {
+            if (chunks != null)
+            {
+                foreach (var chunk in chunks)
+                {
+                    if (chunk == null)
+                        continue;
+                    if (chunk.Texture != null)
+                        Destroy(chunk.Texture);
+                    if (chunk.Transform != null)
+                        Destroy(chunk.Transform.gameObject);
+                }
+            }
+            chunks = null;
+            grid = null;
+        }
+
+        static Mesh BuildQuad()
+        {
+            float size = ChunkSize * TerrainGrid.CellSize;
+            float uv0 = 1f / TexSize;
+            float uv1 = (TexSize - 1f) / TexSize;
+            var mesh = new Mesh { name = "Terrain Chunk Quad" };
+            mesh.SetVertices(new List<Vector3>
+            {
+                new Vector3(0, 0, 0), new Vector3(size, 0, 0), new Vector3(size, size, 0), new Vector3(0, size, 0),
+            });
+            mesh.SetUVs(0, new List<Vector2>
+            {
+                new Vector2(uv0, uv0), new Vector2(uv1, uv0), new Vector2(uv1, uv1), new Vector2(uv0, uv1),
+            });
+            mesh.SetTriangles(new[] { 0, 2, 1, 0, 3, 2 }, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+    }
+}

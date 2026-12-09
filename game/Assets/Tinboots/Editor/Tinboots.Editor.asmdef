@@ -1,0 +1,20 @@
+{
+    "name": "Tinboots.Editor",
+    "rootNamespace": "Tinboots.Editor",
+    "references": [
+        "Tinboots",
+        "Unity.Netcode.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
