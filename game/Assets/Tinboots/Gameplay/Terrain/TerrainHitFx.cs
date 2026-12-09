@@ -60,6 +60,7 @@ namespace Tinboots.Gameplay.Terrain
                     break;
                 case TerrainOpKind.Blast:
                     Burst(grid.CellCenter(op.X, op.Y), Vector2.up, TerrainMaterial.Dirt, 70, 9f, 0.08f, spread: 360f);
+                    Tinboots.Gameplay.Miner.Corpse.Blast(grid.CellCenter(op.X, op.Y), Mathf.Max(3f, op.Radius * TerrainGrid.CellSize * 1.6f));
                     break;
             }
         }

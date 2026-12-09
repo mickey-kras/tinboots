@@ -103,6 +103,16 @@ namespace Tinboots.Gameplay.Miner
             lastPosition = transform.position;
         }
 
+        /// <summary>Leaves a ragdoll where this miner fell, hanging on the rope if they were on it.</summary>
+        public void LeaveCorpse(Vector2 shotDirection, bool headshot, byte weapon)
+        {
+            if (rig == null)
+                return;
+            Vector2 anchor = default;
+            bool hanging = rope != null && rope.TryGetRopeTarget(out anchor);
+            Corpse.Spawn(rig, IsOwner ? motor.Body.linearVelocity : velocity, shotDirection, headshot, weapon, hanging, anchor, lineMaterial);
+        }
+
         void BuildRig()
         {
             if (rig != null)

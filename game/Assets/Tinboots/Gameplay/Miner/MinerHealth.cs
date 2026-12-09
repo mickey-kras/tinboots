@@ -88,7 +88,7 @@ namespace Tinboots.Gameplay.Miner
             health.Value -= damage;
             HitRpc(point, direction, headshot);
             if (health.Value == 0)
-                Eliminate(attacker, headshot, weapon);
+                Eliminate(attacker, headshot, weapon, direction);
             return damage;
         }
 
@@ -98,7 +98,7 @@ namespace Tinboots.Gameplay.Miner
             if (IsServer && health.Value > 0)
             {
                 health.Value = 0;
-                Eliminate(OwnerClientId, false, NoWeapon);
+                Eliminate(OwnerClientId, false, NoWeapon, Vector2.up);
             }
         }
 
@@ -111,7 +111,7 @@ namespace Tinboots.Gameplay.Miner
             return session.TryGet(attacker, out var a) && session.TryGet(OwnerClientId, out var v) && a.Team == v.Team;
         }
 
-        void Eliminate(ulong attacker, bool headshot, byte weapon)
+        void Eliminate(ulong attacker, bool headshot, byte weapon, Vector2 direction)
         {
             deaths.Value++;
             if (attacker != OwnerClientId)
@@ -124,7 +124,7 @@ namespace Tinboots.Gameplay.Miner
             {
                 frags.Value--;
             }
-            EliminatedRpc(attacker, headshot, weapon, transform.position);
+            EliminatedRpc(attacker, headshot, weapon, transform.position, direction);
             health.Value = MaxHealth;
             protectedUntil = Time.time + spawnProtection;
             RespawnRpc();
@@ -141,8 +141,11 @@ namespace Tinboots.Gameplay.Miner
         }
 
         [Rpc(SendTo.Everyone)]
-        void EliminatedRpc(ulong attacker, bool headshot, byte weapon, Vector2 at)
+        void EliminatedRpc(ulong attacker, bool headshot, byte weapon, Vector2 at, Vector2 direction)
         {
+            var view = GetComponent<MinerView>();
+            if (view != null)
+                view.LeaveCorpse(direction, headshot, weapon);
             if (BloodSystem.Instance != null)
                 BloodSystem.Instance.Spray(at + Vector2.up * 0.5f, Vector2.up, 70, 6.5f, 360f);
             Eliminated?.Invoke(attacker, OwnerClientId, headshot, weapon);

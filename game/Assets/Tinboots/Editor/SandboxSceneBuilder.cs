@@ -55,6 +55,7 @@ namespace Tinboots.Editor
             var fxMaterial = LoadOrCreateMaterial(FxMaterialPath, "Universal Render Pipeline/2D/Sprite-Unlit-Default");
             EnsureLayer(6, GameLayers.TerrainName);
             EnsureLayer(7, GameLayers.MinerName);
+            EnsureLayer(8, GameLayers.CorpseName);
             var dynamitePrefab = BuildDynamitePrefab();
             var minerPrefab = BuildMinerPrefab(fxMaterial, dynamitePrefab);
             var prefabList = RegisterNetworkPrefab(minerPrefab);

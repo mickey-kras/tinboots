@@ -46,6 +46,7 @@ namespace Tinboots.Gameplay.Weapons
             public Vector2 Start;
             public float EndsAt;
             public bool Stopped;
+            public readonly HashSet<Collider2D> HitCorpses = new HashSet<Collider2D>();
         }
 
         readonly List<Round> rounds = new List<Round>();
@@ -344,8 +345,10 @@ namespace Tinboots.Gameplay.Weapons
                 }
                 if (!tracer.Stopped)
                 {
+                    Vector2 before = tracer.Position;
                     tracer.Position += tracer.Velocity * dt + 0.5f * dt * dt * gravity;
                     tracer.Velocity += gravity * dt;
+                    HitCorpses(tracer, before);
                 }
                 // A short streak behind the round, never reaching back past where it started.
                 Vector2 tail = tracer.Position - tracer.Velocity.normalized * Mathf.Min(2.5f, tracer.Velocity.magnitude * 0.012f);
@@ -360,6 +363,27 @@ namespace Tinboots.Gameplay.Weapons
             {
                 Recycle(tracers[id].Line);
                 tracers.Remove(id);
+            }
+        }
+
+        /// <summary>Bodies are local decoration, so each machine checks its own tracers against them.</summary>
+        void HitCorpses(Tracer tracer, Vector2 from)
+        {
+            Vector2 travel = tracer.Position - from;
+            float distance = travel.magnitude;
+            if (distance < 1e-4f)
+                return;
+            Vector2 direction = travel / distance;
+            int count = Physics2D.RaycastNonAlloc(from, direction, hits, distance, GameLayers.CorpseMask);
+            if (count == 0)
+                return;
+            RaycastHit2D wall = Physics2D.Raycast(from, direction, distance, GameLayers.TerrainMask);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = hits[i];
+                if (hit.collider == null || (wall.collider != null && wall.distance < hit.distance) || !tracer.HitCorpses.Add(hit.collider))
+                    continue;
+                Miner.Corpse.Shoot(hit.collider, hit.point, direction);
             }
         }
 
