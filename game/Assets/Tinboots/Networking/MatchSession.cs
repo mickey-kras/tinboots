@@ -164,7 +164,7 @@ namespace Tinboots.Networking
                     Players.RemoveAt(i);
         }
 
-        void Update(ulong clientId, Func<PlayerEntry, PlayerEntry> change)
+        void ChangePlayer(ulong clientId, Func<PlayerEntry, PlayerEntry> change)
         {
             for (int i = 0; i < Players.Count; i++)
             {
@@ -177,19 +177,19 @@ namespace Tinboots.Networking
 
         [Rpc(SendTo.Server)]
         public void SetProfileRpc(FixedString32Bytes name, byte character, RpcParams rpc = default) =>
-            Update(rpc.Receive.SenderClientId, e => { e.Name = name; e.Character = character; return e; });
+            ChangePlayer(rpc.Receive.SenderClientId, e => { e.Name = name; e.Character = character; return e; });
 
         [Rpc(SendTo.Server)]
         public void PickCharacterRpc(byte character, RpcParams rpc = default) =>
-            Update(rpc.Receive.SenderClientId, e => { e.Character = character; return e; });
+            ChangePlayer(rpc.Receive.SenderClientId, e => { e.Character = character; return e; });
 
         [Rpc(SendTo.Server)]
         public void PickTeamRpc(Team team, RpcParams rpc = default) =>
-            Update(rpc.Receive.SenderClientId, e => { e.Team = team; return e; });
+            ChangePlayer(rpc.Receive.SenderClientId, e => { e.Team = team; return e; });
 
         [Rpc(SendTo.Server)]
         public void SetReadyRpc(bool ready, RpcParams rpc = default) =>
-            Update(rpc.Receive.SenderClientId, e => { e.Ready = ready; return e; });
+            ChangePlayer(rpc.Receive.SenderClientId, e => { e.Ready = ready; return e; });
 
         /// <summary>Server: clears every ready flag, after a match, before the next one.</summary>
         public void ResetReady()

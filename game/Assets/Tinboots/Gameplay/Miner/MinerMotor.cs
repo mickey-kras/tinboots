@@ -52,6 +52,7 @@ namespace Tinboots.Gameplay.Miner
         float lastJumpPressTime = float.NegativeInfinity;
         bool rising;
         bool placed;
+        float waitForOthersUntil;
 
         /// <summary>The miner this machine controls, if any.</summary>
         public static MinerMotor Local { get; private set; }
@@ -94,6 +95,7 @@ namespace Tinboots.Gameplay.Miner
                 return;
             Local = this;
             body.simulated = false; // Held until the terrain arrives and a spawn point is chosen.
+            waitForOthersUntil = Time.time + 1.5f;
         }
 
         public override void OnNetworkDespawn()
@@ -231,6 +233,11 @@ namespace Tinboots.Gameplay.Miner
                 terrain = FindAnyObjectByType<TerrainNetwork>();
             if (terrain == null || !terrain.Ready)
                 return;
+            // Wait briefly for other miners to be placed, so we spawn away from where they are.
+            if (Time.time < waitForOthersUntil)
+                foreach (var other in FindObjectsByType<MinerMotor>())
+                    if (other != this && other.IsSpawned && (Vector2)other.transform.position == Vector2.zero)
+                        return;
             transform.position = MinerSpawns.Choose(terrain.Grid, this, standHeight);
             body.linearVelocity = Vector2.zero;
             body.simulated = true;

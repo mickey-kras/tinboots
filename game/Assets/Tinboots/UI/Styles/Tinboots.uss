@@ -411,6 +411,7 @@
     flex-grow: 1;
     align-items: center;
     justify-content: flex-end;
+    margin-bottom: 150px;
 }
 
 .preview__image {

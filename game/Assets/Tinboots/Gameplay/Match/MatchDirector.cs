@@ -25,6 +25,8 @@ namespace Tinboots.Gameplay.Match
         readonly NetworkVariable<bool> over = new NetworkVariable<bool>();
 
         double returnAt;
+        bool spawning;
+        float spawnFallbackAt;
 
         public static MatchDirector Instance { get; private set; }
 
@@ -48,6 +50,29 @@ namespace Tinboots.Gameplay.Match
                 settings.TimeLimit = 0; // A sandbox session plays on until stopped.
             endsAt.Value = settings.TimeLimit > 0 ? NetworkManager.ServerTime.Time + settings.TimeLimit * 60.0 : 0;
             NetworkManager.OnClientConnectedCallback += SpawnMiner;
+            if (MatchSession.Instance == null)
+            {
+                // Played directly from the arena scene: nobody is still loading.
+                SpawnAll();
+                return;
+            }
+            // Arrived from the lobby: wait until every client has loaded the arena, or a miner
+            // spawned now would land in a client's old scene and vanish with it.
+            NetworkManager.SceneManager.OnLoadEventCompleted += OnArenaLoaded;
+            spawnFallbackAt = Time.time + 15f;
+        }
+
+        void OnArenaLoaded(string sceneName, UnityEngine.SceneManagement.LoadSceneMode mode, List<ulong> done, List<ulong> timedOut)
+        {
+            NetworkManager.SceneManager.OnLoadEventCompleted -= OnArenaLoaded;
+            SpawnAll();
+        }
+
+        void SpawnAll()
+        {
+            if (spawning)
+                return;
+            spawning = true;
             foreach (ulong id in NetworkManager.ConnectedClientsIds)
                 SpawnMiner(id);
         }
@@ -55,14 +80,18 @@ namespace Tinboots.Gameplay.Match
         public override void OnNetworkDespawn()
         {
             if (IsServer && NetworkManager != null)
+            {
                 NetworkManager.OnClientConnectedCallback -= SpawnMiner;
+                if (NetworkManager.SceneManager != null)
+                    NetworkManager.SceneManager.OnLoadEventCompleted -= OnArenaLoaded;
+            }
             if (Instance == this)
                 Instance = null;
         }
 
         void SpawnMiner(ulong clientId)
         {
-            if (minerPrefab == null || NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId) != null)
+            if (!spawning || minerPrefab == null || NetworkManager.SpawnManager.GetPlayerNetworkObject(clientId) != null)
                 return;
             var miner = Instantiate(minerPrefab);
             miner.GetComponent<NetworkObject>().SpawnAsPlayerObject(clientId, destroyWithScene: true);
@@ -72,6 +101,8 @@ namespace Tinboots.Gameplay.Match
         {
             if (!IsSpawned || !IsServer)
                 return;
+            if (!spawning && Time.time >= spawnFallbackAt)
+                SpawnAll();
             if (over.Value)
             {
                 if (NetworkManager.ServerTime.Time >= returnAt)

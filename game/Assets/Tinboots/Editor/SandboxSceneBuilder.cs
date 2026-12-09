@@ -99,7 +99,7 @@ namespace Tinboots.Editor
 
             var hudObject = new GameObject("HUD");
             var hudDocument = hudObject.AddComponent<UIDocument>();
-            hudDocument.panelSettings = panelSettings;
+            SetReference(hudDocument, "m_PanelSettings", panelSettings);
             hudDocument.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(HudUxmlPath);
             var hud = hudObject.AddComponent<Hud>();
             var icons = new SerializedObject(hud);
@@ -133,8 +133,13 @@ namespace Tinboots.Editor
             // once the scene exists on disk. Reopen and save again to store that id.
             scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             foreach (var root in scene.GetRootGameObjects())
+            {
                 foreach (var networked in root.GetComponentsInChildren<NetworkObject>(true))
                     EditorUtility.SetDirty(networked);
+                // Reopening the scene drops the document's panel settings, so set them again here.
+                foreach (var document in root.GetComponentsInChildren<UIDocument>(true))
+                    SetReference(document, "m_PanelSettings", AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath));
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
@@ -157,7 +162,7 @@ namespace Tinboots.Editor
 
             var menuObject = new GameObject("Menu");
             var document = menuObject.AddComponent<UIDocument>();
-            document.panelSettings = panelSettings;
+            SetReference(document, "m_PanelSettings", panelSettings);
             document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(MenuUxmlPath);
             var menu = menuObject.AddComponent<MenuController>();
             SetReference(menu, "sessionPrefab", sessionPrefab);
