@@ -146,6 +146,7 @@ namespace Tinboots.Editor
 
             var root = new GameObject(rig.name);
             var component = root.AddComponent<MinerRig>();
+            component.SideProfileInPlay = rig.name == "Courier";
             var group = root.AddComponent<SortingGroup>();
             group.sortingOrder = 20;
 
@@ -186,6 +187,7 @@ namespace Tinboots.Editor
                 go.transform.localPosition = local;
                 var renderer = go.AddComponent<SpriteRenderer>();
                 renderer.sprite = SpriteFor(part);
+                renderer.enabled = part.visible;
                 renderer.sortingOrder = part.order * 2;
                 component.Slots.Add(new MinerRig.Slot { Name = part.slot, Renderer = renderer });
             }

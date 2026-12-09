@@ -11,6 +11,7 @@ namespace Tinboots.Gameplay.Miner
     /// </summary>
     public sealed class MinerRig : MonoBehaviour
     {
+        public bool SideProfileInPlay;
         [Serializable]
         public sealed class Bone
         {

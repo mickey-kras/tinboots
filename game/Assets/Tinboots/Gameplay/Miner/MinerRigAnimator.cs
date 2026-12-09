@@ -100,7 +100,7 @@ namespace Tinboots.Gameplay.Miner
             if (facing != lastFacing)
                 turnUntil = Time.time + TurnSeconds;
             lastFacing = facing;
-            view = Time.time < turnUntil ? "front" : "three_quarter";
+            view = Time.time < turnUntil ? "front" : (rig.SideProfileInPlay ? "side" : "three_quarter");
             rig.SetView(view);
             float forwardSpeed = s.Velocity.x * facing;
             float speed01 = Mathf.Clamp01(Mathf.Abs(s.Velocity.x) / 9f);
