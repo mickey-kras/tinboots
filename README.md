@@ -24,9 +24,14 @@ Link design docs to the original artwork. If a poster appears in the game, place
 
 Commit Unity-generated `.meta` files alongside their assets. Apply Unity ignore rules relative to `game/` so generated directories such as `game/Library/` and `game/Temp/` stay out of Git.
 
-## Terrain sandbox
+## Playing in the Editor
 
-Open `game/` in Unity Hub, then open `Assets/Tinboots/Scenes/Sandbox.unity`. To regenerate the scene, choose **Tinboots > Build Sandbox Scene**. Play Mode Scenarios in `Assets/Tinboots/Networking/` choose who plays: activate `SoloSandbox` to play alone, or `TwoPlayerSandbox` to add a second player window. Enter Play mode and choose **Host**, and in the second player's window choose **Join**. Press F1 in the game for the controls.
+Open `game/` in Unity Hub. To regenerate the scenes, choose **Tinboots > Build Scenes**.
+
+- **The full game:** open `Assets/Tinboots/Scenes/MainMenu.unity` and enter Play mode. Choose **Multiplayer**, enter a name, then either host a match (setup, then lobby) or join by address. The host starts once everyone is ready. The match ends at the time or frag limit, shows the results, and returns to the lobby.
+- **The arena alone:** open `Assets/Tinboots/Scenes/Sandbox.unity`, enter Play mode and choose **Host** for quick tests without the menu.
+
+Play Mode Scenarios in `Assets/Tinboots/Networking/` choose who plays: `SoloSandbox` plays alone, and `TwoPlayerSandbox` adds a second player window. Press F1 in the arena for the controls and Tab for the scoreboard.
 
 ## Character art pipeline
 
