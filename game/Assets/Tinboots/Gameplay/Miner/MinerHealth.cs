@@ -1,0 +1,138 @@
+using System;
+using Tinboots.Gameplay.Terrain;
+using Tinboots.Gameplay.Weapons;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace Tinboots.Gameplay.Miner
+{
+    public enum HitRegion : byte
+    {
+        Legs,
+        Body,
+        Head,
+    }
+
+    /// <summary>
+    /// Health, frags and deaths. The server owns all of it. When health runs out, the server
+    /// scores the frag and tells the owner to respawn at once with full health and ammunition,
+    /// behind a moment of spawn protection.
+    /// </summary>
+    [RequireComponent(typeof(MinerMotor))]
+    public sealed class MinerHealth : NetworkBehaviour
+    {
+        public const int MaxHealth = 100;
+
+        [SerializeField] float spawnProtection = 1.2f;
+
+        readonly NetworkVariable<int> health = new NetworkVariable<int>(MaxHealth);
+        readonly NetworkVariable<int> frags = new NetworkVariable<int>();
+        readonly NetworkVariable<int> deaths = new NetworkVariable<int>();
+
+        float protectedUntil;
+
+        /// <summary>Raised on every machine for each elimination: killer, victim, headshot.</summary>
+        public static event Action<ulong, ulong, bool> Eliminated;
+
+        public int Health => health.Value;
+
+        public int Frags => frags.Value;
+
+        public int Deaths => deaths.Value;
+
+        public string DisplayName => $"Player {OwnerClientId + 1}";
+
+        public override void OnNetworkSpawn()
+        {
+            if (IsServer)
+                protectedUntil = Time.time + spawnProtection;
+        }
+
+        /// <summary>Which part of the miner a point on their body is.</summary>
+        public HitRegion RegionAt(Vector2 point, Collider2D body)
+        {
+            Bounds bounds = body.bounds;
+            float height = Mathf.InverseLerp(bounds.min.y, bounds.max.y, point.y);
+            if (height > 0.82f)
+                return HitRegion.Head;
+            return height < 0.4f ? HitRegion.Legs : HitRegion.Body;
+        }
+
+        /// <summary>Server only. Returns the damage actually dealt.</summary>
+        public int ApplyHit(WeaponSpec spec, float energyFraction, HitRegion region, ulong attacker, Vector2 point, Vector2 direction)
+        {
+            if (!IsServer || Time.time < protectedUntil || health.Value <= 0)
+                return 0;
+
+            float multiplier = region == HitRegion.Head ? spec.HeadMultiplier
+                : region == HitRegion.Legs ? spec.LegMultiplier : 1f;
+            int damage = Mathf.Max(1, Mathf.RoundToInt(spec.Damage * multiplier * Mathf.Clamp01(energyFraction)));
+            health.Value = Mathf.Max(0, health.Value - damage);
+            HitRpc(point, direction, region == HitRegion.Head);
+
+            if (health.Value == 0)
+                Eliminate(attacker, region == HitRegion.Head);
+            return damage;
+        }
+
+        /// <summary>Server only. Kills the miner outright, as if by its own hand.</summary>
+        public void Suicide()
+        {
+            if (IsServer && health.Value > 0)
+            {
+                health.Value = 0;
+                Eliminate(OwnerClientId, false);
+            }
+        }
+
+        void Eliminate(ulong attacker, bool headshot)
+        {
+            deaths.Value++;
+            if (attacker != OwnerClientId)
+            {
+                foreach (var other in FindObjectsByType<MinerHealth>())
+                    if (other.OwnerClientId == attacker)
+                        other.frags.Value++;
+            }
+            else
+            {
+                frags.Value--;
+            }
+            EliminatedRpc(attacker, headshot, transform.position);
+            health.Value = MaxHealth;
+            protectedUntil = Time.time + spawnProtection;
+            RespawnRpc();
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void HitRpc(Vector2 point, Vector2 direction, bool headshot)
+        {
+            // Placeholder spurt until blood arrives in step 4.
+            if (TerrainHitFx.Instance != null)
+                TerrainHitFx.Instance.Burst(point, direction, new Color(0.62f, 0.05f, 0.04f), headshot ? 22 : 10, 4.5f, 0.05f, 50f);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void EliminatedRpc(ulong attacker, bool headshot, Vector2 at)
+        {
+            if (TerrainHitFx.Instance != null)
+                TerrainHitFx.Instance.Burst(at, Vector2.up, new Color(0.55f, 0.04f, 0.03f), 40, 6f, 0.07f, 360f);
+            Eliminated?.Invoke(attacker, OwnerClientId, headshot);
+        }
+
+        [Rpc(SendTo.Owner)]
+        void RespawnRpc()
+        {
+            GetComponent<MinerMotor>().Respawn();
+            var weapons = GetComponent<MinerWeapons>();
+            if (weapons != null)
+                weapons.Refill();
+        }
+
+        /// <summary>Owner: ask the server to eliminate this miner, for testing.</summary>
+        public void RequestSuicide() => SuicideRpc();
+
+        [Rpc(SendTo.Server)]
+        void SuicideRpc() => Suicide();
+    }
+}

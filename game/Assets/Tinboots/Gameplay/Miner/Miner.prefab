@@ -16,6 +16,8 @@ GameObject:
   - component: {fileID: 6234593749889832666}
   - component: {fileID: 7679130006748874993}
   - component: {fileID: 6304589651564745169}
+  - component: {fileID: 7223993945630174675}
+  - component: {fileID: 5916929431190987855}
   - component: {fileID: 7560384806399587520}
   - component: {fileID: 1898298589230323265}
   m_Layer: 7
@@ -52,7 +54,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 72174535
+  GlobalObjectIdHash: 218205571
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -239,6 +241,33 @@ MonoBehaviour:
   jumpCutFactor: 0.5
   standHeight: 1.75
   crouchHeight: 1.1
+--- !u!114 &7223993945630174675
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7241457718228063427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cb53bc9a5a0fe456aa378fccdc47532f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tinboots::Tinboots.Gameplay.Miner.MinerHealth
+  ShowTopMostFoldoutHeaderGroup: 1
+  spawnProtection: 1.2
+--- !u!114 &5916929431190987855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7241457718228063427}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1542dfc903a040fcb86e7d8a6a7e342, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Tinboots::Tinboots.Gameplay.Weapons.MinerWeapons
+  ShowTopMostFoldoutHeaderGroup: 1
 --- !u!114 &7560384806399587520
 MonoBehaviour:
   m_ObjectHideFlags: 0

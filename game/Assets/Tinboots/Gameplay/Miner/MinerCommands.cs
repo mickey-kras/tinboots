@@ -15,15 +15,27 @@ namespace Tinboots.Gameplay.Miner
         public bool Crouch;
         public bool Rope;
         public Vector2 Aim;
+        public bool Fire;
+        public bool Reload;
+
+        /// <summary>Weapon slot picked directly this frame, or -1.</summary>
+        public int SelectSlot;
+
+        /// <summary>-1 previous weapon, 1 next weapon, 0 none, for this frame only.</summary>
+        public int CycleWeapon;
 
         // Set by the motor from the previous frame, never by the producer.
         public bool JumpPressed;
         public bool RopePressed;
+        public bool FirePressed;
 
-        /// <summary>Reads keyboard and mouse: A/D run, W jump, S crouch, right mouse rope.</summary>
+        /// <summary>
+        /// Reads keyboard and mouse: A/D run, W jump, S crouch, left mouse fire, right mouse
+        /// rope, R reload, Q/E or 1/2 switch weapons.
+        /// </summary>
         public static MinerCommands FromDevices(Camera camera, Vector2 previousAim)
         {
-            var commands = new MinerCommands { Aim = previousAim };
+            var commands = new MinerCommands { Aim = previousAim, SelectSlot = -1 };
             var keyboard = Keyboard.current;
             var mouse = Mouse.current;
             if (keyboard != null)
@@ -31,10 +43,16 @@ namespace Tinboots.Gameplay.Miner
                 commands.Move = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
                 commands.Jump = keyboard.wKey.isPressed;
                 commands.Crouch = keyboard.sKey.isPressed;
+                commands.Reload = keyboard.rKey.wasPressedThisFrame;
+                if (keyboard.digit1Key.wasPressedThisFrame) commands.SelectSlot = 0;
+                if (keyboard.digit2Key.wasPressedThisFrame) commands.SelectSlot = 1;
+                if (keyboard.qKey.wasPressedThisFrame) commands.CycleWeapon = -1;
+                if (keyboard.eKey.wasPressedThisFrame) commands.CycleWeapon = 1;
             }
             if (mouse != null)
             {
                 commands.Rope = mouse.rightButton.isPressed;
+                commands.Fire = mouse.leftButton.isPressed;
                 if (camera != null)
                     commands.Aim = camera.ScreenToWorldPoint(mouse.position.ReadValue());
             }

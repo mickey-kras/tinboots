@@ -78,6 +78,19 @@ namespace Tinboots.Gameplay.Terrain
                 RequestOpRpc(op);
         }
 
+        /// <summary>
+        /// Server only: applies a change now and copies out where a bullet entered, exited or
+        /// stopped, so server-side ballistics can carry on.
+        /// </summary>
+        public bool ApplyOnServer(TerrainOp op, List<TerrainImpact> results)
+        {
+            results.Clear();
+            if (!IsServer || !ApplyAuthoritative(op))
+                return false;
+            results.AddRange(impacts);
+            return true;
+        }
+
         [Rpc(SendTo.Server)]
         void RequestOpRpc(TerrainOp op) => ApplyAuthoritative(op);
 
@@ -102,13 +115,14 @@ namespace Tinboots.Gameplay.Terrain
             ApplyLocal(op);
         }
 
-        void ApplyAuthoritative(TerrainOp op)
+        bool ApplyAuthoritative(TerrainOp op)
         {
             if (Grid == null || !Sanitize(ref op))
-                return;
+                return false;
             op.Seq = appliedSeq + 1;
             ApplyLocal(op);
             BroadcastOpRpc(op);
+            return true;
         }
 
         void ApplyLocal(in TerrainOp op)
@@ -197,11 +211,11 @@ namespace Tinboots.Gameplay.Terrain
 
         static bool Sanitize(ref TerrainOp op)
         {
-            if (op.Kind < TerrainOpKind.Bullet || op.Kind > TerrainOpKind.PlaceBlock)
+            if (op.Kind < TerrainOpKind.Bullet || op.Kind > TerrainOpKind.Scrape)
                 return false;
             op.Radius = Mathf.Clamp(op.Radius, 0, MaxRadius);
             op.Power = Mathf.Clamp(op.Power, 0, MaxPower);
-            if (op.Kind == TerrainOpKind.Bullet)
+            if (op.Kind == TerrainOpKind.Bullet || op.Kind == TerrainOpKind.Scrape)
             {
                 long lengthSq = (long)op.DirX * op.DirX + (long)op.DirY * op.DirY;
                 if (lengthSq == 0)

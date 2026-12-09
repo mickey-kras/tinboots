@@ -5,7 +5,10 @@ namespace Tinboots.Gameplay.Terrain
 {
     public enum TerrainOpKind : byte
     {
-        /// <summary>A projectile path: carves a thin tunnel until it runs out of energy.</summary>
+        /// <summary>
+        /// A projectile entering terrain: carves a thin tunnel until it runs out of energy or
+        /// comes out the other side. Flight through open air is simulated elsewhere.
+        /// </summary>
         Bullet = 1,
 
         /// <summary>A pickaxe strike: damages a disc of cells, strongest at the centre.</summary>
@@ -16,6 +19,9 @@ namespace Tinboots.Gameplay.Terrain
 
         /// <summary>Fills empty cells in a square with poured concrete.</summary>
         PlaceBlock = 4,
+
+        /// <summary>A ricochet: a short scrape mark and a chip along the surface.</summary>
+        Scrape = 5,
     }
 
     /// <summary>
@@ -49,13 +55,16 @@ namespace Tinboots.Gameplay.Terrain
         Stop,
     }
 
-    /// <summary>Where a bullet entered, left or stopped in solid terrain. Used for effects.</summary>
+    /// <summary>Where a bullet entered, left or stopped in solid terrain.</summary>
     public struct TerrainImpact
     {
         public TerrainImpactKind Kind;
         public int X;
         public int Y;
         public TerrainMaterial Material;
+
+        /// <summary>Energy the bullet still had at this point.</summary>
+        public int Energy;
     }
 
     /// <summary>Deterministic terrain rules. Integer math only.</summary>
@@ -84,6 +93,9 @@ namespace Tinboots.Gameplay.Terrain
                     break;
                 case TerrainOpKind.PlaceBlock:
                     PlaceBlock(grid, op.X, op.Y, op.Radius);
+                    break;
+                case TerrainOpKind.Scrape:
+                    Scrape(grid, op);
                     break;
             }
         }
@@ -122,16 +134,19 @@ namespace Tinboots.Gameplay.Terrain
                 {
                     if (inside)
                     {
-                        impacts.Add(new TerrainImpact { Kind = TerrainImpactKind.Exit, X = cx, Y = cy, Material = material });
-                        inside = false;
+                        // Out the far side: the caller flies the bullet on through the air.
+                        impacts.Add(new TerrainImpact { Kind = TerrainImpactKind.Exit, X = cx, Y = cy, Material = material, Energy = energy });
+                        return;
                     }
+                    if (s > 8)
+                        return; // Never reached terrain near where the caller said it would.
                     continue;
                 }
 
                 if (!inside)
                 {
                     inside = true;
-                    impacts.Add(new TerrainImpact { Kind = TerrainImpactKind.Entry, X = cx, Y = cy, Material = material });
+                    impacts.Add(new TerrainImpact { Kind = TerrainImpactKind.Entry, X = cx, Y = cy, Material = material, Energy = energy });
                     MarkRing(grid, cx, cy, 2, 70);
                 }
 
@@ -148,9 +163,25 @@ namespace Tinboots.Gameplay.Terrain
                 energy -= TerrainMaterials.Resistance[(int)material];
                 if (energy <= 0)
                 {
-                    impacts.Add(new TerrainImpact { Kind = TerrainImpactKind.Stop, X = cx, Y = cy, Material = material });
+                    impacts.Add(new TerrainImpact { Kind = TerrainImpactKind.Stop, X = cx, Y = cy, Material = material, Energy = 0 });
                     return;
                 }
+            }
+        }
+
+        /// <summary>Marks and lightly chips the cells along a ricochet's path over the surface.</summary>
+        static void Scrape(TerrainGrid grid, in TerrainOp op)
+        {
+            long px = ((long)op.X << FixedShift) + FixedOne / 2;
+            long py = ((long)op.Y << FixedShift) + FixedOne / 2;
+            for (int s = 0; s < op.Radius; s++)
+            {
+                int cx = (int)(px >> FixedShift);
+                int cy = (int)(py >> FixedShift);
+                MarkRing(grid, cx, cy, 1, 90);
+                Damage(grid, cx, cy, op.Power);
+                px += op.DirX;
+                py += op.DirY;
             }
         }
 

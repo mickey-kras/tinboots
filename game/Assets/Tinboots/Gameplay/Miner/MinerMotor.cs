@@ -117,6 +117,7 @@ namespace Tinboots.Gameplay.Miner
             commands = ScriptedCommands ?? MinerCommands.FromDevices(Camera.main, aim.Value);
             commands.JumpPressed = commands.Jump && !previous.Jump;
             commands.RopePressed = commands.Rope && !previous.Rope;
+            commands.FirePressed = commands.Fire && !previous.Fire;
             if (commands.JumpPressed)
                 lastJumpPressTime = Time.time;
             if ((commands.Aim - aim.Value).sqrMagnitude > 0.0004f)

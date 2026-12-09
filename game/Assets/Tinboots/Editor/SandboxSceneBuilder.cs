@@ -3,6 +3,8 @@ using Tinboots.Gameplay;
 using Tinboots.Gameplay.Grapnel;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
+using Tinboots.Gameplay.Weapons;
+using Tinboots.UI;
 using Tinboots.Gameplay.Terrain;
 using Tinboots.Networking;
 using Unity.Netcode;
@@ -68,6 +70,13 @@ namespace Tinboots.Editor
             var fx = terrainObject.AddComponent<TerrainHitFx>();
             SetReference(fx, "fxMaterial", fxMaterial);
 
+            var ballisticsObject = new GameObject("Ballistics");
+            ballisticsObject.AddComponent<NetworkObject>();
+            var ballistics = ballisticsObject.AddComponent<Ballistics>();
+            SetReference(ballistics, "tracerMaterial", fxMaterial);
+
+            new GameObject("HUD").AddComponent<Hud>();
+
             var toolsObject = new GameObject("Sandbox Tools");
             var tools = toolsObject.AddComponent<SandboxTools>();
             SetReference(tools, "terrain", terrain);
@@ -130,6 +139,8 @@ namespace Tinboots.Editor
 
             root.AddComponent<DistanceJoint2D>();
             root.AddComponent<MinerMotor>();
+            root.AddComponent<MinerHealth>();
+            root.AddComponent<MinerWeapons>();
             var rope = root.AddComponent<GrapnelRope>();
             SetReference(rope, "ropeMaterial", lineMaterial);
             var view = root.AddComponent<MinerView>();
