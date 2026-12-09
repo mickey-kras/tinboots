@@ -12,6 +12,11 @@ namespace Tinboots.Gameplay.Miner
     {
         public List<GameObject> Characters = new List<GameObject>();
 
+        [Header("Lobby art, in the same order")]
+        public List<string> DisplayNames = new List<string>();
+        public List<Texture2D> Portraits = new List<Texture2D>();
+        public List<Texture2D> Concepts = new List<Texture2D>();
+
         [Header("Shared equipment")]
         public Sprite Carbine;
         public Sprite Pickaxe;
@@ -22,5 +27,11 @@ namespace Tinboots.Gameplay.Miner
 
         public GameObject Get(int index) =>
             Characters.Count == 0 ? null : Characters[Mathf.Abs(index) % Characters.Count];
+
+        public string NameOf(int index) => index >= 0 && index < DisplayNames.Count ? DisplayNames[index] : "Miner";
+
+        public Texture2D PortraitOf(int index) => index >= 0 && index < Portraits.Count ? Portraits[index] : null;
+
+        public Texture2D ConceptOf(int index) => index >= 0 && index < Concepts.Count ? Concepts[index] : null;
     }
 }

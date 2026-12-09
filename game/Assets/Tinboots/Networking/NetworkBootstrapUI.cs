@@ -5,10 +5,10 @@ using UnityEngine;
 namespace Tinboots.Networking
 {
     /// <summary>
-    /// Bare-bones host and join panel for playtests. A host listens on every network interface;
-    /// a client connects to the address typed in.
+    /// Bare-bones host and join panel for playing an arena scene directly, without the menu.
+    /// A host listens on every network interface; a client connects to the address typed in.
+    /// Hidden during a match started from the lobby.
     /// </summary>
-    [RequireComponent(typeof(NetworkManager))]
     public sealed class NetworkBootstrapUI : MonoBehaviour
     {
         [SerializeField] string address = "127.0.0.1";
@@ -16,10 +16,11 @@ namespace Tinboots.Networking
 
         NetworkManager manager;
 
-        void Awake() => manager = GetComponent<NetworkManager>();
-
         void OnGUI()
         {
+            manager = NetworkManager.Singleton;
+            if (manager == null || MatchSession.Instance != null)
+                return;
             GUILayout.BeginArea(new Rect(10, 10, 260, 140), GUI.skin.box);
             if (!manager.IsListening)
             {

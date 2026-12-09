@@ -107,7 +107,7 @@ namespace Tinboots.Gameplay.Weapons
                 Vector2 away = ((Vector2)collider.bounds.center - center).normalized;
                 if (away == Vector2.zero)
                     away = Vector2.up;
-                health.ApplyDamage(Mathf.RoundToInt(WeaponSpec.Dynamite.Damage * scale), thrower, closest, away, false);
+                health.ApplyDamage(Mathf.RoundToInt(WeaponSpec.Dynamite.Damage * scale), thrower, closest, away, false, WeaponSpec.Dynamite.Id);
                 health.GetComponent<MinerMotor>().Knockback((away + Vector2.up * 0.4f).normalized * (shove * scale));
             }
 

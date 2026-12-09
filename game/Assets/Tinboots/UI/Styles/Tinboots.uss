@@ -1,0 +1,724 @@
+/* Shared Tinboots interface style, from the UI concepts in art/concepts/ui/.
+   Headings and buttons use Barlow Condensed Bold; small labels, scores and timers use
+   IBM Plex Mono. Frames and buttons are 9-sliced from the production kit. */
+
+/* We don't load Unity's default theme, so the document root needs its own size. */
+.unity-ui-document__root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.root {
+    flex-grow: 1;
+    -unity-font: url("project://database/Assets/Tinboots/UI/Fonts/BarlowCondensed-Bold.ttf");
+    color: rgb(255, 236, 196);
+}
+
+.hidden {
+    display: none;
+}
+
+.mono {
+    -unity-font: url("project://database/Assets/Tinboots/UI/Fonts/IBMPlexMono-Regular.ttf");
+}
+
+/* ----- Buttons ----- */
+
+.button {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_normal.png");
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 16;
+    -unity-slice-bottom: 16;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    margin: 0 0 22px 0;
+    padding: 0 26px;
+    height: 76px;
+    font-size: 34px;
+    color: rgb(255, 236, 196);
+    -unity-text-align: middle-left;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.button:hover {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_primary_hover.png");
+    color: rgb(30, 22, 12);
+}
+
+.button:active {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_primary_pressed.png");
+    color: rgb(30, 22, 12);
+}
+
+.button:disabled {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_disabled.png");
+    color: rgba(255, 236, 196, 0.45);
+}
+
+.button--primary {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_primary_normal.png");
+    color: rgb(30, 22, 12);
+}
+
+.button--primary:disabled {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_primary_disabled.png");
+    color: rgba(30, 22, 12, 0.5);
+}
+
+.button--selected {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_primary_normal.png");
+    color: rgb(30, 22, 12);
+}
+
+.button--small {
+    height: 64px;
+    font-size: 30px;
+    margin: 0 18px 0 0;
+    width: 260px;
+}
+
+.button-note {
+    font-size: 18px;
+    color: rgba(255, 236, 196, 0.6);
+}
+
+/* ----- Panels ----- */
+
+.panel {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/panel.png");
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 16;
+    -unity-slice-bottom: 16;
+}
+
+.dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 12, 12, 0.72);
+}
+
+/* ----- Screen layout ----- */
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 50px 84px 70px 84px;
+}
+
+.breadcrumb {
+    font-size: 26px;
+    color: rgb(232, 168, 64);
+    letter-spacing: 3px;
+}
+
+.title {
+    font-size: 96px;
+    margin-top: -6px;
+}
+
+.divider {
+    height: 4px;
+    background-color: rgb(232, 168, 64);
+    margin: 18px 0 44px 0;
+}
+
+.section-label {
+    font-size: 38px;
+    margin-bottom: 22px;
+}
+
+.row {
+    flex-direction: row;
+}
+
+.grow {
+    flex-grow: 1;
+}
+
+.footer {
+    position: absolute;
+    left: 84px;
+    right: 84px;
+    bottom: 60px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.footer .button {
+    width: 260px;
+    margin: 0;
+}
+
+.footer .button--primary {
+    width: 440px;
+}
+
+.status {
+    font-size: 26px;
+    color: rgb(232, 168, 64);
+    -unity-text-align: middle-center;
+}
+
+/* ----- Text fields ----- */
+
+.field {
+    margin: 0 0 22px 0;
+    font-size: 32px;
+}
+
+.field > .unity-label {
+    min-width: 200px;
+    font-size: 32px;
+    color: rgb(255, 236, 196);
+    -unity-text-align: middle-left;
+}
+
+.field .unity-text-field__input {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/panel.png");
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 16;
+    -unity-slice-bottom: 16;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    height: 64px;
+    padding: 0 20px;
+    font-size: 30px;
+    color: rgb(255, 236, 196);
+    -unity-font: url("project://database/Assets/Tinboots/UI/Fonts/IBMPlexMono-Regular.ttf");
+    -unity-text-align: middle-left;
+}
+
+/* ----- Main menu ----- */
+
+/* The painted scene and its lamp share one 1920 × 1080 stage, scaled to cover the screen,
+   so the lamp stays on its chain whatever the window's shape. */
+.stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1920px;
+    height: 1080px;
+    translate: -960px -540px;
+}
+
+.menu-background {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Menu/menu-background.jpg");
+}
+
+.lamp-rig {
+    position: absolute;
+    left: 1523px;
+    top: 0;
+    width: 276px;
+    height: 404px;
+    transform-origin: 133px 0;
+}
+
+.lamp-glow {
+    position: absolute;
+    left: -70px;
+    top: 115px;
+    width: 420px;
+    height: 420px;
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Menu/menu-lamp-glow.png");
+}
+
+.lamp {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 276px;
+    height: 404px;
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Menu/menu-lamp.png");
+}
+
+.logo {
+    width: 860px;
+    height: 281px;
+    margin: 40px 0 60px -10px;
+    background-image: url("project://database/Assets/Tinboots/UI/Art/logo.png");
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.main-buttons {
+    width: 540px;
+}
+
+/* ----- Match setup ----- */
+
+.mode-card {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/panel_header.png");
+    -unity-slice-left: 16;
+    -unity-slice-right: 16;
+    -unity-slice-top: 16;
+    -unity-slice-bottom: 16;
+    width: 430px;
+    height: 206px;
+    margin-right: 26px;
+    padding: 20px 22px;
+    justify-content: space-between;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.mode-card--selected {
+    border-color: rgb(232, 168, 64);
+}
+
+.mode-card__portraits {
+    flex-direction: row;
+    height: 100px;
+}
+
+.mode-card__portrait {
+    width: 100px;
+    height: 100px;
+    margin-right: 4px;
+}
+
+.mode-card__name {
+    font-size: 40px;
+}
+
+.mode-card__check {
+    position: absolute;
+    right: 20px;
+    top: 14px;
+    font-size: 28px;
+    color: rgb(232, 168, 64);
+}
+
+.setting-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 26px;
+}
+
+.setting-row__label {
+    width: 470px;
+    font-size: 38px;
+}
+
+.stepper {
+    width: 386px;
+    height: 70px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+}
+
+.stepper__arrow {
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    border-width: 0;
+    font-size: 32px;
+    color: rgb(232, 168, 64);
+    width: 48px;
+    -unity-font: url("project://database/Assets/Tinboots/UI/Fonts/IBMPlexMono-Regular.ttf");
+}
+
+.stepper__value {
+    font-size: 30px;
+    color: rgb(232, 168, 64);
+    -unity-font: url("project://database/Assets/Tinboots/UI/Fonts/IBMPlexMono-Regular.ttf");
+}
+
+.map-panel {
+    margin-left: 70px;
+    width: 770px;
+    padding: 14px;
+}
+
+.map-image {
+    height: 430px;
+    -unity-background-scale-mode: scale-and-crop;
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Menu/map_xl_mine.png");
+}
+
+.map-name-row {
+    flex-direction: row;
+    align-items: center;
+    padding: 18px 10px 4px 10px;
+}
+
+.map-name {
+    font-size: 52px;
+    margin: 0 30px;
+}
+
+/* ----- Lobby ----- */
+
+.lobby-left {
+    width: 500px;
+}
+
+.player-row {
+    height: 86px;
+    margin-bottom: 14px;
+    flex-direction: row;
+    align-items: center;
+    padding: 6px 22px 6px 8px;
+}
+
+.player-row__portrait {
+    width: 72px;
+    height: 72px;
+    margin-right: 16px;
+}
+
+.player-row__name {
+    font-size: 32px;
+}
+
+.player-row__character {
+    font-size: 18px;
+    color: rgba(255, 236, 196, 0.75);
+}
+
+.player-row__status {
+    font-size: 22px;
+    color: rgb(232, 168, 64);
+}
+
+.team-label {
+    font-size: 26px;
+    color: rgba(255, 236, 196, 0.8);
+    margin: 30px 0 14px 0;
+}
+
+.preview {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.preview__image {
+    width: 640px;
+    height: 430px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.preview__name {
+    font-size: 84px;
+    color: rgb(232, 168, 64);
+    margin-top: 6px;
+}
+
+.roster {
+    width: 420px;
+}
+
+.roster-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.roster-card {
+    width: 124px;
+    margin: 0 12px 22px 0;
+}
+
+.roster-card__portrait {
+    width: 124px;
+    height: 124px;
+    border-width: 3px;
+    border-color: rgba(0, 0, 0, 0.8);
+}
+
+.roster-card--selected .roster-card__portrait {
+    border-color: rgb(232, 168, 64);
+}
+
+.roster-card__name {
+    font-size: 26px;
+    margin-top: 4px;
+}
+
+/* ----- Settings ----- */
+
+.settings-panel {
+    width: 900px;
+    padding: 40px;
+}
+
+.toggle {
+    font-size: 34px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.toggle .unity-toggle__checkmark {
+    width: 34px;
+    height: 34px;
+    margin-left: 24px;
+    border-width: 3px;
+    border-color: rgb(232, 168, 64);
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+.toggle:checked .unity-toggle__checkmark {
+    background-color: rgb(232, 168, 64);
+}
+
+/* ----- In-game HUD ----- */
+
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hud-health {
+    position: absolute;
+    left: 40px;
+    top: 36px;
+    width: 360px;
+    height: 104px;
+    padding: 12px 24px;
+}
+
+.hud-caption {
+    font-size: 20px;
+    color: rgba(255, 236, 196, 0.75);
+}
+
+.hud-health__row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.hud-health__value {
+    font-size: 46px;
+    width: 92px;
+}
+
+.hud-bar {
+    flex-grow: 1;
+    height: 16px;
+    background-color: rgba(255, 236, 196, 0.15);
+}
+
+.hud-bar__fill {
+    height: 100%;
+    background-color: rgb(232, 168, 64);
+}
+
+.hud-score {
+    position: absolute;
+    left: 760px;
+    top: 30px;
+    width: 400px;
+    height: 92px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.hud-score__value {
+    font-size: 34px;
+}
+
+.hud-score__red {
+    color: rgb(222, 108, 72);
+}
+
+.hud-score__blue {
+    color: rgb(104, 182, 196);
+}
+
+.hud-feed {
+    position: absolute;
+    right: 40px;
+    top: 36px;
+    width: 480px;
+}
+
+.hud-feed__row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    height: 56px;
+    margin-bottom: 8px;
+    padding: 0 20px;
+}
+
+.hud-feed__name {
+    font-size: 26px;
+}
+
+.hud-feed__icon {
+    width: 64px;
+    height: 40px;
+    margin: 0 12px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.hud-feed__note {
+    font-size: 18px;
+    color: rgb(232, 168, 64);
+    margin-left: 8px;
+}
+
+.hud-weapons {
+    position: absolute;
+    left: 40px;
+    bottom: 36px;
+    flex-direction: row;
+}
+
+.hud-slot {
+    width: 96px;
+    height: 96px;
+    margin-right: 12px;
+    padding: 10px;
+}
+
+.hud-slot--selected {
+    background-image: url("project://database/Assets/Tinboots/UI/Art/Kit/button_primary_normal.png");
+}
+
+.hud-slot--empty {
+    opacity: 0.4;
+}
+
+.hud-slot__icon {
+    flex-grow: 1;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.hud-slot__number {
+    position: absolute;
+    left: 10px;
+    bottom: 4px;
+    font-size: 18px;
+}
+
+.hud-ammo {
+    position: absolute;
+    right: 40px;
+    bottom: 36px;
+    width: 420px;
+    height: 96px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 30px;
+}
+
+.hud-ammo__name {
+    font-size: 40px;
+}
+
+.hud-ammo__count {
+    font-size: 34px;
+}
+
+.hud-board {
+    position: absolute;
+    left: 490px;
+    top: 245px;
+    width: 1020px;
+    padding: 30px 36px;
+}
+
+.hud-board__header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 22px;
+}
+
+.hud-board__title {
+    font-size: 64px;
+}
+
+.hud-board__mode {
+    font-size: 24px;
+    color: rgba(255, 236, 196, 0.75);
+}
+
+.hud-board__band {
+    flex-direction: row;
+    height: 48px;
+    align-items: center;
+    padding: 0 20px;
+    margin-top: 12px;
+    background-color: rgb(70, 62, 52);
+}
+
+.hud-board__band--red {
+    background-color: rgb(178, 78, 52);
+}
+
+.hud-board__band--blue {
+    background-color: rgb(54, 128, 140);
+}
+
+.hud-board__row {
+    flex-direction: row;
+    height: 52px;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.hud-board__cell-name {
+    flex-grow: 1;
+    font-size: 32px;
+}
+
+.hud-board__cell {
+    width: 130px;
+    font-size: 28px;
+    -unity-text-align: middle-right;
+}
+
+.hud-board__band-label {
+    flex-grow: 1;
+    font-size: 30px;
+}
+
+.hud-board__band .hud-board__cell {
+    font-size: 20px;
+}
+
+.hud-result {
+    font-size: 54px;
+    color: rgb(232, 168, 64);
+    -unity-text-align: middle-center;
+    margin-top: 24px;
+}
+
+.hud-result__note {
+    font-size: 22px;
+    -unity-text-align: middle-center;
+}
+
+.crosshair-bar {
+    position: absolute;
+    background-color: rgb(255, 216, 89);
+    border-width: 1px;
+    border-color: rgba(0, 0, 0, 0.85);
+}

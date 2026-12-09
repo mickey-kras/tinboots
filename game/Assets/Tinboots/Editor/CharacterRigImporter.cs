@@ -21,7 +21,12 @@ namespace Tinboots.Editor
         public const string RosterPath = CharactersRoot + "/CharacterRoster.asset";
 
         /// <summary>Playable characters, in roster order.</summary>
-        static readonly string[] Roster = { "Courier", "Gunner", "Pilot", "Viking", "Grunge" };
+        static readonly string[] Roster = { "Courier", "Gunner", "Pilot", "Viking", "Grunge", "Kostin-Powers" };
+
+        /// <summary>Lobby names, in roster order.</summary>
+        static readonly string[] DisplayNames = { "Courier", "Gunner", "Pilot", "Viking", "Grunge", "Kostin" };
+
+        const string UiArt = "Assets/Tinboots/UI/Art";
 
         static readonly string[] BoneNames =
         {
@@ -70,16 +75,24 @@ namespace Tinboots.Editor
         public static void ImportAll()
         {
             var prefabs = new List<GameObject>();
-            foreach (string name in Roster)
+            var names = new List<string>();
+            var portraits = new List<Texture2D>();
+            var concepts = new List<Texture2D>();
+            for (int i = 0; i < Roster.Length; i++)
             {
-                string folder = $"{CharactersRoot}/{name}";
-                if (File.Exists(folder + "/rig.json"))
-                    prefabs.Add(Import(folder));
+                string folder = $"{CharactersRoot}/{Roster[i]}";
+                if (!File.Exists(folder + "/rig.json"))
+                    continue;
+                prefabs.Add(Import(folder));
+                names.Add(DisplayNames[i]);
+                string key = Roster[i].ToLowerInvariant();
+                portraits.Add(AssetDatabase.LoadAssetAtPath<Texture2D>($"{UiArt}/Portraits/portrait_{key}.png"));
+                concepts.Add(AssetDatabase.LoadAssetAtPath<Texture2D>($"{UiArt}/Concepts/{key}.png"));
             }
             var equipment = File.Exists(EquipmentFolder + "/rig.json") ? ReadRig(EquipmentFolder) : null;
             if (equipment != null)
                 ConfigureSprites(EquipmentFolder, equipment);
-            BuildRoster(prefabs);
+            BuildRoster(prefabs, names, portraits, concepts);
             AssetDatabase.SaveAssets();
             Debug.Log($"Imported {prefabs.Count} character rigs.");
         }
@@ -205,7 +218,7 @@ namespace Tinboots.Editor
             return prefab;
         }
 
-        static void BuildRoster(List<GameObject> prefabs)
+        static void BuildRoster(List<GameObject> prefabs, List<string> names, List<Texture2D> portraits, List<Texture2D> concepts)
         {
             var roster = AssetDatabase.LoadAssetAtPath<CharacterRoster>(RosterPath);
             if (roster == null)
@@ -214,6 +227,9 @@ namespace Tinboots.Editor
                 AssetDatabase.CreateAsset(roster, RosterPath);
             }
             roster.Characters = prefabs;
+            roster.DisplayNames = names;
+            roster.Portraits = portraits;
+            roster.Concepts = concepts;
             Sprite Equipment(string file) => AssetDatabase.LoadAssetAtPath<Sprite>($"{EquipmentFolder}/Parts/{file}.png");
             roster.Carbine = Equipment("carbine");
             roster.Pickaxe = Equipment("pickaxe");

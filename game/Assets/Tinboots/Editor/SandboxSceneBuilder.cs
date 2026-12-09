@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using Tinboots.Gameplay;
 using Tinboots.Gameplay.Backdrop;
 using Tinboots.Gameplay.Grapnel;
+using Tinboots.Gameplay.Match;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
 using Tinboots.Gameplay.Weapons;
 using Tinboots.UI;
+using Tinboots.UI.Menu;
 using Tinboots.Gameplay.Terrain;
 using Tinboots.Networking;
 using Unity.Netcode;
@@ -15,13 +17,25 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
 
 namespace Tinboots.Editor
 {
-    /// <summary>Builds the terrain sandbox scene from code, so it can be rebuilt at any time.</summary>
+    /// <summary>
+    /// Builds the game's scenes and shared prefabs from code, so they can be rebuilt at any
+    /// time: the main menu with the lobby, and the sandbox arena.
+    /// </summary>
     public static class SandboxSceneBuilder
     {
         public const string ScenePath = "Assets/Tinboots/Scenes/Sandbox.unity";
+        public const string MenuScenePath = "Assets/Tinboots/Scenes/MainMenu.unity";
+        const string NetworkManagerPrefabPath = "Assets/Tinboots/Networking/NetworkManager.prefab";
+        const string SessionPrefabPath = "Assets/Tinboots/Networking/MatchSession.prefab";
+        const string PanelSettingsPath = "Assets/Tinboots/UI/Styles/PanelSettings.asset";
+        const string ThemePath = "Assets/Tinboots/UI/Styles/TinbootsTheme.tss";
+        const string MenuUxmlPath = "Assets/Tinboots/UI/Menu/Menu.uxml";
+        const string HudUxmlPath = "Assets/Tinboots/UI/Hud/Hud.uxml";
+        const string IconsPath = "Assets/Tinboots/UI/Art/Icons";
         const string TerrainMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainCells.mat";
         const string FxMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainFx.mat";
         const string BackdropMaterialPath = "Assets/Tinboots/Gameplay/Backdrop/Backdrop.mat";
@@ -31,7 +45,7 @@ namespace Tinboots.Editor
         const string DynamitePhysicsPath = "Assets/Tinboots/Gameplay/Weapons/Dynamite.physicsMaterial2D";
         const string NetworkPrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
 
-        [MenuItem("Tinboots/Build Sandbox Scene")]
+        [MenuItem("Tinboots/Build Scenes")]
         public static void Build()
         {
             CharacterRigImporter.ImportAll();
@@ -43,6 +57,12 @@ namespace Tinboots.Editor
             var minerPrefab = BuildMinerPrefab(fxMaterial, dynamitePrefab);
             var prefabList = RegisterNetworkPrefab(minerPrefab);
             RegisterNetworkPrefab(dynamitePrefab);
+            var sessionPrefab = BuildSessionPrefab();
+            RegisterNetworkPrefab(sessionPrefab);
+            var managerPrefab = BuildNetworkManagerPrefab(prefabList);
+            var panelSettings = LoadOrCreatePanelSettings();
+            var roster = AssetDatabase.LoadAssetAtPath<CharacterRoster>(CharacterRigImporter.RosterPath);
+            BuildMenuScene(managerPrefab, sessionPrefab, panelSettings, roster);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -56,18 +76,13 @@ namespace Tinboots.Editor
             cameraObject.AddComponent<UniversalAdditionalCameraData>();
             cameraObject.AddComponent<MinerCamera>();
 
-            var networkObject = new GameObject("NetworkManager");
-            var manager = networkObject.AddComponent<NetworkManager>();
-            var transport = networkObject.AddComponent<UnityTransport>();
-            // Room for a terrain snapshot (about 80 KB) arriving alongside a burst of gunfire.
-            transport.MaxPacketQueueSize = 512;
-            transport.MaxSendQueueSize = 512 * 1024;
-            manager.NetworkConfig ??= new NetworkConfig();
-            manager.NetworkConfig.NetworkTransport = transport;
-            manager.NetworkConfig.EnableSceneManagement = true;
-            manager.NetworkConfig.PlayerPrefab = minerPrefab;
-            manager.NetworkConfig.Prefabs.NetworkPrefabsLists = new List<NetworkPrefabsList> { prefabList };
+            var networkObject = new GameObject("Network");
+            SetReference(networkObject.AddComponent<NetworkBootstrap>(), "managerPrefab", managerPrefab.GetComponent<NetworkManager>());
             networkObject.AddComponent<NetworkBootstrapUI>();
+
+            var directorObject = new GameObject("Match Director");
+            directorObject.AddComponent<NetworkObject>();
+            SetReference(directorObject.AddComponent<MatchDirector>(), "minerPrefab", minerPrefab);
 
             var terrainObject = new GameObject("Terrain");
             terrainObject.AddComponent<NetworkObject>();
@@ -82,7 +97,18 @@ namespace Tinboots.Editor
             var ballistics = ballisticsObject.AddComponent<Ballistics>();
             SetReference(ballistics, "tracerMaterial", fxMaterial);
 
-            new GameObject("HUD").AddComponent<Hud>();
+            var hudObject = new GameObject("HUD");
+            var hudDocument = hudObject.AddComponent<UIDocument>();
+            hudDocument.panelSettings = panelSettings;
+            hudDocument.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(HudUxmlPath);
+            var hud = hudObject.AddComponent<Hud>();
+            var icons = new SerializedObject(hud);
+            var iconList = icons.FindProperty("weaponIcons");
+            string[] iconNames = { "carbine", "pistol", "pickaxe", "dynamite", "concrete", "grapnel" };
+            iconList.arraySize = iconNames.Length;
+            for (int i = 0; i < iconNames.Length; i++)
+                iconList.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconsPath}/weapon_icon_{iconNames[i]}.png");
+            icons.ApplyModifiedPropertiesWithoutUndo();
 
             var backdropObject = new GameObject("Backdrop");
             backdropObject.AddComponent<MeshFilter>();
@@ -97,7 +123,11 @@ namespace Tinboots.Editor
             SetReference(tools, "viewCamera", camera);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            EditorBuildSettings.scenes = new[]
+            {
+                new EditorBuildSettingsScene(MenuScenePath, true),
+                new EditorBuildSettingsScene(ScenePath, true),
+            };
 
             // Netcode derives an in-scene object's id from its saved scene, so it only gets one
             // once the scene exists on disk. Reopen and save again to store that id.
@@ -109,6 +139,82 @@ namespace Tinboots.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log($"Built {ScenePath}");
+        }
+
+        /// <summary>The front end: menu background, lamp, and the lobby, on one UI document.</summary>
+        static void BuildMenuScene(GameObject managerPrefab, GameObject sessionPrefab, PanelSettings panelSettings, CharacterRoster roster)
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
+            var camera = cameraObject.AddComponent<Camera>();
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = Color.black;
+            camera.orthographic = true;
+            cameraObject.AddComponent<UniversalAdditionalCameraData>();
+
+            var networkObject = new GameObject("Network");
+            SetReference(networkObject.AddComponent<NetworkBootstrap>(), "managerPrefab", managerPrefab.GetComponent<NetworkManager>());
+
+            var menuObject = new GameObject("Menu");
+            var document = menuObject.AddComponent<UIDocument>();
+            document.panelSettings = panelSettings;
+            document.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(MenuUxmlPath);
+            var menu = menuObject.AddComponent<MenuController>();
+            SetReference(menu, "sessionPrefab", sessionPrefab);
+            SetReference(menu, "roster", roster);
+            EditorSceneManager.SaveScene(scene, MenuScenePath);
+        }
+
+        /// <summary>One NetworkManager, created at runtime by <see cref="NetworkBootstrap"/>.</summary>
+        static GameObject BuildNetworkManagerPrefab(NetworkPrefabsList prefabList)
+        {
+            var root = new GameObject("NetworkManager");
+            var manager = root.AddComponent<NetworkManager>();
+            var transport = root.AddComponent<UnityTransport>();
+            // Room for a terrain snapshot (about 80 KB) arriving alongside a burst of gunfire.
+            transport.MaxPacketQueueSize = 512;
+            transport.MaxSendQueueSize = 512 * 1024;
+            manager.NetworkConfig ??= new NetworkConfig();
+            manager.NetworkConfig.NetworkTransport = transport;
+            manager.NetworkConfig.EnableSceneManagement = true;
+            manager.NetworkConfig.PlayerPrefab = null; // The match director spawns miners in the arena.
+            manager.NetworkConfig.Prefabs.NetworkPrefabsLists = new List<NetworkPrefabsList> { prefabList };
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, NetworkManagerPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static GameObject BuildSessionPrefab()
+        {
+            var root = new GameObject("MatchSession");
+            root.AddComponent<NetworkObject>();
+            root.AddComponent<MatchSession>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, SessionPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>UI panels lay out on a 1920 × 1080 canvas and scale to the screen.</summary>
+        static PanelSettings LoadOrCreatePanelSettings()
+        {
+            if (!System.IO.File.Exists(ThemePath))
+            {
+                System.IO.File.WriteAllText(ThemePath, "@import url(\"project://database/Assets/Tinboots/UI/Styles/Tinboots.uss\");\n");
+                AssetDatabase.ImportAsset(ThemePath);
+            }
+            var settings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelSettingsPath);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(settings, PanelSettingsPath);
+            }
+            settings.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ThemePath);
+            settings.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            settings.referenceResolution = new Vector2Int(1920, 1080);
+            settings.screenMatchMode = PanelScreenMatchMode.MatchWidthOrHeight;
+            settings.match = 0.5f;
+            EditorUtility.SetDirty(settings);
+            return settings;
         }
 
         /// <summary>

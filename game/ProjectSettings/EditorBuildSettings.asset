@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Tinboots/Scenes/MainMenu.unity
+    guid: 5e236db6b5dc5429ba1efafdd3b07dc8
+  - enabled: 1
     path: Assets/Tinboots/Scenes/Sandbox.unity
     guid: a53cddb1eb374416bb3fef6822756fe3
   m_configObjects:

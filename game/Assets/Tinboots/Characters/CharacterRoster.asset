@@ -18,6 +18,28 @@ MonoBehaviour:
   - {fileID: 563703494017309870, guid: a433286c31a3d470c93cf7c0582ee839, type: 3}
   - {fileID: 9196572733417282234, guid: e775fbb4df53d4a85b2f2fad4730655c, type: 3}
   - {fileID: 1777146178533489109, guid: 73968b575296b4ee58f34dae6b1e40c2, type: 3}
+  - {fileID: 5121223840794812274, guid: 832066c87d7db47f681dbba63b98b1fc, type: 3}
+  DisplayNames:
+  - Courier
+  - Gunner
+  - Pilot
+  - Viking
+  - Grunge
+  - Kostin
+  Portraits:
+  - {fileID: 2800000, guid: 42e38a769ea4d49acb726b685d836ddc, type: 3}
+  - {fileID: 2800000, guid: 4ab59e5bd37c3472489375bf3b6053a4, type: 3}
+  - {fileID: 2800000, guid: 16424b63cc2f443fc923913569886b6c, type: 3}
+  - {fileID: 2800000, guid: 6c524065954624300aac343c8a0a87df, type: 3}
+  - {fileID: 2800000, guid: a4d6424c52d1f454f8201dbc54bd433f, type: 3}
+  - {fileID: 2800000, guid: 1a7792520c16d4f988df99e45d5d3833, type: 3}
+  Concepts:
+  - {fileID: 2800000, guid: c8c03d7942c8a412e9495f15483b5f43, type: 3}
+  - {fileID: 2800000, guid: d8fb7158301a04d15948eb04a773d1a3, type: 3}
+  - {fileID: 2800000, guid: d4b66c0f9ee3b404e97cc86993372f4f, type: 3}
+  - {fileID: 2800000, guid: 78bd19c8da12b495b8df8a45b34c7746, type: 3}
+  - {fileID: 2800000, guid: 3743b9413eee046599226782c023e645, type: 3}
+  - {fileID: 2800000, guid: 5eaf815d0fa5846479be4ed6e4a11680, type: 3}
   Carbine: {fileID: 21300000, guid: 8f87e25f525bc439aaaed1dd041338cb, type: 3}
   Pickaxe: {fileID: 21300000, guid: 6862c3455117a47aaa48bd5ec65a82b8, type: 3}
   GrapnelLauncher: {fileID: 21300000, guid: bb0d6aa39ddec42f88490a0070332eed, type: 3}

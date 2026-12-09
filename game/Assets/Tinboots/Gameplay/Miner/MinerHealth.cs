@@ -1,6 +1,7 @@
 using System;
 using Tinboots.Gameplay.Terrain;
 using Tinboots.Gameplay.Weapons;
+using Tinboots.Networking;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -34,8 +35,11 @@ namespace Tinboots.Gameplay.Miner
         /// <summary>Raised on every machine when health changes: before, after.</summary>
         public event Action<int, int> HealthChanged;
 
-        /// <summary>Raised on every machine for each elimination: killer, victim, headshot.</summary>
-        public static event Action<ulong, ulong, bool> Eliminated;
+        /// <summary>A weapon id meaning "no weapon", for self-eliminations.</summary>
+        public const byte NoWeapon = 255;
+
+        /// <summary>Raised on every machine for each elimination: killer, victim, headshot, weapon id.</summary>
+        public static event Action<ulong, ulong, bool, byte> Eliminated;
 
         public int Health => health.Value;
 
@@ -43,7 +47,8 @@ namespace Tinboots.Gameplay.Miner
 
         public int Deaths => deaths.Value;
 
-        public string DisplayName => $"Player {OwnerClientId + 1}";
+        public string DisplayName =>
+            MatchSession.Instance != null ? MatchSession.Instance.NameOf(OwnerClientId) : $"Player {OwnerClientId + 1}";
 
         public override void OnNetworkSpawn()
         {
@@ -68,19 +73,21 @@ namespace Tinboots.Gameplay.Miner
             float multiplier = region == HitRegion.Head ? spec.HeadMultiplier
                 : region == HitRegion.Legs ? spec.LegMultiplier : 1f;
             int damage = Mathf.Max(1, Mathf.RoundToInt(spec.Damage * multiplier * Mathf.Clamp01(energyFraction)));
-            return ApplyDamage(damage, attacker, point, direction, region == HitRegion.Head);
+            return ApplyDamage(damage, attacker, point, direction, region == HitRegion.Head, spec.Id);
         }
 
         /// <summary>Server only: any damage, from rounds, blades or blasts. Returns damage dealt.</summary>
-        public int ApplyDamage(int damage, ulong attacker, Vector2 point, Vector2 direction, bool headshot)
+        public int ApplyDamage(int damage, ulong attacker, Vector2 point, Vector2 direction, bool headshot, byte weapon)
         {
             if (!IsServer || damage <= 0 || Time.time < protectedUntil || health.Value <= 0)
+                return 0;
+            if (IsFriendly(attacker))
                 return 0;
             damage = Mathf.Min(damage, health.Value);
             health.Value -= damage;
             HitRpc(point, direction, headshot);
             if (health.Value == 0)
-                Eliminate(attacker, headshot);
+                Eliminate(attacker, headshot, weapon);
             return damage;
         }
 
@@ -90,11 +97,20 @@ namespace Tinboots.Gameplay.Miner
             if (IsServer && health.Value > 0)
             {
                 health.Value = 0;
-                Eliminate(OwnerClientId, false);
+                Eliminate(OwnerClientId, false, NoWeapon);
             }
         }
 
-        void Eliminate(ulong attacker, bool headshot)
+        /// <summary>A teammate's hit while friendly fire is off. Your own blast still hurts you.</summary>
+        bool IsFriendly(ulong attacker)
+        {
+            var session = MatchSession.Instance;
+            if (session == null || !session.IsTeamMode || session.Settings.Value.FriendlyFire || attacker == OwnerClientId)
+                return false;
+            return session.TryGet(attacker, out var a) && session.TryGet(OwnerClientId, out var v) && a.Team == v.Team;
+        }
+
+        void Eliminate(ulong attacker, bool headshot, byte weapon)
         {
             deaths.Value++;
             if (attacker != OwnerClientId)
@@ -107,7 +123,7 @@ namespace Tinboots.Gameplay.Miner
             {
                 frags.Value--;
             }
-            EliminatedRpc(attacker, headshot, transform.position);
+            EliminatedRpc(attacker, headshot, weapon, transform.position);
             health.Value = MaxHealth;
             protectedUntil = Time.time + spawnProtection;
             RespawnRpc();
@@ -122,11 +138,11 @@ namespace Tinboots.Gameplay.Miner
         }
 
         [Rpc(SendTo.Everyone)]
-        void EliminatedRpc(ulong attacker, bool headshot, Vector2 at)
+        void EliminatedRpc(ulong attacker, bool headshot, byte weapon, Vector2 at)
         {
             if (TerrainHitFx.Instance != null)
                 TerrainHitFx.Instance.Burst(at, Vector2.up, new Color(0.55f, 0.04f, 0.03f), 40, 6f, 0.07f, 360f);
-            Eliminated?.Invoke(attacker, OwnerClientId, headshot);
+            Eliminated?.Invoke(attacker, OwnerClientId, headshot, weapon);
         }
 
         [Rpc(SendTo.Owner)]

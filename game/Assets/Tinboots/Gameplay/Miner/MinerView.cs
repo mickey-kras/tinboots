@@ -91,9 +91,14 @@ namespace Tinboots.Gameplay.Miner
             character.OnValueChanged += (_, _) => BuildRig();
             if (health != null)
                 health.HealthChanged += (before, after) => { if (after < before) lastHurtTime = Time.time; };
-            // Until there's a character select, players take turns through the roster.
+            // The miner picked in the lobby, or, in the sandbox, turns through the roster.
             if (IsOwner && roster != null && roster.Characters.Count > 0)
-                character.Value = (byte)(OwnerClientId % (ulong)roster.Characters.Count);
+            {
+                var session = Tinboots.Networking.MatchSession.Instance;
+                character.Value = session != null && session.TryGet(OwnerClientId, out var entry)
+                    ? entry.Character
+                    : (byte)(OwnerClientId % (ulong)roster.Characters.Count);
+            }
             BuildRig();
             lastPosition = transform.position;
         }
