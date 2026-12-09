@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Tinboots.Gameplay.Terrain
 {
     /// <summary>
-    /// Builds a Worms-style arena: a rolling landmass with caves and tunnels, rock veins, a
-    /// concrete bunker and a floating island, framed by bedrock. Runs on the server only, and
+    /// Builds a Worms-style arena: a rolling landmass with caves and tunnels, rock veins and a
+    /// floating island. The map's edges are invisible, unbreakable limits (see
+    /// <see cref="TerrainGrid.Get"/>), so nothing frames the map. Runs on the server only, and
     /// clients receive the finished cells, so floating-point differences between machines
     /// don't matter here.
     /// </summary>
@@ -26,7 +27,6 @@ namespace Tinboots.Gameplay.Terrain
             float tunnelSeed = rng.Next(1, 100000);
             float rockSeed = rng.Next(1, 100000);
             float claySeed = rng.Next(1, 100000);
-            int border = cpu;
 
             for (int x = 0; x < width; x++)
             {
@@ -52,44 +52,15 @@ namespace Tinboots.Gameplay.Terrain
                         }
                     }
 
-                    if (x < border || x >= width - border || y < border)
-                        material = TerrainMaterial.Bedrock;
-
                     int i = grid.Index(x, y);
                     grid.Material[i] = (byte)material;
                     grid.Hp[i] = TerrainMaterials.CellHp[(int)material];
                 }
             }
 
-            BuildBunker(grid, width * 35 / 100);
             BuildIsland(grid, width * 70 / 100);
             grid.MarkAllDirty();
             return grid;
-        }
-
-        /// <summary>A hollow concrete box sitting on the surface, with a doorway on its left.</summary>
-        static void BuildBunker(TerrainGrid grid, int centerX)
-        {
-            const int cpu = TerrainGrid.CellsPerUnit;
-            int halfWidth = 5 * cpu;
-            int floor = SurfaceAt(grid, centerX);
-            int top = floor + 4 * cpu;
-            int wall = cpu / 2;
-            if (top >= grid.Height - cpu)
-                return;
-
-            for (int y = floor - wall; y < top; y++)
-            {
-                for (int x = centerX - halfWidth; x < centerX + halfWidth; x++)
-                {
-                    bool isWall = x < centerX - halfWidth + wall || x >= centerX + halfWidth - wall
-                        || y < floor || y >= top - wall;
-                    bool doorway = x < centerX - halfWidth + wall && y >= floor && y < floor + 2 * cpu;
-                    var material = isWall && !doorway ? TerrainMaterial.Concrete : TerrainMaterial.Air;
-                    if (y >= floor || isWall)
-                        SetRaw(grid, x, y, material);
-                }
-            }
         }
 
         /// <summary>A floating lump of dirt with a rock core, high above the ground.</summary>
@@ -126,7 +97,7 @@ namespace Tinboots.Gameplay.Terrain
 
         static void SetRaw(TerrainGrid grid, int x, int y, TerrainMaterial material)
         {
-            if (!grid.InBounds(x, y) || grid.Get(x, y) == TerrainMaterial.Bedrock)
+            if (!grid.InBounds(x, y))
                 return;
             int i = grid.Index(x, y);
             grid.Material[i] = (byte)material;

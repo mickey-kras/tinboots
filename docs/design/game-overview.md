@@ -38,7 +38,7 @@ The arena encounter sketches explore four decisions during a match:
 
 ### Boundaries, water, and extreme falls
 
-Each map defines its floor and side edges. Solid boundaries use indestructible concrete. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
+Each map defines its floor and side edges. Solid boundaries are invisible, unbreakable limits, so no frame is drawn around the map. Open edges can drop miners into water where they drown. These limits keep digging and sideways travel finite, even when a miner has a terrain-breaking superweapon.
 
 On floodable maps, water starts flowing when terrain destruction connects a body of water to an open passage. Digging, a bomb blast, or another change to the terrain can open that connection. Water rises gradually, giving miners time to abandon a low tunnel and climb. Heavy boots keep miners on the bottom. With ground underfoot, they can wade, slowing as depth increases. Losing footing over bottomless water is deadly. Once the miner’s head goes underwater, a short breath reserve gives them time to reach air before drowning. Tune its duration in playtests. Prototype submerged muzzle effects, underwater shot sounds, and whether a flamethrower should function underwater. Playtest whether a miner below the breach has time to spot an escape route before it floods.
 

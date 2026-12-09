@@ -107,11 +107,13 @@ namespace Tinboots.Gameplay.Terrain
                 {
                     int x = baseX + tx;
                     int y = baseY + ty;
-                    TerrainMaterial material = grid.Get(x, y);
+                    // Outside the map is solid for collisions but drawn as empty.
+                    var material = TerrainMaterial.Air;
                     byte mark = 0;
-                    byte hp = 255;
+                    byte hp = 0;
                     if (grid.InBounds(x, y))
                     {
+                        material = grid.Get(x, y);
                         int i = grid.Index(x, y);
                         mark = grid.Mark[i];
                         byte max = TerrainMaterials.CellHp[(int)material];
@@ -136,17 +138,19 @@ namespace Tinboots.Gameplay.Terrain
         byte SoftSolid(int x, int y)
         {
             int sum = 0;
-            if (grid.IsSolid(x, y)) sum += 16;
-            if (grid.IsSolid(x - 1, y)) sum += 2;
-            if (grid.IsSolid(x + 1, y)) sum += 2;
-            if (grid.IsSolid(x, y - 1)) sum += 2;
-            if (grid.IsSolid(x, y + 1)) sum += 2;
-            if (grid.IsSolid(x - 1, y - 1)) sum += 1;
-            if (grid.IsSolid(x + 1, y - 1)) sum += 1;
-            if (grid.IsSolid(x - 1, y + 1)) sum += 1;
-            if (grid.IsSolid(x + 1, y + 1)) sum += 1;
+            if (Drawn(x, y)) sum += 16;
+            if (Drawn(x - 1, y)) sum += 2;
+            if (Drawn(x + 1, y)) sum += 2;
+            if (Drawn(x, y - 1)) sum += 2;
+            if (Drawn(x, y + 1)) sum += 2;
+            if (Drawn(x - 1, y - 1)) sum += 1;
+            if (Drawn(x + 1, y - 1)) sum += 1;
+            if (Drawn(x - 1, y + 1)) sum += 1;
+            if (Drawn(x + 1, y + 1)) sum += 1;
             return (byte)(sum * 255 / 28);
         }
+
+        bool Drawn(int x, int y) => grid.InBounds(x, y) && grid.IsSolid(x, y);
 
         void RebuildColliders(Chunk chunk, int cx, int cy)
         {
