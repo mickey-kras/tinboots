@@ -46,6 +46,10 @@ namespace Tinboots.Gameplay.Weapons
         public int Energy;
 
         public int Damage;
+
+        /// <summary>Rounds fired per trigger pull, and the cone they spread across in degrees.</summary>
+        public int Pellets = 1;
+        public float PelletSpread;
         public float HeadMultiplier = 4f;
         public float LegMultiplier = 0.75f;
 
@@ -187,7 +191,61 @@ namespace Tinboots.Gameplay.Weapons
             Length = 0.3f,
         };
 
-        public static readonly WeaponSpec[] All = { Carbine, Pistol, Pickaxe, Dynamite, Concrete };
+        /// <summary>Short range, wide cone, many light pellets. Pump action.</summary>
+        public static readonly WeaponSpec Shotgun = new WeaponSpec
+        {
+            Id = 5,
+            Name = "Scattergun",
+            Automatic = false,
+            RoundsPerMinute = 75f,
+            Magazine = 6,
+            Reserve = 18,
+            ReloadSeconds = 3f,
+            MuzzleVelocity = 400f,
+            Energy = 70,
+            Damage = 12,
+            Pellets = 9,
+            PelletSpread = 7f,
+            HeadMultiplier = 2f,
+            BaseInaccuracy = 0.3f,
+            RunInaccuracy = 5f,
+            AirInaccuracy = 9f,
+            SprayInaccuracy = 1.5f,
+            RecoilPattern = new[] { 0f, 7f, 11f, 13f },
+            RecoilPerShot = 1f,
+            RecoveryRate = 4f,
+            KickGrounded = 1.6f,
+            KickAirborne = 4.5f,
+            Length = 0.9f,
+        };
+
+        /// <summary>Slow, precise and hard hitting; a head shot ends a fight.</summary>
+        public static readonly WeaponSpec Rifle = new WeaponSpec
+        {
+            Id = 6,
+            Name = "Surveyor Rifle",
+            Automatic = false,
+            RoundsPerMinute = 70f,
+            Magazine = 5,
+            Reserve = 15,
+            ReloadSeconds = 2.8f,
+            MuzzleVelocity = 900f,
+            Energy = 520,
+            Damage = 78,
+            HeadMultiplier = 4f,
+            BaseInaccuracy = 0.03f,
+            RunInaccuracy = 9f,
+            AirInaccuracy = 14f,
+            SprayInaccuracy = 0f,
+            RecoilPattern = new[] { 0f, 3.5f, 5f },
+            RecoilPerShot = 1f,
+            RecoveryRate = 3f,
+            KickGrounded = 0.8f,
+            KickAirborne = 2.2f,
+            Length = 1.15f,
+        };
+
+        public static readonly WeaponSpec[] All = { Carbine, Pistol, Pickaxe, Dynamite, Concrete, Shotgun, Rifle };
 
         public static WeaponSpec Get(byte id) => id < All.Length ? All[id] : null;
     }

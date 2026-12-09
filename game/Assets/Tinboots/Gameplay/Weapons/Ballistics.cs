@@ -74,6 +74,17 @@ namespace Tinboots.Gameplay.Weapons
         {
             if (!IsServer)
                 return;
+            for (int i = 0; i < Mathf.Max(1, spec.Pellets); i++)
+            {
+                Vector2 aimed = direction;
+                if (spec.Pellets > 1)
+                    aimed = Quaternion.Euler(0f, 0f, Random.Range(-spec.PelletSpread, spec.PelletSpread) * 0.5f) * direction;
+                Launch(shooter, origin, aimed, spec);
+            }
+        }
+
+        void Launch(MinerWeapons shooter, Vector2 origin, Vector2 direction, WeaponSpec spec)
+        {
             var round = new Round
             {
                 Id = ++nextId,

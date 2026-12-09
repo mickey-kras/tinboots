@@ -57,7 +57,7 @@ namespace Tinboots.Gameplay.Sandbox
                 return;
             string help = MinerMotor.Local != null
                 ? "A/D run   W jump (hold to hop)   S crouch\n" +
-                  "LMB use   R reload   Q/E or 1-5: carbine, pistol, pickaxe, dynamite, concrete\n" +
+                  "LMB use   R reload   Q/E or 1-7: switch weapon (guns come from pickups)\n" +
                   "Dynamite: hold LMB to throw harder   RMB hold rope: A/D swing, W/S reel\n" +
                   "K eliminate self   F1 hide"
                 : "WASD / arrows pan   Wheel zoom   F1 hide";

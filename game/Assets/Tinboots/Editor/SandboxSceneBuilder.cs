@@ -4,6 +4,7 @@ using Tinboots.Gameplay.Backdrop;
 using Tinboots.Gameplay.Blood;
 using Tinboots.Gameplay.Grapnel;
 using Tinboots.Gameplay.Match;
+using Tinboots.Gameplay.Pickups;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
 using Tinboots.Gameplay.Weapons;
@@ -103,6 +104,19 @@ namespace Tinboots.Editor
             var ballistics = ballisticsObject.AddComponent<Ballistics>();
             SetReference(ballistics, "tracerMaterial", fxMaterial);
 
+            var pickupsObject = new GameObject("Weapon Pickups");
+            pickupsObject.AddComponent<NetworkObject>();
+            var pickups = pickupsObject.AddComponent<WeaponPickups>();
+            SetReference(pickups, "spriteMaterial", fxMaterial);
+            SetReference(pickups, "terrain", terrain);
+            var pickupIcons = new SerializedObject(pickups).FindProperty("icons");
+            var pickupSerialized = pickupIcons.serializedObject;
+            string[] pickupIconNames = { "carbine", "pistol", "pickaxe", "dynamite", "concrete", "carbine", "carbine" };
+            pickupIcons.arraySize = pickupIconNames.Length;
+            for (int i = 0; i < pickupIconNames.Length; i++)
+                pickupIcons.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconsPath}/weapon_icon_{pickupIconNames[i]}.png");
+            pickupSerialized.ApplyModifiedPropertiesWithoutUndo();
+
             var hudObject = new GameObject("HUD");
             var hudDocument = hudObject.AddComponent<UIDocument>();
             SetReference(hudDocument, "m_PanelSettings", panelSettings);
@@ -110,7 +124,7 @@ namespace Tinboots.Editor
             var hud = hudObject.AddComponent<Hud>();
             var icons = new SerializedObject(hud);
             var iconList = icons.FindProperty("weaponIcons");
-            string[] iconNames = { "carbine", "pistol", "pickaxe", "dynamite", "concrete", "grapnel" };
+            string[] iconNames = { "carbine", "pistol", "pickaxe", "dynamite", "concrete", "carbine", "carbine", "grapnel" };
             iconList.arraySize = iconNames.Length;
             for (int i = 0; i < iconNames.Length; i++)
                 iconList.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconsPath}/weapon_icon_{iconNames[i]}.png");

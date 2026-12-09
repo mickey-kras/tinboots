@@ -19,6 +19,7 @@ namespace Tinboots.Gameplay.Weapons
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         MinerMotor motor;
+        bool[] owned;
         int[] magazine;
         int[] reserve;
         float nextUseTime;
@@ -35,6 +36,9 @@ namespace Tinboots.Gameplay.Weapons
         public int Reserve => reserve != null ? reserve[Current.Id] : 0;
 
         public bool Reloading => Time.time < reloadDoneTime;
+
+        /// <summary>Whether this miner carries the weapon or tool right now.</summary>
+        public bool Owns(byte id) => owned != null && id < owned.Length && owned[id];
 
         /// <summary>Spread in degrees either side right now, for the crosshair.</summary>
         public float CurrentInaccuracy { get; private set; }
@@ -78,19 +82,81 @@ namespace Tinboots.Gameplay.Weapons
                 Refill();
         }
 
-        /// <summary>Full ammunition and supplies, as on a fresh spawn.</summary>
+        /// <summary>
+        /// The kit every miner spawns with: a loaded basic pistol, a few building and utility
+        /// items, and the permanent pickaxe. Everything else comes from pickups on the map.
+        /// </summary>
         public void Refill()
         {
+            owned = new bool[WeaponSpec.All.Length];
             magazine = new int[WeaponSpec.All.Length];
             reserve = new int[WeaponSpec.All.Length];
             foreach (var spec in WeaponSpec.All)
             {
-                magazine[spec.Id] = spec.Magazine;
-                reserve[spec.Id] = spec.Reserve;
+                bool start = spec.Kind != WeaponKind.Gun || spec.Id == WeaponSpec.Pistol.Id;
+                owned[spec.Id] = start;
+                if (start)
+                {
+                    magazine[spec.Id] = spec.Magazine;
+                    reserve[spec.Id] = spec.Reserve;
+                }
             }
             reloadDoneTime = 0f;
             recoilIndex = 0f;
             chargeStart = -1f;
+            if (IsSpawned && IsOwner)
+                equipped.Value = WeaponSpec.Pistol.Id;
+        }
+
+        /// <summary>
+        /// Picks up a gun. A new gun arrives loaded and is raised at once; one already carried
+        /// gets spare ammunition instead, up to twice its usual reserve.
+        /// </summary>
+        public void Grant(byte id)
+        {
+            WeaponSpec spec = WeaponSpec.Get(id);
+            if (spec == null || spec.Kind != WeaponKind.Gun || owned == null)
+                return;
+            if (owned[id])
+            {
+                reserve[id] = Mathf.Min(spec.Reserve * 2, reserve[id] + spec.Reserve);
+                return;
+            }
+            owned[id] = true;
+            magazine[id] = spec.Magazine;
+            reserve[id] = spec.Reserve;
+            Equip(id);
+        }
+
+        /// <summary>The server tells the miner's owner to take a pickup.</summary>
+        [Rpc(SendTo.Owner)]
+        public void GrantRpc(byte id) => Grant(id);
+
+        void Equip(int slot)
+        {
+            equipped.Value = (byte)slot;
+            reloadDoneTime = 0f;
+            recoilIndex = 0f;
+            chargeStart = -1f;
+            nextUseTime = Time.time + 0.25f; // Time to bring the new weapon up.
+        }
+
+        /// <summary>An empty gun is discarded. Raise the best gun still carried, or the pickaxe.</summary>
+        void DiscardIfEmpty(WeaponSpec spec)
+        {
+            if (spec.Kind != WeaponKind.Gun || Reloading || magazine[spec.Id] > 0 || reserve[spec.Id] > 0 || Time.time < nextUseTime)
+                return;
+            owned[spec.Id] = false;
+            for (int id = WeaponSpec.All.Length - 1; id >= 0; id--)
+            {
+                var other = WeaponSpec.All[id];
+                if (other.Kind == WeaponKind.Gun && owned[id] && magazine[id] + reserve[id] > 0)
+                {
+                    Equip(id);
+                    return;
+                }
+            }
+            Equip(WeaponSpec.Pickaxe.Id);
         }
 
         void Update()
@@ -101,6 +167,8 @@ namespace Tinboots.Gameplay.Weapons
             MinerCommands commands = motor.Commands;
             HandleSwitch(commands);
             WeaponSpec spec = Current;
+            DiscardIfEmpty(spec);
+            spec = Current;
 
             if (Time.time - lastShotTime > spec.RecoveryDelay)
                 recoilIndex = Mathf.Max(0f, recoilIndex - spec.RecoveryRate * Time.deltaTime);
@@ -177,14 +245,16 @@ namespace Tinboots.Gameplay.Weapons
         {
             int slot = commands.SelectSlot;
             if (commands.CycleWeapon != 0)
-                slot = Mathf.Clamp(equipped.Value + commands.CycleWeapon, 0, WeaponSpec.All.Length - 1);
-            if (slot < 0 || slot >= WeaponSpec.All.Length || slot == equipped.Value)
+            {
+                // Step to the next weapon carried in that direction.
+                slot = equipped.Value;
+                do
+                    slot += commands.CycleWeapon;
+                while (slot >= 0 && slot < WeaponSpec.All.Length && !owned[slot]);
+            }
+            if (slot < 0 || slot >= WeaponSpec.All.Length || slot == equipped.Value || !owned[slot])
                 return;
-            equipped.Value = (byte)slot;
-            reloadDoneTime = 0f;
-            recoilIndex = 0f;
-            chargeStart = -1f;
-            nextUseTime = Time.time + 0.25f; // Time to bring the new weapon up.
+            Equip(slot);
         }
 
         void Shoot(WeaponSpec spec)

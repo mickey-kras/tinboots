@@ -49,6 +49,8 @@ namespace Tinboots.Gameplay.Miner
                 if (keyboard.digit3Key.wasPressedThisFrame) commands.SelectSlot = 2;
                 if (keyboard.digit4Key.wasPressedThisFrame) commands.SelectSlot = 3;
                 if (keyboard.digit5Key.wasPressedThisFrame) commands.SelectSlot = 4;
+                if (keyboard.digit6Key.wasPressedThisFrame) commands.SelectSlot = 5;
+                if (keyboard.digit7Key.wasPressedThisFrame) commands.SelectSlot = 6;
                 if (keyboard.qKey.wasPressedThisFrame) commands.CycleWeapon = -1;
                 if (keyboard.eKey.wasPressedThisFrame) commands.CycleWeapon = 1;
             }

@@ -18,10 +18,10 @@ namespace Tinboots.UI
     [RequireComponent(typeof(UIDocument))]
     public sealed class Hud : MonoBehaviour
     {
-        [SerializeField] Texture2D[] weaponIcons; // Carbine, pistol, pickaxe, dynamite, concrete, grapnel.
+        [SerializeField] Texture2D[] weaponIcons; // By weapon id, then the grapnel.
         [SerializeField] float feedSeconds = 5f;
 
-        const int GrapnelSlot = 5;
+        static int GrapnelSlot => WeaponSpec.All.Length;
 
         VisualElement root, crosshair, killFeed, weaponBar, scoreboard, boardRows, healthFill, scorePanel;
         Label healthValue, scoreLeft, scoreRight, clock, weaponName, ammoCount, boardTitle, boardMode, resultLine, resultNote;
@@ -56,7 +56,7 @@ namespace Tinboots.UI
                 bars[i].AddToClassList("crosshair-bar");
                 crosshair.Add(bars[i]);
             }
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i <= WeaponSpec.All.Length; i++)
             {
                 var slot = new VisualElement { pickingMode = PickingMode.Ignore };
                 slot.AddToClassList("hud-slot");
@@ -163,6 +163,7 @@ namespace Tinboots.UI
             {
                 bool selected = i == spec.Id || (i == GrapnelSlot && rope != null && rope.IsAttached);
                 slots[i].EnableInClassList("hud-slot--selected", selected);
+                slots[i].EnableInClassList("hud-slot--empty", i < GrapnelSlot && !weapons.Owns((byte)i));
             }
             UpdateCrosshair(miner, weapons);
         }
