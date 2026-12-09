@@ -31,7 +31,7 @@ Open `game/` in Unity Hub. To regenerate the scenes, choose **Tinboots > Build S
 - **The full game:** open `Assets/Tinboots/Scenes/MainMenu.unity` and enter Play mode. Choose **Multiplayer**, enter a name, then either host a match (setup, then lobby) or join by address. The host starts once everyone is ready. The match ends at the time or frag limit, shows the results, and returns to the lobby.
 - **The arena alone:** open `Assets/Tinboots/Scenes/Sandbox.unity`, enter Play mode and choose **Host** for quick tests without the menu.
 
-Play Mode Scenarios in `Assets/Tinboots/Networking/` choose who plays: `SoloSandbox` plays alone, and `TwoPlayerSandbox` adds a second player window. Press F1 in the arena for the controls and Tab for the scoreboard.
+Play Mode Scenarios in `Assets/Tinboots/Networking/` choose who plays: `SoloSandbox` plays alone, and `TwoPlayerSandbox` adds a second player window. Press F1 in the arena for the controls and Tab for the scoreboard. [Prototype status](docs/design/prototype-status.md) lists what is built and the tuning values.
 
 ## Character art pipeline
 
@@ -40,3 +40,10 @@ Layered character files in `art/production/` become rigged characters in three s
 1. Install [psd-tools](https://pypi.org/project/psd-tools/): `pip install psd-tools`.
 2. Export each file into trimmed parts and a `rig.json` under `game/Assets/Tinboots/Characters/<Name>/`: `python3 tools/art/export_character.py art/production/characters/*/*.psd art/production/shared/Tinboots-Shared-Equipment.psd`. Joint pivots come from where each part overlaps its parent.
 3. In Unity, choose **Tinboots > Import Character Rigs**. This sets every part's pivot and scale and builds one prefab per character. The game sets the draw order, so layer order in the file doesn't matter.
+
+## Structure art pipeline
+
+Breakable structures work the same way, from `art/production/environment/breakable-*.psd`:
+
+1. Export each file into trimmed pieces and a `layout.json` under `game/Assets/Tinboots/Gameplay/Structures/Art/<name>/`: `python3 tools/art/export_structure.py art/production/environment/breakable-tree.psd art/production/environment/breakable-shack.psd`. The structure stands on its `stump` or `beam_1` layer.
+2. In Unity, choose **Tinboots > Import Structures**. This builds `Tree.prefab` and `Shack.prefab`. The groups of layers that break away together, with their hit points, mass and what holds them up, are listed in `Editor/StructureImporter.cs`.
