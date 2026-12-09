@@ -1,6 +1,6 @@
 # tinboots
 
-Tinboots is a standalone Unity 3D game about a crew of wasteland miners, with warm, hand-drawn art and expressive characters.
+Tinboots is a standalone 2D Unity game about a crew of wasteland miners, with warm, hand-drawn art and expressive characters.
 
 ## Project layout
 
