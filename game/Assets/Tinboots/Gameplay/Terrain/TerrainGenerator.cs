@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Tinboots.Gameplay.Terrain
@@ -11,6 +12,10 @@ namespace Tinboots.Gameplay.Terrain
     /// </summary>
     public static class TerrainGenerator
     {
+        /// <summary>Half the width of a flat building pad, and the slope that blends it into the land, in metres.</summary>
+        const float PadHalfWidth = 5.5f;
+        const float PadBlend = 3.5f;
+
         public static TerrainGrid Generate(int seed, int widthUnits, int heightUnits)
         {
             const int cpu = TerrainGrid.CellsPerUnit;
@@ -28,10 +33,33 @@ namespace Tinboots.Gameplay.Terrain
             float rockSeed = rng.Next(1, 100000);
             float claySeed = rng.Next(1, 100000);
 
+            float NaturalSurface(float u) => height * 0.58f + (Fbm(u * 0.035f, surfaceSeed, 4) - 0.5f) * height * 0.5f;
+
+            // Flat pads of dry ground for buildings, spread across the map.
+            var pads = new List<(float U, float Level)>();
+            for (int attempt = 0; attempt < 300 && pads.Count < 3; attempt++)
+            {
+                float u = Mathf.Lerp(12f, widthUnits - 12f, (float)rng.NextDouble());
+                float level = NaturalSurface(u);
+                bool apart = true;
+                foreach (var pad in pads)
+                    apart &= Mathf.Abs(pad.U - u) > widthUnits * 0.2f;
+                if (apart && level > height * 0.54f + 3f * cpu)
+                    pads.Add((u, level));
+            }
+
             for (int x = 0; x < width; x++)
             {
                 float u = x / (float)cpu;
-                float surface = height * 0.58f + (Fbm(u * 0.035f, surfaceSeed, 4) - 0.5f) * height * 0.5f;
+                float surface = NaturalSurface(u);
+                foreach (var pad in pads)
+                {
+                    float d = Mathf.Abs(u - pad.U);
+                    if (d < PadHalfWidth)
+                        surface = pad.Level;
+                    else if (d < PadHalfWidth + PadBlend)
+                        surface = Mathf.Lerp(pad.Level, surface, Mathf.SmoothStep(0f, 1f, (d - PadHalfWidth) / PadBlend));
+                }
 
                 for (int y = 0; y < height; y++)
                 {

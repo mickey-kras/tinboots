@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Tinboots.Gameplay.Miner;
+using Tinboots.Gameplay.Structures;
 using Tinboots.Gameplay.Terrain;
 using Unity.Netcode;
 using UnityEngine;
@@ -150,8 +151,9 @@ namespace Tinboots.Gameplay.Weapons
                 round.Position = hit.point;
                 remaining -= used;
 
-                bool keepGoing = hit.collider.gameObject.layer == GameLayers.Miner
-                    ? HitMiner(round, hit)
+                int layer = hit.collider.gameObject.layer;
+                bool keepGoing = layer == GameLayers.Miner ? HitMiner(round, hit)
+                    : layer == GameLayers.Prop || layer == GameLayers.Debris ? HitStructure(round, hit)
                     : HitTerrain(round, hit);
                 if (!keepGoing)
                     return false;
@@ -198,6 +200,33 @@ namespace Tinboots.Gameplay.Weapons
             round.Velocity *= Mathf.Sqrt(round.Energy / (float)before);
             SegmentRpc(round.Id, round.Position, round.Velocity, false);
             return true;
+        }
+
+        /// <summary>Wood: wears the piece down and slows the round, which may come out the far side.</summary>
+        bool HitStructure(Round round, RaycastHit2D hit)
+        {
+            round.Passed.Add(hit.collider);
+            var piece = hit.collider.GetComponentInParent<StructurePiece>();
+            if (piece == null)
+                return true;
+            Vector2 direction = round.Velocity.normalized;
+            int damage = Mathf.RoundToInt(round.Spec.Damage * Mathf.Clamp01(round.Energy / (float)round.Spec.Energy));
+            piece.Owner.Hit(piece, hit.point, direction, damage, round.Shooter);
+            WoodHitRpc(hit.point, direction);
+            int before = round.Energy;
+            round.Energy -= piece.Resistance;
+            if (round.Energy <= 0)
+                return false;
+            round.Velocity *= Mathf.Sqrt(round.Energy / (float)before);
+            SegmentRpc(round.Id, round.Position, round.Velocity, false);
+            return true;
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void WoodHitRpc(Vector2 at, Vector2 direction)
+        {
+            if (TerrainHitFx.Instance != null)
+                TerrainHitFx.Instance.Burst(at, -direction, new Color(0.72f, 0.5f, 0.28f), 5, 4f, 0.035f, 70f);
         }
 
         bool HitTerrain(Round round, RaycastHit2D hit)

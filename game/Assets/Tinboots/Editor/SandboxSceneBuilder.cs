@@ -7,6 +7,7 @@ using Tinboots.Gameplay.Match;
 using Tinboots.Gameplay.Pickups;
 using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
+using Tinboots.Gameplay.Structures;
 using Tinboots.Gameplay.Water;
 using Tinboots.Gameplay.Weapons;
 using Tinboots.UI;
@@ -53,11 +54,18 @@ namespace Tinboots.Editor
         public static void Build()
         {
             CharacterRigImporter.ImportAll();
+            StructureImporter.ImportAll();
             var terrainMaterial = LoadOrCreateMaterial(TerrainMaterialPath, "Tinboots/TerrainCells");
             var fxMaterial = LoadOrCreateMaterial(FxMaterialPath, "Universal Render Pipeline/2D/Sprite-Unlit-Default");
             EnsureLayer(6, GameLayers.TerrainName);
             EnsureLayer(7, GameLayers.MinerName);
             EnsureLayer(8, GameLayers.CorpseName);
+            EnsureLayer(9, GameLayers.PropName);
+            EnsureLayer(10, GameLayers.DebrisName);
+            var treePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StructureImporter.TreePath);
+            var shackPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StructureImporter.ShackPath);
+            RegisterNetworkPrefab(treePrefab);
+            RegisterNetworkPrefab(shackPrefab);
             var dynamitePrefab = BuildDynamitePrefab();
             var minerPrefab = BuildMinerPrefab(fxMaterial, dynamitePrefab);
             var prefabList = RegisterNetworkPrefab(minerPrefab);
@@ -122,6 +130,13 @@ namespace Tinboots.Editor
             for (int i = 0; i < pickupIconNames.Length; i++)
                 pickupIcons.GetArrayElementAtIndex(i).objectReferenceValue = AssetDatabase.LoadAssetAtPath<Texture2D>($"{IconsPath}/weapon_icon_{pickupIconNames[i]}.png");
             pickupSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var structuresObject = new GameObject("Structures");
+            structuresObject.AddComponent<NetworkObject>();
+            var spawner = structuresObject.AddComponent<StructureSpawner>();
+            SetReference(spawner, "treePrefab", treePrefab);
+            SetReference(spawner, "shackPrefab", shackPrefab);
+            SetReference(spawner, "terrain", terrain);
 
             var hudObject = new GameObject("HUD");
             var hudDocument = hudObject.AddComponent<UIDocument>();

@@ -1,4 +1,5 @@
 using Tinboots.Gameplay.Miner;
+using Tinboots.Gameplay.Structures;
 using Tinboots.Gameplay.Terrain;
 using UnityEngine;
 
@@ -43,6 +44,13 @@ namespace Tinboots.Gameplay.Weapons
                 HitRegion region = health.RegionAt(best.point, best.collider);
                 health.ApplyHit(spec, 1f, region, attacker.OwnerClientId, best.point, direction);
                 best.collider.GetComponent<MinerMotor>().Knockback((direction + Vector2.up * 0.35f).normalized * Shove);
+                return;
+            }
+
+            var piece = best.collider.GetComponentInParent<StructurePiece>();
+            if (piece != null)
+            {
+                piece.Owner.Hit(piece, best.point, direction, spec.Damage, attacker.OwnerClientId);
                 return;
             }
 

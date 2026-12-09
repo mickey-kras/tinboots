@@ -1,4 +1,5 @@
 using Tinboots.Gameplay.Miner;
+using Tinboots.Gameplay.Structures;
 using Tinboots.Gameplay.Terrain;
 using Unity.Netcode;
 using UnityEngine;
@@ -92,6 +93,8 @@ namespace Tinboots.Gameplay.Weapons
                     Power = 255,
                 });
             }
+
+            Structure.Blast(center, damageRadius, WeaponSpec.Dynamite.Damage * 2, thrower);
 
             foreach (var health in FindObjectsByType<MinerHealth>())
             {
