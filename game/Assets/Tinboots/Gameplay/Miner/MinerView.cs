@@ -1,3 +1,4 @@
+using Tinboots.Gameplay.Weapons;
 using Unity.Netcode;
 using UnityEngine;
 
@@ -5,8 +6,9 @@ namespace Tinboots.Gameplay.Miner
 {
     /// <summary>
     /// Grey placeholder look until the rigged miner art exists: an inked capsule body with a
-    /// helmet lamp on the facing side and a short bar showing where the miner aims. Your own
-    /// miner is warm; everyone else is cool.
+    /// helmet lamp on the facing side and a bar for the held weapon, which swings for the
+    /// pickaxe. Your own miner is warm; everyone else is cool. When you hold concrete, a frame
+    /// shows where the block will go.
     /// </summary>
     [RequireComponent(typeof(MinerMotor))]
     public sealed class MinerView : NetworkBehaviour
@@ -21,7 +23,11 @@ namespace Tinboots.Gameplay.Miner
 
         static Sprite placeholder;
 
+        const float SwingSeconds = 0.22f;
+
         MinerMotor motor;
+        MinerWeapons weapons;
+        LineRenderer ghost;
         SpriteRenderer bodyRenderer;
         SpriteRenderer lampRenderer;
         LineRenderer aimBar;
@@ -29,7 +35,9 @@ namespace Tinboots.Gameplay.Miner
         void Awake()
         {
             motor = GetComponent<MinerMotor>();
-            placeholder ??= BuildSprite();
+            weapons = GetComponent<MinerWeapons>();
+            if (placeholder == null)
+                placeholder = BuildSprite();
 
             bodyRenderer = new GameObject("Body").AddComponent<SpriteRenderer>();
             bodyRenderer.transform.SetParent(transform, false);
@@ -52,6 +60,16 @@ namespace Tinboots.Gameplay.Miner
             aimBar.startColor = new Color(0.2f, 0.18f, 0.16f);
             aimBar.endColor = new Color(0.2f, 0.18f, 0.16f);
             aimBar.sortingOrder = 22;
+
+            ghost = new GameObject("Placement").AddComponent<LineRenderer>();
+            ghost.transform.SetParent(transform, false);
+            ghost.useWorldSpace = true;
+            ghost.sharedMaterial = lineMaterial;
+            ghost.loop = true;
+            ghost.positionCount = 4;
+            ghost.widthMultiplier = 0.04f;
+            ghost.sortingOrder = 23;
+            ghost.enabled = false;
         }
 
         public override void OnNetworkSpawn() => bodyRenderer.color = IsOwner ? localTint : remoteTint;
@@ -70,8 +88,34 @@ namespace Tinboots.Gameplay.Miner
             bodyRenderer.transform.localPosition = new Vector3(0f, (heightScale - 1f) * 0.875f, 0f);
             lampRenderer.transform.localPosition = new Vector3(facingRight ? 0.2f : -0.2f, 0.62f, 0f);
 
+            WeaponSpec spec = weapons != null ? weapons.Current : null;
+            float length = spec != null ? spec.Length : 0.85f;
+            Vector2 barDirection = aim;
+            if (spec != null && spec.Kind == WeaponKind.Melee)
+            {
+                // Wind up overhead, strike down through the aim line, follow through.
+                float t = (Time.time - weapons.LastSwingTime) / SwingSeconds;
+                float angle = t >= 0f && t <= 1f ? Mathf.Lerp(80f, -45f, t) : 25f;
+                barDirection = Quaternion.Euler(0f, 0f, facingRight ? angle : -angle) * aim;
+            }
             aimBar.SetPosition(0, shoulder);
-            aimBar.SetPosition(1, shoulder + aim * 0.85f);
+            aimBar.SetPosition(1, shoulder + barDirection * length);
+
+            bool placing = IsOwner && spec != null && spec.Kind == WeaponKind.Placeable && weapons.Magazine > 0;
+            ghost.enabled = placing;
+            if (placing)
+            {
+                Vector2 c = weapons.PlacementTarget;
+                const float h = 0.5f;
+                ghost.SetPosition(0, c + new Vector2(-h, -h));
+                ghost.SetPosition(1, c + new Vector2(h, -h));
+                ghost.SetPosition(2, c + new Vector2(h, h));
+                ghost.SetPosition(3, c + new Vector2(-h, h));
+                bool clear = Physics2D.OverlapBox(c, Vector2.one * 0.96f, 0f, LayerMask.GetMask(GameLayers.MinerName)) == null;
+                Color colour = clear ? new Color(0.5f, 1f, 0.5f, 0.9f) : new Color(1f, 0.35f, 0.3f, 0.9f);
+                ghost.startColor = colour;
+                ghost.endColor = colour;
+            }
         }
 
         /// <summary>A grey capsule with a dark ink outline, drawn once and shared.</summary>

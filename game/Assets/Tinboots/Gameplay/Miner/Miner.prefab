@@ -54,7 +54,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5a57f767e5e46a458fc5d3c628d0cbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Netcode.Runtime::Unity.Netcode.NetworkObject
-  GlobalObjectIdHash: 218205571
+  GlobalObjectIdHash: 3794565402
   InScenePlacedSourceGlobalObjectIdHash: 0
   m_InScenePlacedDisabledByDefault: 0
   DeferredDespawnTick: 0
@@ -268,6 +268,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Tinboots::Tinboots.Gameplay.Weapons.MinerWeapons
   ShowTopMostFoldoutHeaderGroup: 1
+  dynamitePrefab: {fileID: 5256000713722878992, guid: 21e281bfc40204f44917c4a35fcf3926, type: 3}
 --- !u!114 &7560384806399587520
 MonoBehaviour:
   m_ObjectHideFlags: 0

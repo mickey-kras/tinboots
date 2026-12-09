@@ -98,7 +98,8 @@ namespace Tinboots.Gameplay.Weapons
 
         void StepRounds(float dt)
         {
-            terrain ??= FindAnyObjectByType<TerrainNetwork>();
+            if (terrain == null)
+                terrain = FindAnyObjectByType<TerrainNetwork>();
             for (int i = rounds.Count - 1; i >= 0; i--)
             {
                 var round = rounds[i];

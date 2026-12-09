@@ -61,17 +61,22 @@ namespace Tinboots.Gameplay.Miner
         /// <summary>Server only. Returns the damage actually dealt.</summary>
         public int ApplyHit(WeaponSpec spec, float energyFraction, HitRegion region, ulong attacker, Vector2 point, Vector2 direction)
         {
-            if (!IsServer || Time.time < protectedUntil || health.Value <= 0)
-                return 0;
-
             float multiplier = region == HitRegion.Head ? spec.HeadMultiplier
                 : region == HitRegion.Legs ? spec.LegMultiplier : 1f;
             int damage = Mathf.Max(1, Mathf.RoundToInt(spec.Damage * multiplier * Mathf.Clamp01(energyFraction)));
-            health.Value = Mathf.Max(0, health.Value - damage);
-            HitRpc(point, direction, region == HitRegion.Head);
+            return ApplyDamage(damage, attacker, point, direction, region == HitRegion.Head);
+        }
 
+        /// <summary>Server only: any damage, from rounds, blades or blasts. Returns damage dealt.</summary>
+        public int ApplyDamage(int damage, ulong attacker, Vector2 point, Vector2 direction, bool headshot)
+        {
+            if (!IsServer || damage <= 0 || Time.time < protectedUntil || health.Value <= 0)
+                return 0;
+            damage = Mathf.Min(damage, health.Value);
+            health.Value -= damage;
+            HitRpc(point, direction, headshot);
             if (health.Value == 0)
-                Eliminate(attacker, region == HitRegion.Head);
+                Eliminate(attacker, headshot);
             return damage;
         }
 

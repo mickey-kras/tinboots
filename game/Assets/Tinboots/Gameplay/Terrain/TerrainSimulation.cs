@@ -84,11 +84,11 @@ namespace Tinboots.Gameplay.Terrain
                     Bullet(grid, op, impacts);
                     break;
                 case TerrainOpKind.Dig:
-                    Disc(grid, op.X, op.Y, op.Radius, op.Power, falloffToZero: false);
+                    Disc(grid, op.X, op.Y, op.Radius, op.Power, falloffToZero: false, op.Seq);
                     MarkRing(grid, op.X, op.Y, op.Radius + 2, 24);
                     break;
                 case TerrainOpKind.Blast:
-                    Disc(grid, op.X, op.Y, op.Radius, op.Power, falloffToZero: true);
+                    Disc(grid, op.X, op.Y, op.Radius, op.Power, falloffToZero: true, op.Seq);
                     MarkRing(grid, op.X, op.Y, op.Radius + op.Radius / 3 + 3, 150);
                     break;
                 case TerrainOpKind.PlaceBlock:
@@ -185,23 +185,48 @@ namespace Tinboots.Gameplay.Terrain
             }
         }
 
-        static void Disc(TerrainGrid grid, int cx, int cy, int radius, int power, bool falloffToZero)
+        /// <summary>
+        /// Damages a rough disc. Lumpy noise scales the damage per cell, so the edge comes out
+        /// ragged like real broken ground instead of a cookie-cutter circle. The noise is seeded
+        /// by the op's sequence number, so every machine breaks the same cells.
+        /// </summary>
+        static void Disc(TerrainGrid grid, int cx, int cy, int radius, int power, bool falloffToZero, uint seed)
         {
+            int reach = radius + radius / 3 + 1;
             int r2 = radius * radius;
+            int reach2 = reach * reach;
             if (r2 <= 0)
                 return;
-            for (int dy = -radius; dy <= radius; dy++)
+            for (int dy = -reach; dy <= reach; dy++)
             {
-                for (int dx = -radius; dx <= radius; dx++)
+                for (int dx = -reach; dx <= reach; dx++)
                 {
                     int d2 = dx * dx + dy * dy;
-                    if (d2 > r2)
+                    if (d2 > reach2)
                         continue;
                     int damage = falloffToZero
-                        ? power * (r2 - d2) / r2
+                        ? power * (reach2 - d2) / reach2
                         : power - power * d2 / (2 * r2);
-                    Damage(grid, cx + dx, cy + dy, damage);
+                    int x = cx + dx;
+                    int y = cy + dy;
+                    // Coarse lumps every 3 cells plus fine grit: 0.55x to 1.45x damage.
+                    int lump = (Noise(x / 3, y / 3, seed) * 2 + Noise(x, y, seed + 7919u)) / 3;
+                    damage = damage * (140 + lump) / 255;
+                    Damage(grid, x, y, damage);
                 }
+            }
+        }
+
+        /// <summary>Deterministic hash noise, 0 to 255.</summary>
+        static int Noise(int x, int y, uint seed)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (seed * 83492791u);
+                h ^= h >> 13;
+                h *= 0x5bd1e995u;
+                h ^= h >> 15;
+                return (int)(h & 0xFF);
             }
         }
 

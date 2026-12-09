@@ -6,18 +6,14 @@ using UnityEngine.InputSystem;
 namespace Tinboots.Gameplay.Sandbox
 {
     /// <summary>
-    /// Keyboard test tools for the sandbox, until pickups and the pickaxe exist: dig, blast or
-    /// pour concrete at the cursor, and eliminate yourself. The mouse is left to the guns and
-    /// the rope. Without a miner, WASD pans the camera. Every change goes through the network.
+    /// Sandbox helpers: an on-screen controls card, eliminating yourself to test respawns, and
+    /// a free camera (WASD) when you have no miner. Digging, blasting and concrete are weapons.
     /// </summary>
     public sealed class SandboxTools : MonoBehaviour
     {
         [SerializeField] TerrainNetwork terrain;
         [SerializeField] Camera viewCamera;
         [SerializeField] float panSpeed = 18f;
-        [SerializeField] float digInterval = 0.22f;
-
-        float nextDig;
         bool showHelp = true;
 
         void Update()
@@ -33,19 +29,6 @@ namespace Tinboots.Gameplay.Sandbox
             Zoom(mouse);
             if (keyboard.f1Key.wasPressedThisFrame)
                 showHelp = !showHelp;
-            if (terrain == null || !terrain.Ready)
-                return;
-
-            Vector2 cursor = viewCamera.ScreenToWorldPoint(mouse.position.ReadValue());
-            if (keyboard.xKey.isPressed && Time.time >= nextDig)
-            {
-                Send(TerrainOpKind.Dig, cursor, radius: 9, power: 60);
-                nextDig = Time.time + digInterval;
-            }
-            if (keyboard.bKey.wasPressedThisFrame)
-                Send(TerrainOpKind.Blast, cursor, radius: 30, power: 255);
-            if (keyboard.cKey.wasPressedThisFrame)
-                Send(TerrainOpKind.PlaceBlock, cursor, radius: TerrainGrid.CellsPerUnit / 2, power: 0);
             if (keyboard.kKey.wasPressedThisFrame && miner != null)
                 miner.GetComponent<MinerHealth>().RequestSuicide();
         }
@@ -68,24 +51,17 @@ namespace Tinboots.Gameplay.Sandbox
                 viewCamera.orthographicSize = Mathf.Clamp(viewCamera.orthographicSize * (scroll > 0f ? 0.9f : 1.1f), 2f, 40f);
         }
 
-        void Send(TerrainOpKind kind, Vector2 at, int radius, int power)
-        {
-            Vector2Int cell = terrain.Grid.WorldToCell(at);
-            terrain.Request(new TerrainOp { Kind = kind, X = cell.x, Y = cell.y, Radius = radius, Power = power });
-        }
-
         void OnGUI()
         {
             if (!showHelp || terrain == null || !terrain.Ready)
                 return;
             string help = MinerMotor.Local != null
                 ? "A/D run   W jump (hold to hop)   S crouch\n" +
-                  "LMB fire   R reload   Q/E or 1/2 switch gun\n" +
-                  "RMB hold rope: A/D swing, W/S reel, release to fly\n" +
-                  "Test: X dig  B blast  C concrete  K eliminate self  F1 hide"
-                : "WASD / arrows pan   Wheel zoom\n" +
-                  "Test: X dig  B blast  C concrete   F1 hide";
-            GUI.Box(new Rect(10, Screen.height - 96, 420, 86), help);
+                  "LMB use   R reload   Q/E or 1-5: carbine, pistol, pickaxe, dynamite, concrete\n" +
+                  "Dynamite: hold LMB to throw harder   RMB hold rope: A/D swing, W/S reel\n" +
+                  "K eliminate self   F1 hide"
+                : "WASD / arrows pan   Wheel zoom   F1 hide";
+            GUI.Box(new Rect(10, Screen.height - 96, 560, 86), help);
         }
     }
 }

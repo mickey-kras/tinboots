@@ -227,13 +227,24 @@ namespace Tinboots.Gameplay.Miner
 
         void TryPlace()
         {
-            terrain ??= FindAnyObjectByType<TerrainNetwork>();
+            if (terrain == null)
+                terrain = FindAnyObjectByType<TerrainNetwork>();
             if (terrain == null || !terrain.Ready)
                 return;
             transform.position = MinerSpawns.Choose(terrain.Grid, this, standHeight);
             body.linearVelocity = Vector2.zero;
             body.simulated = true;
             placed = true;
+        }
+
+        /// <summary>Server: shoves the miner. The owner moves it, so the push runs there.</summary>
+        public void Knockback(Vector2 velocityChange) => KnockbackRpc(velocityChange);
+
+        [Rpc(SendTo.Owner)]
+        void KnockbackRpc(Vector2 velocityChange)
+        {
+            if (body.simulated)
+                body.linearVelocity += velocityChange;
         }
 
         /// <summary>Moves the miner to a fresh spawn point, away from other players.</summary>

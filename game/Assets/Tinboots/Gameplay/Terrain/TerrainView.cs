@@ -46,7 +46,9 @@ namespace Tinboots.Gameplay.Terrain
             if (grid == null)
                 return;
 
-            quad ??= BuildQuad();
+            if (quad == null)
+
+                quad = BuildQuad();
             block ??= new MaterialPropertyBlock();
             chunks = new Chunk[grid.ChunksX * grid.ChunksY];
             float chunkWorld = ChunkSize * TerrainGrid.CellSize;

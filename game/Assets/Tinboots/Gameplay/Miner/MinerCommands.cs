@@ -31,7 +31,7 @@ namespace Tinboots.Gameplay.Miner
 
         /// <summary>
         /// Reads keyboard and mouse: A/D run, W jump, S crouch, left mouse fire, right mouse
-        /// rope, R reload, Q/E or 1/2 switch weapons.
+        /// rope, R reload, Q/E or 1-5 switch weapons.
         /// </summary>
         public static MinerCommands FromDevices(Camera camera, Vector2 previousAim)
         {
@@ -46,6 +46,9 @@ namespace Tinboots.Gameplay.Miner
                 commands.Reload = keyboard.rKey.wasPressedThisFrame;
                 if (keyboard.digit1Key.wasPressedThisFrame) commands.SelectSlot = 0;
                 if (keyboard.digit2Key.wasPressedThisFrame) commands.SelectSlot = 1;
+                if (keyboard.digit3Key.wasPressedThisFrame) commands.SelectSlot = 2;
+                if (keyboard.digit4Key.wasPressedThisFrame) commands.SelectSlot = 3;
+                if (keyboard.digit5Key.wasPressedThisFrame) commands.SelectSlot = 4;
                 if (keyboard.qKey.wasPressedThisFrame) commands.CycleWeapon = -1;
                 if (keyboard.eKey.wasPressedThisFrame) commands.CycleWeapon = 1;
             }

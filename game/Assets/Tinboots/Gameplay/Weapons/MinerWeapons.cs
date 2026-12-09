@@ -1,28 +1,32 @@
 using Tinboots.Gameplay.Miner;
+using Tinboots.Gameplay.Terrain;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace Tinboots.Gameplay.Weapons
 {
     /// <summary>
-    /// A miner's guns. The owner handles the trigger, ammunition, reloads, recoil and spread,
-    /// then asks the server to fire a round in the resulting direction. The server flies the
-    /// round and decides what it hits (see <see cref="Ballistics"/>).
+    /// A miner's weapons and tools. The owner handles the trigger, ammunition, reloads, recoil
+    /// and spread, then asks the server to act: fire a round, swing the pickaxe, throw dynamite
+    /// or pour a block. The server checks reach and decides every outcome.
     /// </summary>
     [RequireComponent(typeof(MinerMotor))]
     public sealed class MinerWeapons : NetworkBehaviour
     {
+        [SerializeField] GameObject dynamitePrefab;
+
         readonly NetworkVariable<byte> equipped = new NetworkVariable<byte>(
             0, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         MinerMotor motor;
         int[] magazine;
         int[] reserve;
-        float nextShotTime;
+        float nextUseTime;
         float reloadDoneTime;
         float recoilIndex;
         float lastShotTime = float.NegativeInfinity;
-        float serverNextShotTime;
+        float chargeStart = -1f;
+        float serverNextUseTime;
 
         public WeaponSpec Current => WeaponSpec.Get(equipped.Value) ?? WeaponSpec.Carbine;
 
@@ -34,6 +38,22 @@ namespace Tinboots.Gameplay.Weapons
 
         /// <summary>Spread in degrees either side right now, for the crosshair.</summary>
         public float CurrentInaccuracy { get; private set; }
+
+        /// <summary>How hard a held throw would go, from 0 to 1, or -1 when not charging.</summary>
+        public float Charge => chargeStart < 0f ? -1f : Mathf.Clamp01((Time.time - chargeStart) / Current.ChargeSeconds);
+
+        /// <summary>When the last pickaxe swing started, for drawing it. Set on every machine.</summary>
+        public float LastSwingTime { get; private set; } = float.NegativeInfinity;
+
+        /// <summary>Where a block would go right now: in front of the miner, within reach.</summary>
+        public Vector2 PlacementTarget
+        {
+            get
+            {
+                Vector2 offset = Vector2.ClampMagnitude(motor.Aim - motor.Shoulder, WeaponSpec.Concrete.Reach);
+                return SnapToCell(motor.Shoulder + offset);
+            }
+        }
 
         /// <summary>Where rounds leave the barrel, in world space.</summary>
         public Vector2 Muzzle => motor.Shoulder + AimDirection * Current.Length;
@@ -55,7 +75,7 @@ namespace Tinboots.Gameplay.Weapons
                 Refill();
         }
 
-        /// <summary>Full ammunition for every gun, as on a fresh spawn.</summary>
+        /// <summary>Full ammunition and supplies, as on a fresh spawn.</summary>
         public void Refill()
         {
             magazine = new int[WeaponSpec.All.Length];
@@ -67,6 +87,7 @@ namespace Tinboots.Gameplay.Weapons
             }
             reloadDoneTime = 0f;
             recoilIndex = 0f;
+            chargeStart = -1f;
         }
 
         void Update()
@@ -80,21 +101,48 @@ namespace Tinboots.Gameplay.Weapons
 
             if (Time.time - lastShotTime > spec.RecoveryDelay)
                 recoilIndex = Mathf.Max(0f, recoilIndex - spec.RecoveryRate * Time.deltaTime);
-            CurrentInaccuracy = Inaccuracy(spec);
+            CurrentInaccuracy = spec.Kind == WeaponKind.Gun ? Inaccuracy(spec) : 0f;
 
+            switch (spec.Kind)
+            {
+                case WeaponKind.Gun:
+                    UpdateGun(spec, commands);
+                    break;
+                case WeaponKind.Melee:
+                    if (commands.Fire && Time.time >= nextUseTime)
+                    {
+                        nextUseTime = Time.time + spec.Interval;
+                        LastSwingTime = Time.time;
+                        SwingRpc(AimDirection);
+                    }
+                    break;
+                case WeaponKind.Throwable:
+                    UpdateThrow(spec, commands);
+                    break;
+                case WeaponKind.Placeable:
+                    if (commands.FirePressed && Time.time >= nextUseTime && magazine[spec.Id] > 0 && CanPlace(PlacementTarget))
+                    {
+                        nextUseTime = Time.time + spec.Interval;
+                        magazine[spec.Id]--;
+                        PlaceRpc(PlacementTarget);
+                    }
+                    break;
+            }
+        }
+
+        void UpdateGun(WeaponSpec spec, MinerCommands commands)
+        {
             if (Reloading)
                 return;
             if (reloadDoneTime > 0f)
                 FinishReload(spec);
-
             if (commands.Reload)
             {
                 StartReload(spec);
                 return;
             }
-
             bool trigger = spec.Automatic ? commands.Fire : commands.FirePressed;
-            if (!trigger || Time.time < nextShotTime)
+            if (!trigger || Time.time < nextUseTime)
                 return;
             if (magazine[spec.Id] <= 0)
             {
@@ -102,6 +150,24 @@ namespace Tinboots.Gameplay.Weapons
                 return;
             }
             Shoot(spec);
+        }
+
+        void UpdateThrow(WeaponSpec spec, MinerCommands commands)
+        {
+            if (chargeStart < 0f)
+            {
+                if (commands.FirePressed && Time.time >= nextUseTime && magazine[spec.Id] > 0)
+                    chargeStart = Time.time;
+                return;
+            }
+            if (commands.Fire)
+                return;
+            float speed = Mathf.Lerp(spec.ThrowSpeedMin, spec.ThrowSpeedMax, Charge);
+            chargeStart = -1f;
+            nextUseTime = Time.time + spec.Interval;
+            magazine[spec.Id]--;
+            Vector2 velocity = AimDirection * speed + motor.Body.linearVelocity * 0.5f;
+            ThrowRpc(motor.Shoulder + AimDirection * 0.4f, velocity);
         }
 
         void HandleSwitch(MinerCommands commands)
@@ -114,7 +180,8 @@ namespace Tinboots.Gameplay.Weapons
             equipped.Value = (byte)slot;
             reloadDoneTime = 0f;
             recoilIndex = 0f;
-            nextShotTime = Time.time + 0.25f; // Time to bring the new gun up.
+            chargeStart = -1f;
+            nextUseTime = Time.time + 0.25f; // Time to bring the new weapon up.
         }
 
         void Shoot(WeaponSpec spec)
@@ -126,7 +193,7 @@ namespace Tinboots.Gameplay.Weapons
             FireRpc(motor.Shoulder, direction, spec.Id);
 
             magazine[spec.Id]--;
-            nextShotTime = Time.time + spec.Interval;
+            nextUseTime = Time.time + spec.Interval;
             lastShotTime = Time.time;
             recoilIndex += spec.RecoilPerShot;
 
@@ -164,18 +231,83 @@ namespace Tinboots.Gameplay.Weapons
             recoilIndex = 0f;
         }
 
+        /// <summary>A block may go where it won't overlap a miner and isn't already mostly solid.</summary>
+        static bool CanPlace(Vector2 center)
+        {
+            var size = Vector2.one * 0.96f;
+            if (Physics2D.OverlapBox(center, size, 0f, LayerMask.GetMask(GameLayers.MinerName)) != null)
+                return false;
+            return Physics2D.OverlapPoint(center, GameLayers.TerrainMask) == null;
+        }
+
+        static Vector2 SnapToCell(Vector2 point)
+        {
+            float cell = TerrainGrid.CellSize;
+            return new Vector2(Mathf.Round(point.x / cell) * cell, Mathf.Round(point.y / cell) * cell);
+        }
+
+        bool ServerReady(WeaponSpec spec)
+        {
+            if (Time.time < serverNextUseTime)
+                return false;
+            serverNextUseTime = Time.time + spec.Interval * 0.75f;
+            return true;
+        }
+
         [Rpc(SendTo.Server)]
         void FireRpc(Vector2 origin, Vector2 direction, byte weaponId)
         {
             WeaponSpec spec = WeaponSpec.Get(weaponId);
-            if (spec == null || direction.sqrMagnitude < 1e-6f)
+            if (spec == null || spec.Kind != WeaponKind.Gun || direction.sqrMagnitude < 1e-6f)
                 return;
             // Light sanity checks while the owner simulates its own miner.
-            if (Time.time < serverNextShotTime || Vector2.Distance(origin, motor.Shoulder) > 4f)
+            if (Vector2.Distance(origin, motor.Shoulder) > 4f || !ServerReady(spec))
                 return;
-            serverNextShotTime = Time.time + spec.Interval * 0.75f;
             if (Ballistics.Instance != null)
                 Ballistics.Instance.Fire(this, origin, direction.normalized, spec);
+        }
+
+        [Rpc(SendTo.Server)]
+        void SwingRpc(Vector2 direction)
+        {
+            WeaponSpec spec = WeaponSpec.Pickaxe;
+            if (direction.sqrMagnitude < 1e-6f || !ServerReady(spec))
+                return;
+            SwungRpc();
+            PickaxeStrike.Resolve(this, motor.Shoulder, direction.normalized, spec);
+        }
+
+        [Rpc(SendTo.NotOwner)]
+        void SwungRpc() => LastSwingTime = Time.time;
+
+        [Rpc(SendTo.Server)]
+        void ThrowRpc(Vector2 origin, Vector2 velocity)
+        {
+            if (dynamitePrefab == null || Vector2.Distance(origin, motor.Shoulder) > 4f || !ServerReady(WeaponSpec.Dynamite))
+                return;
+            velocity = Vector2.ClampMagnitude(velocity, WeaponSpec.Dynamite.ThrowSpeedMax + 15f);
+            var stick = Instantiate(dynamitePrefab, origin, Quaternion.identity);
+            stick.GetComponent<NetworkObject>().Spawn(true);
+            stick.GetComponent<Dynamite>().Arm(OwnerClientId, velocity);
+        }
+
+        [Rpc(SendTo.Server)]
+        void PlaceRpc(Vector2 center)
+        {
+            WeaponSpec spec = WeaponSpec.Concrete;
+            if (Vector2.Distance(center, motor.Shoulder) > spec.Reach + 1.5f || !CanPlace(center) || !ServerReady(spec))
+                return;
+            var terrain = FindAnyObjectByType<TerrainNetwork>();
+            if (terrain == null || terrain.Grid == null)
+                return;
+            Vector2Int cell = terrain.Grid.WorldToCell(center);
+            terrain.Request(new TerrainOp
+            {
+                Kind = TerrainOpKind.PlaceBlock,
+                X = cell.x,
+                Y = cell.y,
+                Radius = TerrainGrid.CellsPerUnit / 2,
+            });
         }
     }
 }

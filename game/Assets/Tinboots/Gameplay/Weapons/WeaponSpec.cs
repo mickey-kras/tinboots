@@ -2,16 +2,37 @@ using UnityEngine;
 
 namespace Tinboots.Gameplay.Weapons
 {
+    public enum WeaponKind : byte
+    {
+        Gun,
+        Melee,
+        Throwable,
+        Placeable,
+    }
+
     /// <summary>
-    /// How a gun handles, modelled on Counter-Strike: an accurate first shot, a fixed recoil
+    /// How a weapon or tool handles. Guns are modelled on Counter-Strike: an accurate first shot, a fixed recoil
     /// pattern that climbs with sustained fire, accuracy lost to running and jumping, and
-    /// recovery when the trigger rests. Every miner handles a given gun identically.
+    /// recovery when the trigger rests. Every miner handles a given weapon identically.
     /// Rounds use real-world muzzle velocities and fly with gravity; one unit is one metre.
+    /// Tools share the same slots: the pickaxe swings, dynamite is thrown and concrete is placed.
     /// </summary>
     public sealed class WeaponSpec
     {
         public byte Id;
         public string Name;
+        public WeaponKind Kind = WeaponKind.Gun;
+
+        /// <summary>Melee reach, or how far from the shoulder a block can be placed.</summary>
+        public float Reach;
+
+        /// <summary>Throw speed range, reached by holding the trigger for <see cref="ChargeSeconds"/>.</summary>
+        public float ThrowSpeedMin;
+        public float ThrowSpeedMax;
+        public float ChargeSeconds;
+
+        /// <summary>Whether ammunition never runs out, like the pickaxe.</summary>
+        public bool Unlimited => Kind == WeaponKind.Melee;
         public bool Automatic;
         public float RoundsPerMinute;
         public int Magazine;
@@ -125,7 +146,48 @@ namespace Tinboots.Gameplay.Weapons
             Length = 0.55f,
         };
 
-        public static readonly WeaponSpec[] All = { Carbine, Pistol };
+        /// <summary>Permanent: digs where the head lands and doubles as the melee fallback.</summary>
+        public static readonly WeaponSpec Pickaxe = new WeaponSpec
+        {
+            Id = 2,
+            Name = "Pickaxe",
+            Kind = WeaponKind.Melee,
+            RoundsPerMinute = 170f,
+            Damage = 45,
+            HeadMultiplier = 1.5f,
+            LegMultiplier = 0.8f,
+            Reach = 1.6f,
+            Length = 0.8f,
+        };
+
+        /// <summary>Thrown stick with a fuse. Hold to throw harder.</summary>
+        public static readonly WeaponSpec Dynamite = new WeaponSpec
+        {
+            Id = 3,
+            Name = "Dynamite",
+            Kind = WeaponKind.Throwable,
+            RoundsPerMinute = 60f,
+            Magazine = 3,
+            Damage = 130,
+            ThrowSpeedMin = 5f,
+            ThrowSpeedMax = 17f,
+            ChargeSeconds = 0.9f,
+            Length = 0.3f,
+        };
+
+        /// <summary>A one-metre block of poured concrete, placed within reach.</summary>
+        public static readonly WeaponSpec Concrete = new WeaponSpec
+        {
+            Id = 4,
+            Name = "Concrete",
+            Kind = WeaponKind.Placeable,
+            RoundsPerMinute = 150f,
+            Magazine = 4,
+            Reach = 2.2f,
+            Length = 0.3f,
+        };
+
+        public static readonly WeaponSpec[] All = { Carbine, Pistol, Pickaxe, Dynamite, Concrete };
 
         public static WeaponSpec Get(byte id) => id < All.Length ? All[id] : null;
     }

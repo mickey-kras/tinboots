@@ -25,6 +25,8 @@ namespace Tinboots.Editor
         const string FxMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainFx.mat";
         const string MinerPrefabPath = "Assets/Tinboots/Gameplay/Miner/Miner.prefab";
         const string MinerPhysicsPath = "Assets/Tinboots/Gameplay/Miner/MinerBody.physicsMaterial2D";
+        const string DynamitePrefabPath = "Assets/Tinboots/Gameplay/Weapons/Dynamite.prefab";
+        const string DynamitePhysicsPath = "Assets/Tinboots/Gameplay/Weapons/Dynamite.physicsMaterial2D";
         const string NetworkPrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
 
         [MenuItem("Tinboots/Build Sandbox Scene")]
@@ -34,8 +36,10 @@ namespace Tinboots.Editor
             var fxMaterial = LoadOrCreateMaterial(FxMaterialPath, "Universal Render Pipeline/2D/Sprite-Unlit-Default");
             EnsureLayer(6, GameLayers.TerrainName);
             EnsureLayer(7, GameLayers.MinerName);
-            var minerPrefab = BuildMinerPrefab(fxMaterial);
+            var dynamitePrefab = BuildDynamitePrefab();
+            var minerPrefab = BuildMinerPrefab(fxMaterial, dynamitePrefab);
             var prefabList = RegisterNetworkPrefab(minerPrefab);
+            RegisterNetworkPrefab(dynamitePrefab);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -101,7 +105,7 @@ namespace Tinboots.Editor
         /// The grey placeholder miner: a capsule body moved by its owner, synced to everyone,
         /// with the swinging rope.
         /// </summary>
-        static GameObject BuildMinerPrefab(Material lineMaterial)
+        static GameObject BuildMinerPrefab(Material lineMaterial, GameObject dynamitePrefab)
         {
             var physics = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(MinerPhysicsPath);
             if (physics == null)
@@ -140,13 +144,50 @@ namespace Tinboots.Editor
             root.AddComponent<DistanceJoint2D>();
             root.AddComponent<MinerMotor>();
             root.AddComponent<MinerHealth>();
-            root.AddComponent<MinerWeapons>();
+            var weapons = root.AddComponent<MinerWeapons>();
+            SetReference(weapons, "dynamitePrefab", dynamitePrefab);
             var rope = root.AddComponent<GrapnelRope>();
             SetReference(rope, "ropeMaterial", lineMaterial);
             var view = root.AddComponent<MinerView>();
             SetReference(view, "lineMaterial", lineMaterial);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, MinerPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>A bouncing stick the server simulates and everyone sees.</summary>
+        static GameObject BuildDynamitePrefab()
+        {
+            var physics = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(DynamitePhysicsPath);
+            if (physics == null)
+            {
+                physics = new PhysicsMaterial2D("Dynamite") { friction = 0.6f, bounciness = 0.35f };
+                AssetDatabase.CreateAsset(physics, DynamitePhysicsPath);
+            }
+
+            var root = new GameObject("Dynamite");
+            root.AddComponent<NetworkObject>();
+            var body = root.AddComponent<Rigidbody2D>();
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            body.sharedMaterial = physics;
+            var capsule = root.AddComponent<CapsuleCollider2D>();
+            capsule.direction = CapsuleDirection2D.Horizontal;
+            capsule.size = new Vector2(0.3f, 0.085f);
+
+            var transform = root.AddComponent<NetworkTransform>();
+            transform.AuthorityMode = NetworkTransform.AuthorityModes.Server;
+            transform.SyncPositionZ = false;
+            transform.SyncRotAngleX = false;
+            transform.SyncRotAngleY = false;
+            transform.SyncScaleX = false;
+            transform.SyncScaleY = false;
+            transform.SyncScaleZ = false;
+            root.AddComponent<NetworkRigidbody2D>();
+            root.AddComponent<Dynamite>();
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, DynamitePrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
         }

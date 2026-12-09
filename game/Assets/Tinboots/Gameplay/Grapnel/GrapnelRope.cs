@@ -95,7 +95,8 @@ namespace Tinboots.Gameplay.Grapnel
         {
             if (direction.sqrMagnitude < 1e-4f)
                 return;
-            terrain ??= FindAnyObjectByType<TerrainNetwork>();
+            if (terrain == null)
+                terrain = FindAnyObjectByType<TerrainNetwork>();
             hookDirection = direction.normalized;
             hookPosition = motor.Shoulder;
             hookTravel = 0f;
@@ -182,7 +183,8 @@ namespace Tinboots.Gameplay.Grapnel
         /// <summary>The anchor's rock must still exist. Corners whose rock is gone unwrap.</summary>
         bool AnchorsHold()
         {
-            terrain ??= FindAnyObjectByType<TerrainNetwork>();
+            if (terrain == null)
+                terrain = FindAnyObjectByType<TerrainNetwork>();
             if (terrain == null || terrain.Grid == null)
                 return false;
             var grid = terrain.Grid;

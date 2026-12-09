@@ -54,7 +54,13 @@ namespace Tinboots.UI
                 Shadowed(new Rect(20, Screen.height - 130, 300, 34), $"+ {health.Health}", big, TextAnchor.UpperLeft);
             if (weapons != null)
             {
-                string ammo = weapons.Reloading ? "reloading…" : $"{weapons.Magazine} / {weapons.Reserve}";
+                var spec = weapons.Current;
+                string ammo = spec.Kind switch
+                {
+                    WeaponKind.Gun => weapons.Reloading ? "reloading…" : $"{weapons.Magazine} / {weapons.Reserve}",
+                    WeaponKind.Melee => "",
+                    _ => weapons.Charge >= 0f ? $"x{weapons.Magazine}  {Mathf.RoundToInt(weapons.Charge * 100f)}%" : $"x{weapons.Magazine}",
+                };
                 Shadowed(new Rect(Screen.width - 320, Screen.height - 130, 300, 34), $"{weapons.Current.Name}  {ammo}", big, TextAnchor.UpperRight);
                 DrawCrosshair(miner, weapons);
             }
