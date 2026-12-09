@@ -48,6 +48,8 @@ namespace Tinboots.Editor
         const string MinerPhysicsPath = "Assets/Tinboots/Gameplay/Miner/MinerBody.physicsMaterial2D";
         const string DynamitePrefabPath = "Assets/Tinboots/Gameplay/Weapons/Dynamite.prefab";
         const string DynamitePhysicsPath = "Assets/Tinboots/Gameplay/Weapons/Dynamite.physicsMaterial2D";
+        const string CratePrefabPath = "Assets/Tinboots/Gameplay/Pickups/SupplyCrate.prefab";
+        const string AmmoPrefabPath = "Assets/Tinboots/Gameplay/Pickups/AmmoItem.prefab";
         const string NetworkPrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
 
         [MenuItem("Tinboots/Build Scenes")]
@@ -64,6 +66,10 @@ namespace Tinboots.Editor
             EnsureLayer(10, GameLayers.DebrisName);
             var treePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StructureImporter.TreePath);
             var shackPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(StructureImporter.ShackPath);
+            var ammoPrefab = BuildAmmoItemPrefab();
+            var cratePrefab = BuildSupplyCratePrefab(ammoPrefab);
+            RegisterNetworkPrefab(ammoPrefab);
+            RegisterNetworkPrefab(cratePrefab);
             RegisterNetworkPrefab(treePrefab);
             RegisterNetworkPrefab(shackPrefab);
             var dynamitePrefab = BuildDynamitePrefab();
@@ -137,6 +143,12 @@ namespace Tinboots.Editor
             SetReference(spawner, "treePrefab", treePrefab);
             SetReference(spawner, "shackPrefab", shackPrefab);
             SetReference(spawner, "terrain", terrain);
+
+            var dropsObject = new GameObject("Ammo Drops");
+            dropsObject.AddComponent<NetworkObject>();
+            var drops = dropsObject.AddComponent<AmmoDrops>();
+            SetReference(drops, "cratePrefab", cratePrefab);
+            SetReference(drops, "terrain", terrain);
 
             var hudObject = new GameObject("HUD");
             var hudDocument = hudObject.AddComponent<UIDocument>();
@@ -351,6 +363,88 @@ namespace Tinboots.Editor
             root.AddComponent<Dynamite>();
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, DynamitePrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>A box of loose ammunition: a small rigid body the server drops.</summary>
+        static GameObject BuildAmmoItemPrefab()
+        {
+            var root = new GameObject("AmmoItem");
+            root.AddComponent<NetworkObject>();
+            var body = root.AddComponent<Rigidbody2D>();
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            body.sharedMaterial = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(DynamitePhysicsPath);
+            var box = root.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(0.34f, 0.24f);
+            var transform = root.AddComponent<NetworkTransform>();
+            transform.AuthorityMode = NetworkTransform.AuthorityModes.Server;
+            transform.SyncPositionZ = false;
+            transform.SyncRotAngleX = false;
+            transform.SyncRotAngleY = false;
+            transform.SyncScaleX = false;
+            transform.SyncScaleY = false;
+            transform.SyncScaleZ = false;
+            root.AddComponent<NetworkRigidbody2D>();
+            root.AddComponent<AmmoItem>();
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, AmmoPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>A crate under a parachute: two structure pieces that drift down together.</summary>
+        static GameObject BuildSupplyCratePrefab(GameObject ammoPrefab)
+        {
+            var root = new GameObject("SupplyCrate");
+            root.AddComponent<NetworkObject>();
+            var transform = root.AddComponent<NetworkTransform>();
+            transform.AuthorityMode = NetworkTransform.AuthorityModes.Server;
+            transform.SyncPositionZ = false;
+            transform.SyncRotAngleX = false;
+            transform.SyncRotAngleY = false;
+            transform.SyncRotAngleZ = false;
+            transform.SyncScaleX = false;
+            transform.SyncScaleY = false;
+            transform.SyncScaleZ = false;
+            transform.Interpolate = true;
+            var structure = root.AddComponent<Structure>();
+
+            var canopy = new GameObject("canopy");
+            canopy.transform.SetParent(root.transform, false);
+            canopy.transform.localPosition = new Vector3(0f, 1.75f, 0f);
+            var canopyBox = canopy.AddComponent<BoxCollider2D>();
+            canopyBox.size = new Vector2(1.7f, 0.6f);
+            canopyBox.offset = new Vector2(0f, 0.15f);
+            var canopyPiece = canopy.AddComponent<StructurePiece>();
+            canopyPiece.Id = "canopy";
+            canopyPiece.Hp = 45;
+            canopyPiece.Mass = 6f;
+            canopyPiece.Resistance = 10;
+            canopyPiece.SupportedBy = new[] { "crate" };
+
+            var crate = new GameObject("crate");
+            crate.transform.SetParent(root.transform, false);
+            crate.transform.localPosition = new Vector3(0f, 0.35f, 0f);
+            var crateBox = crate.AddComponent<BoxCollider2D>();
+            crateBox.size = new Vector2(0.9f, 0.7f);
+            var cratePiece = crate.AddComponent<StructurePiece>();
+            cratePiece.Id = "crate";
+            cratePiece.Hp = 150;
+            cratePiece.Mass = 40f;
+            cratePiece.Resistance = 70;
+            cratePiece.SupportedBy = new[] { "canopy" };
+
+            var serialized = new SerializedObject(structure);
+            var list = serialized.FindProperty("pieces");
+            list.arraySize = 2;
+            list.GetArrayElementAtIndex(0).objectReferenceValue = canopyPiece;
+            list.GetArrayElementAtIndex(1).objectReferenceValue = cratePiece;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+
+            var supply = root.AddComponent<SupplyCrate>();
+            SetReference(supply, "ammoPrefab", ammoPrefab);
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, CratePrefabPath);
             Object.DestroyImmediate(root);
             return prefab;
         }
