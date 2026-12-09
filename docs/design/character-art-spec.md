@@ -1,6 +1,6 @@
 # Character art spec
 
-What to draw for each playable miner. Start with the founding crew: the [Courier](../../art/concepts/characters/courier/), the [Gunner](../../art/concepts/characters/gunner/), and the [Pilot](../../art/concepts/characters/pilot/). Their compact, broad, and lanky builds test the rig on three body types.
+What to draw for each playable miner. Start with the founding crew: the [Courier](../../art/concepts/characters/courier/comic-concept.png), the [Gunner](../../art/concepts/characters/gunner/comic-concept.png), and the [Pilot](../../art/concepts/characters/pilot/comic-concept.png). Use the approved comic concepts for likeness, proportions, and eyes. Draw the jetpack separately as shared equipment that any miner can wear. The three miners’ compact, broad, and lanky builds test the rig on three body types.
 
 ## How the art becomes animation
 
