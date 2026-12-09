@@ -54,7 +54,7 @@ namespace Tinboots.Gameplay.Terrain
             {
                 for (int cx = 0; cx < grid.ChunksX; cx++)
                 {
-                    var go = new GameObject($"Chunk {cx},{cy}");
+                    var go = new GameObject($"Chunk {cx},{cy}") { layer = Mathf.Max(0, GameLayers.Terrain) };
                     go.transform.SetParent(transform, false);
                     go.transform.position = grid.Origin + new Vector2(cx * chunkWorld, cy * chunkWorld);
                     go.AddComponent<MeshFilter>().sharedMesh = quad;

@@ -1,7 +1,12 @@
+using System.Collections.Generic;
+using Tinboots.Gameplay;
+using Tinboots.Gameplay.Grapnel;
+using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Sandbox;
 using Tinboots.Gameplay.Terrain;
 using Tinboots.Networking;
 using Unity.Netcode;
+using Unity.Netcode.Components;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -16,23 +21,31 @@ namespace Tinboots.Editor
         public const string ScenePath = "Assets/Tinboots/Scenes/Sandbox.unity";
         const string TerrainMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainCells.mat";
         const string FxMaterialPath = "Assets/Tinboots/Gameplay/Terrain/TerrainFx.mat";
+        const string MinerPrefabPath = "Assets/Tinboots/Gameplay/Miner/Miner.prefab";
+        const string MinerPhysicsPath = "Assets/Tinboots/Gameplay/Miner/MinerBody.physicsMaterial2D";
+        const string NetworkPrefabsPath = "Assets/DefaultNetworkPrefabs.asset";
 
         [MenuItem("Tinboots/Build Sandbox Scene")]
         public static void Build()
         {
             var terrainMaterial = LoadOrCreateMaterial(TerrainMaterialPath, "Tinboots/TerrainCells");
             var fxMaterial = LoadOrCreateMaterial(FxMaterialPath, "Universal Render Pipeline/2D/Sprite-Unlit-Default");
+            EnsureLayer(6, GameLayers.TerrainName);
+            EnsureLayer(7, GameLayers.MinerName);
+            var minerPrefab = BuildMinerPrefab(fxMaterial);
+            var prefabList = RegisterNetworkPrefab(minerPrefab);
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             var cameraObject = new GameObject("Main Camera") { tag = "MainCamera" };
             var camera = cameraObject.AddComponent<Camera>();
             camera.orthographic = true;
-            camera.orthographicSize = 14f;
+            camera.orthographicSize = 9f;
             camera.clearFlags = CameraClearFlags.SolidColor;
             camera.backgroundColor = new Color(0.42f, 0.36f, 0.30f); // Placeholder cave backdrop.
             cameraObject.transform.position = new Vector3(0f, 6f, -10f);
             cameraObject.AddComponent<UniversalAdditionalCameraData>();
+            cameraObject.AddComponent<MinerCamera>();
 
             var networkObject = new GameObject("NetworkManager");
             var manager = networkObject.AddComponent<NetworkManager>();
@@ -43,6 +56,8 @@ namespace Tinboots.Editor
             manager.NetworkConfig ??= new NetworkConfig();
             manager.NetworkConfig.NetworkTransport = transport;
             manager.NetworkConfig.EnableSceneManagement = true;
+            manager.NetworkConfig.PlayerPrefab = minerPrefab;
+            manager.NetworkConfig.Prefabs.NetworkPrefabsLists = new List<NetworkPrefabsList> { prefabList };
             networkObject.AddComponent<NetworkBootstrapUI>();
 
             var terrainObject = new GameObject("Terrain");
@@ -71,6 +86,85 @@ namespace Tinboots.Editor
             EditorSceneManager.SaveScene(scene);
             AssetDatabase.SaveAssets();
             Debug.Log($"Built {ScenePath}");
+        }
+
+        /// <summary>
+        /// The grey placeholder miner: a capsule body moved by its owner, synced to everyone,
+        /// with the swinging rope.
+        /// </summary>
+        static GameObject BuildMinerPrefab(Material lineMaterial)
+        {
+            var physics = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(MinerPhysicsPath);
+            if (physics == null)
+            {
+                // No friction, so miners slide along walls instead of sticking to them.
+                physics = new PhysicsMaterial2D("MinerBody") { friction = 0f, bounciness = 0f };
+                AssetDatabase.CreateAsset(physics, MinerPhysicsPath);
+            }
+
+            var root = new GameObject("Miner") { layer = LayerMask.NameToLayer(GameLayers.MinerName) };
+            root.AddComponent<NetworkObject>();
+
+            var body = root.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Dynamic;
+            body.constraints = RigidbodyConstraints2D.FreezeRotation;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+            body.sharedMaterial = physics;
+
+            var capsule = root.AddComponent<CapsuleCollider2D>();
+            capsule.direction = CapsuleDirection2D.Vertical;
+            capsule.size = new Vector2(0.6f, 1.75f);
+
+            var transform = root.AddComponent<NetworkTransform>();
+            transform.AuthorityMode = NetworkTransform.AuthorityModes.Owner;
+            transform.SyncPositionZ = false;
+            transform.SyncRotAngleX = false;
+            transform.SyncRotAngleY = false;
+            transform.SyncRotAngleZ = false;
+            transform.SyncScaleX = false;
+            transform.SyncScaleY = false;
+            transform.SyncScaleZ = false;
+            transform.Interpolate = true;
+            root.AddComponent<NetworkRigidbody2D>();
+
+            root.AddComponent<DistanceJoint2D>();
+            root.AddComponent<MinerMotor>();
+            var rope = root.AddComponent<GrapnelRope>();
+            SetReference(rope, "ropeMaterial", lineMaterial);
+            var view = root.AddComponent<MinerView>();
+            SetReference(view, "lineMaterial", lineMaterial);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, MinerPrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static NetworkPrefabsList RegisterNetworkPrefab(GameObject prefab)
+        {
+            var list = AssetDatabase.LoadAssetAtPath<NetworkPrefabsList>(NetworkPrefabsPath);
+            if (list == null)
+            {
+                list = ScriptableObject.CreateInstance<NetworkPrefabsList>();
+                AssetDatabase.CreateAsset(list, NetworkPrefabsPath);
+            }
+            if (!list.Contains(prefab))
+                list.Add(new NetworkPrefab { Prefab = prefab });
+            EditorUtility.SetDirty(list);
+            return list;
+        }
+
+        static void EnsureLayer(int index, string name)
+        {
+            var tagManager = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);
+            var layers = tagManager.FindProperty("layers");
+            var layer = layers.GetArrayElementAtIndex(index);
+            if (layer.stringValue == name)
+                return;
+            if (!string.IsNullOrEmpty(layer.stringValue))
+                throw new System.InvalidOperationException($"Layer {index} is already '{layer.stringValue}', expected '{name}'.");
+            layer.stringValue = name;
+            tagManager.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static Material LoadOrCreateMaterial(string path, string shaderName)

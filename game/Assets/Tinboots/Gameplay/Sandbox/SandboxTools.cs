@@ -1,3 +1,4 @@
+using Tinboots.Gameplay.Miner;
 using Tinboots.Gameplay.Terrain;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -5,9 +6,10 @@ using UnityEngine.InputSystem;
 namespace Tinboots.Gameplay.Sandbox
 {
     /// <summary>
-    /// Test tools for the terrain sandbox, until miners exist: pan and zoom the camera, and
-    /// shoot, dig, blast or pour concrete at the cursor. Every change goes through the
-    /// network, so two connected players see the same result.
+    /// Test tools for the terrain sandbox until real weapons exist: shoot, dig, blast or pour
+    /// concrete at the cursor. Shots come from your miner, or from a movable gun marker when
+    /// you have no miner. Without a miner, WASD pans the camera. Every change goes through
+    /// the network, so all connected players see the same result.
     /// </summary>
     public sealed class SandboxTools : MonoBehaviour
     {
@@ -38,7 +40,10 @@ namespace Tinboots.Gameplay.Sandbox
             if (keyboard == null || mouse == null || viewCamera == null)
                 return;
 
-            MoveCamera(keyboard, mouse);
+            var miner = MinerMotor.Local;
+            if (miner == null)
+                MoveCamera(keyboard);
+            Zoom(mouse);
             if (terrain == null || !terrain.Ready)
                 return;
 
@@ -46,6 +51,8 @@ namespace Tinboots.Gameplay.Sandbox
             if (keyboard.digit2Key.wasPressedThisFrame) tool = Tool.Pickaxe;
             if (keyboard.digit3Key.wasPressedThisFrame) tool = Tool.Blast;
             if (keyboard.digit4Key.wasPressedThisFrame) tool = Tool.Concrete;
+            if (keyboard.rKey.wasPressedThisFrame && miner != null)
+                miner.Respawn();
 
             Vector2 cursor = viewCamera.ScreenToWorldPoint(mouse.position.ReadValue());
             if (!gunPlaced)
@@ -55,12 +62,8 @@ namespace Tinboots.Gameplay.Sandbox
             }
             if (keyboard.gKey.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)
                 gunPosition = cursor;
-
-            if (mouse.rightButton.isPressed && Time.time >= nextUse)
-            {
-                Dig(cursor);
-                nextUse = Time.time + digInterval;
-            }
+            if (miner != null)
+                gunPosition = miner.Shoulder;
 
             if (!mouse.leftButton.isPressed || Time.time < nextUse)
                 return;
@@ -86,7 +89,7 @@ namespace Tinboots.Gameplay.Sandbox
             }
         }
 
-        void MoveCamera(Keyboard keyboard, Mouse mouse)
+        void MoveCamera(Keyboard keyboard)
         {
             Vector2 pan = Vector2.zero;
             if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) pan.x -= 1f;
@@ -95,7 +98,10 @@ namespace Tinboots.Gameplay.Sandbox
             if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) pan.y += 1f;
             float zoomScale = viewCamera.orthographicSize / 12f;
             viewCamera.transform.position += (Vector3)(pan * panSpeed * zoomScale * Time.deltaTime);
+        }
 
+        void Zoom(Mouse mouse)
+        {
             float scroll = mouse.scroll.ReadValue().y;
             if (scroll != 0f)
                 viewCamera.orthographicSize = Mathf.Clamp(viewCamera.orthographicSize * (scroll > 0f ? 0.9f : 1.1f), 2f, 40f);
@@ -132,16 +138,23 @@ namespace Tinboots.Gameplay.Sandbox
             if (terrain == null || !terrain.Ready || viewCamera == null)
                 return;
 
-            Vector3 gun = viewCamera.WorldToScreenPoint(gunPosition);
-            var markerStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
-            markerStyle.normal.textColor = new Color(1f, 0.85f, 0.4f);
-            GUI.Label(new Rect(gun.x - 15, Screen.height - gun.y - 15, 30, 30), "◎", markerStyle);
+            bool hasMiner = MinerMotor.Local != null;
+            if (!hasMiner)
+            {
+                Vector3 gun = viewCamera.WorldToScreenPoint(gunPosition);
+                var markerStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+                markerStyle.normal.textColor = new Color(1f, 0.85f, 0.4f);
+                GUI.Label(new Rect(gun.x - 15, Screen.height - gun.y - 15, 30, 30), "◎", markerStyle);
+            }
 
-            const string help =
-                "1 Rifle  2 Pickaxe  3 Blast  4 Concrete\n" +
-                "LMB use tool   RMB dig   G / MMB move gun\n" +
-                "WASD / arrows pan   Wheel zoom";
-            GUI.Box(new Rect(10, Screen.height - 82, 330, 72), $"Tool: {tool}\n{help}");
+            string help = hasMiner
+                ? "A/D run   W jump (hold to hop)   S crouch\n" +
+                  "RMB hold rope: A/D swing, W/S reel, release to fly\n" +
+                  "1 Rifle  2 Pickaxe  3 Blast  4 Concrete   LMB use   R respawn"
+                : "1 Rifle  2 Pickaxe  3 Blast  4 Concrete\n" +
+                  "LMB use tool   G / MMB move gun\n" +
+                  "WASD / arrows pan   Wheel zoom";
+            GUI.Box(new Rect(10, Screen.height - 82, 400, 72), $"Tool: {tool}\n{help}");
         }
     }
 }

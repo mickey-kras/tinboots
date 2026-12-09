@@ -99,11 +99,11 @@ When a firearm exhausts its ammunition, discard it. Compatible ammo pickups can 
 | Input | Action |
 | --- | --- |
 | Mouse movement | Position the crosshair and aim the equipped weapon or tool. |
-| Keyboard | Move left, right, up, and down as the terrain and current action allow. Jump with a separate key. |
+| Keyboard | A and D run. W jumps, and holding it keeps hopping on each landing. S crouches. On the rope, A and D swing, W reels in, and S pays out. |
 | Mouse wheel | Cycle through weapons and tools, including digging and building tools. |
 | Gamepad | Support the same movement, aiming, combat, and tool actions. Exact bindings remain open. |
 
-The grapnel is a limited-range traversal action with a dedicated input. It briefly deploys, attempts to attach to terrain, and returns control to the previously equipped firearm or pickaxe. Right mouse and middle-click are candidate bindings. Pulling another player is a separate idea to test later.
+The grapnel is a Worms-style swinging rope on the right mouse button. Holding the button fires the hook up to 16 m. The hook catches the first terrain it touches and holds while the button stays down. The rope wraps around corners and unwraps on the swing back. Letting go flings the miner with their momentum, and air control steers without braking the fling. If the terrain holding the hook is destroyed, the rope lets go. Pulling another player is a separate idea to test later.
 
 ## Characters
 
