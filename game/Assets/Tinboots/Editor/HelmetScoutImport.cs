@@ -16,7 +16,7 @@ public static class HelmetScoutImport
     {
         ("Idle", true, -1, -1, 1f), ("Walk", true, -1, -1, 1f), ("Run", true, -1, -1, 1f),
         ("Jump", false, 8, 50, 1.25f),
-        ("Turn", false, -1, -1, 1.6f),   // 180° pivot in place (Meshy text-to-motion); its root rotation turns the character
+        ("Turn", false, 6, 40, 2.8f),   // the stepping part of a 180° pivot (Meshy text-to-motion); code does the rotating
     };
 
     // animator states: name, clip, mirrored. One pivot clip serves both directions.
@@ -52,7 +52,7 @@ public static class HelmetScoutImport
                 c.name = clip;
                 c.loopTime = loop;
                 if (first >= 0) { c.firstFrame = first; c.lastFrame = last; }
-                c.lockRootRotation = clip != "Turn";   // the turn keeps its rotation as root motion
+                c.lockRootRotation = clip != "Turn";   // turn: rotation left as root motion, which the controller ignores
                 c.lockRootHeightY = c.lockRootPositionXZ = true;
                 c.keepOriginalOrientation = c.keepOriginalPositionY = true;
                 c.keepOriginalPositionXZ = false;   // centre the body on the character, so turning pivots in place
