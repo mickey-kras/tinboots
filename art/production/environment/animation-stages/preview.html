@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinboots · Animation Stages</title>
+<style>
+:root {
+  color-scheme: dark;
+  --background: #171614;
+  --panel: #211e1a;
+  --border: #3b322b;
+  --text: #f6ede0;
+  --muted: #bbab99;
+  --accent: #efaf64;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+main { width: min(1280px, calc(100% - 48px)); margin: 28px auto; }
+header { display: flex; align-items: baseline; gap: 13px; padding: 0 0 14px; }
+.brand { color: var(--accent); font: 700 .8rem ui-monospace, monospace; letter-spacing: .13em; }
+h1 { margin: 0; font-size: clamp(1.25rem, 3vw, 1.8rem); letter-spacing: -.025em; }
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 12px 12px 0 0;
+  background: #302926;
+}
+fieldset {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+  background: var(--panel);
+}
+.stage-picker { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; }
+select { background: var(--panel); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 6px 10px; font: inherit; }
+.layers, .pan { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.layers { gap: 8px 17px; }
+label { color: var(--muted); }
+.layers label { display: inline-flex; align-items: center; gap: 5px; min-height: 28px; }
+.layers .gameplay { color: var(--accent); font-weight: 700; }
+input { accent-color: var(--accent); margin: 0; }
+input[type="checkbox"] { width: 1rem; height: 1rem; }
+input[type="range"] { width: clamp(112px, 17vw, 216px); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.output-error { color: var(--accent); }
+@media (max-width: 640px) {
+  main { width: calc(100% - 24px); margin: 16px auto; }
+  fieldset { padding: 12px; }
+  .layers { width: 100%; gap: 4px 13px; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header><span class="brand">TINBOOTS</span><h1>Animation stages</h1></header>
+  <div class="stage-picker">
+    <label for="stage-picker">Stage</label>
+    <select id="stage-picker">
+      <option value="lantern-mine">Lantern Mine</option>
+      <option value="flooded-cut">Flooded Cut</option>
+      <option value="snowline-mine">Snowline Mine</option>
+    </select>
+  </div>
+  <canvas id="stage" width="1920" height="1080" role="img" aria-label="Side-view terrain with a flat gameplay floor between four scenery planes."></canvas>
+  <fieldset id="controls" aria-label="Stage controls" disabled>
+    <div class="pan">
+      <label for="camera-pan">Camera pan</label>
+      <input id="camera-pan" type="range" min="-800" max="800" value="0" step="1">
+    </div>
+    <div class="layers" role="group" aria-label="Visible planes">
+      <label><input id="far-background" type="checkbox" checked> Far background</label>
+      <label><input id="near-background" type="checkbox" checked> Near background</label>
+      <label class="gameplay"><input id="gameplay" type="checkbox" checked> Gameplay floor</label>
+      <label><input id="near-foreground" type="checkbox" checked> Near foreground</label>
+      <label><input id="front-foreground" type="checkbox" checked> Front foreground</label>
+    </div>
+  </fieldset>
+  <p id="error" class="output-error" role="alert" hidden>Stage artwork could not load.</p>
+</main>
+<script>
+'use strict';
+
+const stage = document.querySelector('#stage');
+const context = stage.getContext('2d');
+const controls = document.querySelector('#controls');
+const pan = document.querySelector('#camera-pan');
+const stagePicker = document.querySelector('#stage-picker');
+const errorMessage = document.querySelector('#error');
+const plateMargin = 960;
+
+const planes = [
+  { file: '01-Far-Background.png', toggle: document.querySelector('#far-background'), factor: 0.15 },
+  { file: '02-Near-Background.png', toggle: document.querySelector('#near-background'), factor: 0.45 },
+  { file: '03-Gameplay.png', toggle: document.querySelector('#gameplay'), factor: 1 },
+  { file: '04-Near-Foreground.png', toggle: document.querySelector('#near-foreground'), factor: 1.08 },
+  { file: '05-Front-Foreground.png', toggle: document.querySelector('#front-foreground'), factor: 1.2 },
+];
+
+let currentPlates = [];
+let currentLoad = 0;
+
+function render() {
+  const camera = pan.valueAsNumber;
+  context.fillStyle = '#302926';
+  context.fillRect(0, 0, stage.width, stage.height);
+
+  for (const { toggle, factor, image } of currentPlates) {
+    if (toggle.checked) context.drawImage(image, -plateMargin - Math.round(camera * factor), 0);
+  }
+}
+
+async function loadStage() {
+  const request = ++currentLoad;
+  const folder = stagePicker.value;
+  controls.disabled = true;
+  errorMessage.hidden = true;
+
+  try {
+    const loaded = await Promise.all(planes.map(async plane => {
+      const image = new Image();
+      image.src = folder + '/' + plane.file;
+      await image.decode();
+      if (image.naturalWidth !== 3840 || image.naturalHeight !== 1080) {
+        throw new Error('Expected a 3840 × 1080 plate: ' + plane.file);
+      }
+      return { ...plane, image };
+    }));
+    if (request !== currentLoad) return;
+    currentPlates = loaded;
+    controls.disabled = false;
+  } catch (error) {
+    if (request !== currentLoad) return;
+    currentPlates = [];
+    errorMessage.hidden = false;
+    console.error('Stage artwork could not load', error);
+  }
+  render();
+}
+
+controls.addEventListener('input', render);
+stagePicker.addEventListener('change', loadStage);
+loadStage();
+</script>
+</body>
+</html>
