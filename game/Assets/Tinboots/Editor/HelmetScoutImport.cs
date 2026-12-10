@@ -37,19 +37,26 @@ public static class HelmetScoutImport
     };
 
     [MenuItem("Tinboots/Import Helmet Scout")]
-    public static void Run()
+    public static void Run() => Import(Dir, "HelmetScout");
+
+    /// <summary>
+    /// Import a character and its clip FBXs (dir/name.fbx, dir/name@Take.fbx) with the shared clip table,
+    /// and build dir/name.controller with the shared states. Any Meshy unity_humanoid character whose
+    /// motions were applied on its own rig goes through here.
+    /// </summary>
+    public static void Import(string Dir, string character)
     {
-        var mi = (ModelImporter)AssetImporter.GetAtPath($"{Dir}/HelmetScout.fbx");
+        var mi = (ModelImporter)AssetImporter.GetAtPath($"{Dir}/{character}.fbx");
         mi.animationType = ModelImporterAnimationType.Human;
         mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
         mi.materialImportMode = ModelImporterMaterialImportMode.None;
         mi.importAnimation = false;
         mi.SaveAndReimport();
-        var avatar = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/HelmetScout.fbx").OfType<Avatar>().First();
+        var avatar = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/{character}.fbx").OfType<Avatar>().First();
 
         foreach (var fbx in Clips.Select(c => c.fbx).Distinct())
         {
-            var path = $"{Dir}/HelmetScout@{fbx}.fbx";
+            var path = $"{Dir}/{character}@{fbx}.fbx";
             var ci = (ModelImporter)AssetImporter.GetAtPath(path);
             ci.animationType = ModelImporterAnimationType.Human;
             ci.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
@@ -81,7 +88,7 @@ public static class HelmetScoutImport
             ci.SaveAndReimport();
         }
 
-        var cpath = $"{Dir}/HelmetScout.controller";
+        var cpath = $"{Dir}/{character}.controller";
         // update in place: scenes reference this asset, so it must keep its GUID
         var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(cpath) ?? AnimatorController.CreateAnimatorControllerAtPath(cpath);
         var sm = ac.layers[0].stateMachine;
@@ -90,7 +97,7 @@ public static class HelmetScoutImport
         foreach (var (name, clip, mirror, speedParam) in States)
         {
             var fbx = Clips.First(c => c.clip == clip).fbx;
-            var motion = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/HelmetScout@{fbx}.fbx")
+            var motion = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/{character}@{fbx}.fbx")
                 .OfType<AnimationClip>().First(c => c.name == clip);
             var st = sm.AddState(name); st.motion = motion; st.mirror = mirror;
             st.speed = Clips.First(c => c.clip == clip).speed;
@@ -98,6 +105,6 @@ public static class HelmetScoutImport
             if (name == "Idle") { sm.defaultState = st; st.iKOnFeet = true; }   // feet pinned while standing
         }
         AssetDatabase.SaveAssets();
-        Debug.Log("Helmet Scout imported");
+        Debug.Log($"{character} imported");
     }
 }

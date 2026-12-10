@@ -25,7 +25,10 @@ namespace Tinboots.Gameplay.Player
         float yaw, idleInput;
         Vector3 focus;
 
-        void Start()
+        void Start() => Snap();
+
+        /// <summary>Jump straight behind the target (after a teleport or respawn).</summary>
+        public void Snap()
         {
             if (target == null) return;
             yaw = target.eulerAngles.y;

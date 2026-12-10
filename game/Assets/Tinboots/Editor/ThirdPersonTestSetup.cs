@@ -118,15 +118,7 @@ public static class ThirdPersonTestSetup
         volume.isGlobal = true; volume.sharedProfile = Profile();
 
         // --- player + camera ---
-        var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Tinboots/Characters/HelmetScout/HelmetScout.fbx");
-        var scout = (GameObject)PrefabUtility.InstantiatePrefab(model);
-        scout.name = "HelmetScout";
-        scout.transform.SetPositionAndRotation(new Vector3(0f, 0.05f, -10f), Quaternion.identity);
-        var smat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Tinboots/Characters/HelmetScout/HelmetScout.mat");
-        foreach (var r in scout.GetComponentsInChildren<SkinnedMeshRenderer>()) r.sharedMaterial = smat;
-        var anim = scout.GetComponent<Animator>() ?? scout.AddComponent<Animator>();
-        anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Tinboots/Characters/HelmetScout/HelmetScout.controller");
-        anim.applyRootMotion = false;
+        var scout = PlayerCharacter.Spawn(new Vector3(0f, 0.05f, -10f), Quaternion.identity);
         var cc = scout.AddComponent<CharacterController>();
         cc.height = 1.8f; cc.radius = 0.28f; cc.center = new Vector3(0f, 0.92f, 0f); cc.skinWidth = 0.02f; cc.stepOffset = 0.3f; cc.slopeLimit = 50f;
 
@@ -173,7 +165,7 @@ public static class ThirdPersonTestSetup
         EditorUtility.SetDirty(m); AssetDatabase.SaveAssets();
     }
 
-    static void PlaceGunner(Vector3 at)
+    internal static void PlaceGunner(Vector3 at)
     {
         ImportGunner();
         var g = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Tinboots/Characters/Gunner/Gunner.fbx"));
@@ -188,9 +180,9 @@ public static class ThirdPersonTestSetup
 
     // ---------- helpers ----------
 
-    static Transform Group(string name, Transform parent) { var t = new GameObject(name).transform; t.SetParent(parent, false); return t; }
+    internal static Transform Group(string name, Transform parent) { var t = new GameObject(name).transform; t.SetParent(parent, false); return t; }
 
-    static Material PropMaterial(string dir, string name, bool noOutline)
+    internal static Material PropMaterial(string dir, string name, bool noOutline)
     {
         var mi = (ModelImporter)AssetImporter.GetAtPath($"{dir}/{name}.fbx");
         mi.materialImportMode = ModelImporterMaterialImportMode.None;
@@ -211,7 +203,7 @@ public static class ThirdPersonTestSetup
     }
 
     // instantiate, yaw on top of the import axis fix, scale to a horizontal size or a height; static mesh collider
-    static GameObject Spawn(string name, Transform parent, Dictionary<string, (string path, Material mat)> mats, float size = 0f, float height = 0f, float yaw = 0f)
+    internal static GameObject Spawn(string name, Transform parent, Dictionary<string, (string path, Material mat)> mats, float size = 0f, float height = 0f, float yaw = 0f)
     {
         if (!mats.TryGetValue(name, out var e)) { var ph = new GameObject(name + " (missing)"); ph.transform.SetParent(parent); return ph; }
         var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(e.path), parent);
@@ -226,7 +218,7 @@ public static class ThirdPersonTestSetup
     }
 
     // move a slab so its walkable surface (sampled by raycasts on its own collider, median) sits at y
-    static void SurfaceTo(GameObject go, float y)
+    internal static void SurfaceTo(GameObject go, float y)
     {
         Physics.SyncTransforms();
         var cols = go.GetComponentsInChildren<MeshCollider>();
@@ -241,10 +233,10 @@ public static class ThirdPersonTestSetup
         go.transform.position += Vector3.up * (y - ys[ys.Count / 2]);
     }
 
-    static void FitHeight(GameObject go, float h) { var b = Bounds(go); var s = go.transform.localScale; s.y *= h / b.size.y; go.transform.localScale = s; }
+    internal static void FitHeight(GameObject go, float h) { var b = Bounds(go); var s = go.transform.localScale; s.y *= h / b.size.y; go.transform.localScale = s; }
 
     // put the object's footprint centre at p: its bottom on p.y, or (top) its top surface at p.y
-    static void SetBase(GameObject go, Vector3 p, bool top = false, float jitter = 0f)
+    internal static void SetBase(GameObject go, Vector3 p, bool top = false, float jitter = 0f)
     {
         if (go.GetComponentInChildren<Renderer>() == null) { go.transform.position = p; return; }
         var b = Bounds(go);
@@ -252,14 +244,14 @@ public static class ThirdPersonTestSetup
         go.transform.position += new Vector3(p.x - b.center.x, y, p.z - b.center.z);
     }
 
-    static Bounds Bounds(GameObject go)
+    internal static Bounds Bounds(GameObject go)
     {
         var rs = go.GetComponentsInChildren<Renderer>();
         var b = rs[0].bounds; foreach (var r in rs.Skip(1)) b.Encapsulate(r.bounds);
         return b;
     }
 
-    static void Ring(Transform parent, string texPath, float radius, int repeats, float bottom, bool cutout)
+    internal static void Ring(Transform parent, string texPath, float radius, int repeats, float bottom, bool cutout)
     {
         var ti = (TextureImporter)AssetImporter.GetAtPath(texPath);
         if (ti != null && ti.wrapModeU != TextureWrapMode.Repeat) { ti.wrapModeU = TextureWrapMode.Repeat; ti.SaveAndReimport(); }   // wraps round the ring
@@ -318,5 +310,5 @@ public static class ThirdPersonTestSetup
         return p;
     }
 
-    static Component AddComponent(GameObject go, string type) => go.AddComponent(System.Type.GetType(type + ", Assembly-CSharp"));
+    internal static Component AddComponent(GameObject go, string type) => go.AddComponent(System.Type.GetType(type + ", Assembly-CSharp"));
 }

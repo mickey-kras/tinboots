@@ -132,16 +132,8 @@ public static class QuarryStageSetup
         volume.sharedProfile = BuildProfile(d);
 
         // player
-        var model = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Tinboots/Characters/HelmetScout/HelmetScout.fbx");
-        var scout = (GameObject)PrefabUtility.InstantiatePrefab(model);
-        scout.name = "HelmetScout";
-        scout.transform.position = new Vector3(0f, 0.02f, -0.3f);
-        scout.transform.rotation = Quaternion.Euler(0f, 90f, 0f);
-        var smat = ScoutMaterial();
-        foreach (var r in scout.GetComponentsInChildren<SkinnedMeshRenderer>()) r.sharedMaterial = smat;
-        var anim = scout.GetComponent<Animator>() ?? scout.AddComponent<Animator>();
-        anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/Tinboots/Characters/HelmetScout/HelmetScout.controller");
-        anim.applyRootMotion = false;
+        ScoutMaterial();
+        var scout = PlayerCharacter.Spawn(new Vector3(0f, 0.02f, -0.3f), Quaternion.Euler(0f, 90f, 0f));
         var cc = scout.AddComponent<CharacterController>();
         cc.height = 1.8f; cc.radius = 0.28f; cc.center = new Vector3(0f, 0.92f, 0f); cc.skinWidth = 0.02f; cc.stepOffset = 0.25f;
         AddComponent(scout, "Tinboots.Gameplay.Player.PlayerController");
