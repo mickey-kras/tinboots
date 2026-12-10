@@ -34,11 +34,10 @@ namespace Tinboots.Gameplay.Player
         [Header("Air")]
         [SerializeField] float jumpHeight = 1.15f;
         [SerializeField] float gravity = -24f;
-        [SerializeField] float airAcceleration = 5f;
         [SerializeField] float runJumpAbove = 2.6f;
         [SerializeField] float standJumpClipAir = 0.533f;   // length of each airborne clip at speed 1
-        [SerializeField] float runJumpClipAir = 0.667f;
-        [SerializeField] float runLandTime = 0.22f;         // landing absorb before the run picks up again
+        [SerializeField] float runJumpClipAir = 0.8f;
+        [SerializeField] float runLandTime = 0.4f;          // landing absorb before the run picks up again
         [SerializeField] float standLandTime = 0.38f;
         [SerializeField] float crossFade = 0.12f;
 
@@ -49,7 +48,7 @@ namespace Tinboots.Gameplay.Player
         float velocityX, velocityY;
         int facing = 1;                // +1 = screen right, -1 = screen left
         float yaw, targetYaw;
-        bool turning, skidding, airborne, skidSwing;
+        bool turning, skidding, airborne, skidSwing, standLanding;
         float landTimer;
         string state;
 
@@ -79,6 +78,7 @@ namespace Tinboots.Gameplay.Player
             {
                 airborne = false;
                 bool runLanding = Mathf.Abs(velocityX) > runJumpAbove;
+                standLanding = !runLanding;
                 Play(runLanding ? "JumpRunLand" : "JumpStandLand", 0.05f, restart: true);
                 landTimer = runLanding ? runLandTime : standLandTime;
             }
@@ -127,12 +127,13 @@ namespace Tinboots.Gameplay.Player
             bool swinging = turning && Mathf.Abs(targetYaw - yaw) > resumeWithin;
 
             // --- horizontal speed with inertia ---
-            float wanted = skidding || swinging ? 0f : moveSign * speedCap;
-            float rateX = airborne ? airAcceleration
-                        : skidding ? skidDeceleration
+            bool absorbing = standLanding && landTimer > 0f;
+            float wanted = skidding || swinging || absorbing ? 0f : moveSign * speedCap;
+            float rateX = skidding ? skidDeceleration
                         : moveSign == 0 ? releaseDeceleration
                         : acceleration;
-            if (!airborne || moveSign != 0) velocityX = Mathf.MoveTowards(velocityX, wanted, rateX * dt);
+            // no steering in the air: the take-off speed carries the jump; input applies after landing
+            if (!airborne) velocityX = Mathf.MoveTowards(velocityX, wanted, rateX * dt);
             body.Move(new Vector3(velocityX, velocityY, 0f) * dt);
             var p = transform.position; p.z = playLineZ; transform.position = p;
 

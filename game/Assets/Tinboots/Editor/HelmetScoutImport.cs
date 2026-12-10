@@ -21,8 +21,8 @@ public static class HelmetScoutImport
         ("Brake", "Brake", false, 16, 34, 2.0f),         // running skid to a stop, facing forward (the pivot follows)
         ("JumpStand", "JumpStandAir", false, 25, 41, 1f),   // feet leave ~25, touch ~41; speed set from air time
         ("JumpStand", "JumpStandLand", false, 41, 54, 1.2f),// knees absorb the landing, then stand
-        ("JumpRun", "JumpRunAir", false, 16, 36, 1f),       // take-off ~16, touchdown ~36
-        ("JumpRun", "JumpRunLand", false, 36, 46, 1.3f),    // absorb at ~38, then back into the stride
+        ("JumpRun", "JumpRunAir", false, 5, 29, 1f),         // stride leap: take-off ~5, front foot down ~30
+        ("JumpRunLand", "JumpRunLand", false, 27, 47, 1.3f),// own take: touchdown ~27, deep absorb ~35, back to running
     };
 
     // animator states: name, clip, mirrored, speed parameter (empty = fixed speed).
@@ -70,8 +70,9 @@ public static class HelmetScoutImport
                 // body stays centred on the character and faces where it faces. Height stays in the pose
                 // for locomotion (stride bob); jumps drop it because the physics already lifts the body.
                 bool jump = clip.StartsWith("Jump");
-                c.lockRootRotation = false;
-                c.lockRootPositionXZ = false;
+                c.lockRootRotation = clip == "Idle";
+                // Idle stands in place: keeping its small sway in the pose stops the feet sliding.
+                c.lockRootPositionXZ = clip == "Idle";
                 c.lockRootHeightY = !jump || clip.EndsWith("Land");
                 c.keepOriginalPositionY = true;
                 clips.Add(c);
@@ -94,7 +95,7 @@ public static class HelmetScoutImport
             var st = sm.AddState(name); st.motion = motion; st.mirror = mirror;
             st.speed = Clips.First(c => c.clip == clip).speed;
             if (speedParam != "") { st.speedParameter = speedParam; st.speedParameterActive = true; }
-            if (name == "Idle") sm.defaultState = st;
+            if (name == "Idle") { sm.defaultState = st; st.iKOnFeet = true; }   // feet pinned while standing
         }
         AssetDatabase.SaveAssets();
         Debug.Log("Helmet Scout imported");
