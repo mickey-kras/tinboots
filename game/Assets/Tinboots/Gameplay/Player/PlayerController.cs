@@ -36,8 +36,10 @@ namespace Tinboots.Gameplay.Player
         [SerializeField] float gravity = -24f;
         [SerializeField] float airAcceleration = 5f;
         [SerializeField] float runJumpAbove = 2.6f;
-        [SerializeField] float standJumpClipAir = 0.55f;    // seconds of airborne motion in each clip at speed 1
-        [SerializeField] float runJumpClipAir = 0.7f;
+        [SerializeField] float standJumpClipAir = 0.533f;   // length of each airborne clip at speed 1
+        [SerializeField] float runJumpClipAir = 0.667f;
+        [SerializeField] float runLandTime = 0.22f;         // landing absorb before the run picks up again
+        [SerializeField] float standLandTime = 0.38f;
         [SerializeField] float crossFade = 0.12f;
 
         static readonly int JumpSpeedId = Animator.StringToHash("JumpSpeed");
@@ -47,7 +49,8 @@ namespace Tinboots.Gameplay.Player
         float velocityX, velocityY;
         int facing = 1;                // +1 = screen right, -1 = screen left
         float yaw, targetYaw;
-        bool turning, skidding, airborne;
+        bool turning, skidding, airborne, skidSwing;
+        float landTimer;
         string state;
 
         public float VelocityX => velocityX;
@@ -72,14 +75,21 @@ namespace Tinboots.Gameplay.Player
 
             // --- landing / jumping ---
             if (grounded && velocityY < 0f) velocityY = -2f;
-            if (airborne && grounded && velocityY <= 0f) { airborne = false; state = null; }
-            if (jump && grounded && !skidding && !airborne)
+            if (airborne && grounded && velocityY <= 0f)
+            {
+                airborne = false;
+                bool runLanding = Mathf.Abs(velocityX) > runJumpAbove;
+                Play(runLanding ? "JumpRunLand" : "JumpStandLand", 0.05f, restart: true);
+                landTimer = runLanding ? runLandTime : standLandTime;
+            }
+            if (landTimer > 0f) landTimer -= dt;
+            if (jump && grounded && !skidding && !airborne && landTimer <= 0.1f)
             {
                 velocityY = Mathf.Sqrt(2f * -gravity * jumpHeight);
                 float airTime = 2f * velocityY / -gravity;
                 bool running = Mathf.Abs(velocityX) > runJumpAbove;
                 animator.SetFloat(JumpSpeedId, (running ? runJumpClipAir : standJumpClipAir) / airTime);
-                Play(running ? "JumpRun" : "JumpStand", 0.06f, restart: true);
+                Play(running ? "JumpRunAir" : "JumpStandAir", 0.06f, restart: true);
                 airborne = true; turning = false; yaw = targetYaw;
             }
             velocityY += gravity * dt;
@@ -90,7 +100,7 @@ namespace Tinboots.Gameplay.Player
                 if (Mathf.Abs(velocityX) > skidAbove && Mathf.Sign(velocityX) == facing)
                 {
                     skidding = true;
-                    Play("SkidTurn", 0.08f, restart: true);
+                    Play("Brake", 0.08f, restart: true);   // skid facing forward; the swing comes after
                 }
                 else StartPivot(moveSign);
             }
@@ -102,15 +112,16 @@ namespace Tinboots.Gameplay.Player
             if (skidding && Mathf.Abs(velocityX) < skidTurnBelow)
             {
                 skidding = false;
-                facing = -facing; targetYaw = FacingYaw; turning = true;
+                skidSwing = true;
+                StartPivot(-facing);
             }
 
             // --- rotation (only ever done here) ---
             if (turning)
             {
-                float rate = state == "SkidTurn" ? skidTurnSpeed : pivotTurnSpeed;
+                float rate = skidSwing ? skidTurnSpeed : pivotTurnSpeed;
                 yaw = Mathf.MoveTowards(yaw, targetYaw, rate * dt);
-                if (Mathf.Approximately(yaw, targetYaw)) turning = false;
+                if (Mathf.Approximately(yaw, targetYaw)) { turning = false; skidSwing = false; }
             }
             transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             bool swinging = turning && Mathf.Abs(targetYaw - yaw) > resumeWithin;
@@ -126,7 +137,7 @@ namespace Tinboots.Gameplay.Player
             var p = transform.position; p.z = playLineZ; transform.position = p;
 
             // --- locomotion animation ---
-            if (airborne || skidding || swinging) return;
+            if (airborne || skidding || swinging || landTimer > 0f) return;
             float speed = Mathf.Abs(velocityX);
             Play(speed < 0.15f ? "Idle" : speed > (walkSpeed + runSpeed) * 0.5f ? "Run" : "Walk");
         }

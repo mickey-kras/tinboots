@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEditor.Animations;
@@ -11,23 +12,28 @@ public static class HelmetScoutImport
 {
     const string Dir = "Assets/Tinboots/Characters/HelmetScout";
 
-    // clip, loop, first frame, last frame (-1 = whole take), playback speed in the animator
-    static readonly (string clip, bool loop, int first, int last, float speed)[] Clips =
+    // fbx take, clip name, loop, first frame, last frame (-1 = whole take), playback speed.
+    // One take can be split into several clips (the jumps: airborne part + landing).
+    static readonly (string fbx, string clip, bool loop, int first, int last, float speed)[] Clips =
     {
-        ("Idle", true, -1, -1, 1f), ("Walk", true, -1, -1, 1f), ("Run", true, -1, -1, 1f),
-        ("Turn", false, 6, 40, 2.8f),       // the stepping part of a 180° pivot (Meshy text-to-motion); code does the rotating
-        ("SkidTurn", false, 8, 50, 2.2f),   // skid while braking, swing round, push off (text-to-motion)
-        ("JumpStand", false, 22, 46, 1f),   // take-off at ~25, landing ~41; speed set from air time
-        ("JumpRun", false, 14, 42, 1f),     // take-off ~16, landing ~37; speed set from air time
+        ("Idle", "Idle", true, -1, -1, 1f), ("Walk", "Walk", true, -1, -1, 1f), ("Run", "Run", true, -1, -1, 1f),
+        ("Turn", "Turn", false, 6, 40, 2.8f),            // stepping part of a 180° pivot; the controller does the rotating
+        ("Brake", "Brake", false, 16, 34, 2.0f),         // running skid to a stop, facing forward (the pivot follows)
+        ("JumpStand", "JumpStandAir", false, 25, 41, 1f),   // feet leave ~25, touch ~41; speed set from air time
+        ("JumpStand", "JumpStandLand", false, 41, 54, 1.2f),// knees absorb the landing, then stand
+        ("JumpRun", "JumpRunAir", false, 16, 36, 1f),       // take-off ~16, touchdown ~36
+        ("JumpRun", "JumpRunLand", false, 36, 46, 1.3f),    // absorb at ~38, then back into the stride
     };
 
-    // animator states: name, clip, mirrored, speed parameter (empty = fixed speed)
+    // animator states: name, clip, mirrored, speed parameter (empty = fixed speed).
+    // Turn clips only fit one swing direction, so the other direction plays them mirrored.
     static readonly (string state, string clip, bool mirror, string speedParam)[] States =
     {
         ("Idle", "Idle", false, ""), ("Walk", "Walk", false, ""), ("Run", "Run", false, ""),
         ("TurnFromRight", "Turn", false, ""), ("TurnFromLeft", "Turn", true, ""),
-        ("SkidTurn", "SkidTurn", false, ""),
-        ("JumpStand", "JumpStand", false, "JumpSpeed"), ("JumpRun", "JumpRun", false, "JumpSpeed"),
+        ("Brake", "Brake", false, ""),
+        ("JumpStandAir", "JumpStandAir", false, "JumpSpeed"), ("JumpStandLand", "JumpStandLand", false, ""),
+        ("JumpRunAir", "JumpRunAir", false, "JumpSpeed"), ("JumpRunLand", "JumpRunLand", false, ""),
     };
 
     [MenuItem("Tinboots/Import Helmet Scout")]
@@ -41,21 +47,24 @@ public static class HelmetScoutImport
         mi.SaveAndReimport();
         var avatar = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/HelmetScout.fbx").OfType<Avatar>().First();
 
-        foreach (var (clip, loop, first, last, _) in Clips)
+        foreach (var fbx in Clips.Select(c => c.fbx).Distinct())
         {
-            var path = $"{Dir}/HelmetScout@{clip}.fbx";
+            var path = $"{Dir}/HelmetScout@{fbx}.fbx";
             var ci = (ModelImporter)AssetImporter.GetAtPath(path);
             ci.animationType = ModelImporterAnimationType.Human;
             ci.avatarSetup = ModelImporterAvatarSetup.CopyFromOther;
             ci.sourceAvatar = avatar;
             ci.materialImportMode = ModelImporterMaterialImportMode.None;
             ci.SaveAndReimport();
-            var takes = ci.defaultClipAnimations;
-            foreach (var c in takes)
+            var take = ci.defaultClipAnimations[0];
+            var clips = new List<ModelImporterClipAnimation>();
+            foreach (var (_, clip, loop, first, last, _) in Clips.Where(c => c.fbx == fbx))
             {
-                c.name = clip;
-                c.loopTime = loop;
-                if (first >= 0) { c.firstFrame = first; c.lastFrame = last; }
+                var c = new ModelImporterClipAnimation
+                {
+                    takeName = take.takeName, name = clip, loopTime = loop,
+                    firstFrame = first >= 0 ? first : take.firstFrame, lastFrame = last >= 0 ? last : take.lastFrame,
+                };
                 // Clips never move or turn the character; the controller does. Leaving root rotation and
                 // XZ travel un-baked turns them into root motion, which PlayerController ignores, so the
                 // body stays centred on the character and faces where it faces. Height stays in the pose
@@ -63,10 +72,11 @@ public static class HelmetScoutImport
                 bool jump = clip.StartsWith("Jump");
                 c.lockRootRotation = false;
                 c.lockRootPositionXZ = false;
-                c.lockRootHeightY = !jump;
+                c.lockRootHeightY = !jump || clip.EndsWith("Land");
                 c.keepOriginalPositionY = true;
+                clips.Add(c);
             }
-            ci.clipAnimations = takes;
+            ci.clipAnimations = clips.ToArray();
             ci.SaveAndReimport();
         }
 
@@ -78,8 +88,9 @@ public static class HelmetScoutImport
         if (!ac.parameters.Any(x => x.name == "JumpSpeed")) ac.AddParameter("JumpSpeed", AnimatorControllerParameterType.Float);
         foreach (var (name, clip, mirror, speedParam) in States)
         {
-            var motion = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/HelmetScout@{clip}.fbx")
-                .OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview__"));
+            var fbx = Clips.First(c => c.clip == clip).fbx;
+            var motion = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/HelmetScout@{fbx}.fbx")
+                .OfType<AnimationClip>().First(c => c.name == clip);
             var st = sm.AddState(name); st.motion = motion; st.mirror = mirror;
             st.speed = Clips.First(c => c.clip == clip).speed;
             if (speedParam != "") { st.speedParameter = speedParam; st.speedParameterActive = true; }

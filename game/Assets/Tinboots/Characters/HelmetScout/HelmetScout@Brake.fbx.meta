@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: b7f117cb29e9349a79ceaa2ff41f13c7
+guid: 1dce01e4b530249cd987845a5750cbeb
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: SkidTurn
+      name: Brake
       takeName: Scene
       internalID: -623603649343465320
-      firstFrame: 8
-      lastFrame: 50
+      firstFrame: 16
+      lastFrame: 34
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
