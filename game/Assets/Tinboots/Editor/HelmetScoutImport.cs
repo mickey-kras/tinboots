@@ -56,10 +56,15 @@ public static class HelmetScoutImport
                 c.name = clip;
                 c.loopTime = loop;
                 if (first >= 0) { c.firstFrame = first; c.lastFrame = last; }
-                c.lockRootRotation = clip != "Turn" && clip != "SkidTurn";   // turns: rotation left as root motion, which the controller ignores
-                c.lockRootHeightY = c.lockRootPositionXZ = true;
-                c.keepOriginalOrientation = c.keepOriginalPositionY = true;
-                c.keepOriginalPositionXZ = false;   // centre the body on the character, so turning pivots in place
+                // Clips never move or turn the character; the controller does. Leaving root rotation and
+                // XZ travel un-baked turns them into root motion, which PlayerController ignores, so the
+                // body stays centred on the character and faces where it faces. Height stays in the pose
+                // for locomotion (stride bob); jumps drop it because the physics already lifts the body.
+                bool jump = clip.StartsWith("Jump");
+                c.lockRootRotation = false;
+                c.lockRootPositionXZ = false;
+                c.lockRootHeightY = !jump;
+                c.keepOriginalPositionY = true;
             }
             ci.clipAnimations = takes;
             ci.SaveAndReimport();
