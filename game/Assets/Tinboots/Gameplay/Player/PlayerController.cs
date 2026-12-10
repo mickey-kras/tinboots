@@ -37,9 +37,10 @@ namespace Tinboots.Gameplay.Player
         [SerializeField] float runJumpAbove = 2.6f;
         [SerializeField] float standJumpClipAir = 0.533f;   // length of each airborne clip at speed 1
         [SerializeField] float runJumpClipAir = 0.8f;
-        [SerializeField] float runLandTime = 0.4f;          // landing absorb before the run picks up again
+        [SerializeField] float runLandTime = 0.68f;         // landing absorb before the run picks up again
         [SerializeField] float standLandTime = 0.38f;
         [SerializeField] float crossFade = 0.12f;
+        [SerializeField] float landExitFade = 0.3f;         // ease out of a landing so the head and torso settle, not snap
 
         static readonly int JumpSpeedId = Animator.StringToHash("JumpSpeed");
 
@@ -82,6 +83,7 @@ namespace Tinboots.Gameplay.Player
                 Play(runLanding ? "JumpRunLand" : "JumpStandLand", 0.05f, restart: true);
                 landTimer = runLanding ? runLandTime : standLandTime;
             }
+            bool wasLanding = landTimer > 0f;
             if (landTimer > 0f) landTimer -= dt;
             if (jump && grounded && !skidding && !airborne && landTimer <= 0.1f)
             {
@@ -140,7 +142,7 @@ namespace Tinboots.Gameplay.Player
             // --- locomotion animation ---
             if (airborne || skidding || swinging || landTimer > 0f) return;
             float speed = Mathf.Abs(velocityX);
-            Play(speed < 0.15f ? "Idle" : speed > (walkSpeed + runSpeed) * 0.5f ? "Run" : "Walk");
+            Play(speed < 0.15f ? "Idle" : speed > (walkSpeed + runSpeed) * 0.5f ? "Run" : "Walk", wasLanding ? landExitFade : -1f);
         }
 
         void StartPivot(int side)

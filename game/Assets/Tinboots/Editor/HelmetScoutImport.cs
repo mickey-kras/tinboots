@@ -22,7 +22,7 @@ public static class HelmetScoutImport
         ("JumpStand", "JumpStandAir", false, 25, 41, 1f),   // feet leave ~25, touch ~41; speed set from air time
         ("JumpStand", "JumpStandLand", false, 41, 54, 1.2f),// knees absorb the landing, then stand
         ("JumpRun", "JumpRunAir", false, 5, 29, 1f),         // stride leap: take-off ~5, front foot down ~30
-        ("JumpRunLand", "JumpRunLand", false, 27, 47, 1.3f),// own take: touchdown ~27, deep absorb ~35, back to running
+        ("JumpRunLand", "JumpRunLand", false, 27, 59, 1.4f),// own take: touchdown ~27, deep absorb ~35, head back up and running by ~59
     };
 
     // animator states: name, clip, mirrored, speed parameter (empty = fixed speed).
