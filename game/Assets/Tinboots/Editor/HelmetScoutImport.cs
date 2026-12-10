@@ -18,7 +18,7 @@ public static class HelmetScoutImport
     {
         ("Idle", "Idle", true, -1, -1, 1f), ("Walk", "Walk", true, -1, -1, 1f), ("Run", "Run", true, -1, -1, 1f),
         ("Turn", "Turn", false, 6, 40, 2.8f),            // stepping part of a 180° pivot; the controller does the rotating
-        ("Brake", "Brake", false, 16, 34, 2.0f),         // running skid to a stop, facing forward (the pivot follows)
+        ("Brake", "Brake", false, 16, 34, 1.2f),         // running skid to a stop, facing forward (the pivot follows)
         ("JumpStand", "JumpStandAir", false, 25, 41, 1f),   // feet leave ~25, touch ~41; speed set from air time
         ("JumpStand", "JumpStandLand", false, 41, 54, 1.2f),// knees absorb the landing, then stand
         ("JumpRun", "JumpRunAir", false, 5, 29, 1f),         // stride leap: take-off ~5, front foot down ~30

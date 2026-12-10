@@ -24,7 +24,7 @@ namespace Tinboots.Gameplay.Player
         [SerializeField] float walkSpeed = 1.6f;
         [SerializeField] float acceleration = 16f;
         [SerializeField] float releaseDeceleration = 9f;    // stick released: slide to a stop
-        [SerializeField] float skidDeceleration = 11f;      // reversing at speed: the skid
+        [SerializeField] float skidDeceleration = 6.5f;     // reversing at speed: a ~1.4 m, ~0.5 s slide
         [SerializeField] float skidAbove = 2.6f;            // reversals faster than this skid
         [Header("Turning")]
         [SerializeField] float pivotTurnSpeed = 450f;       // degrees per second, standing pivot

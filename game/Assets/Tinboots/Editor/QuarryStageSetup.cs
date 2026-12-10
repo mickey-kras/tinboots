@@ -145,6 +145,7 @@ public static class QuarryStageSetup
         var cc = scout.AddComponent<CharacterController>();
         cc.height = 1.8f; cc.radius = 0.28f; cc.center = new Vector3(0f, 0.92f, 0f); cc.skinWidth = 0.02f; cc.stepOffset = 0.25f;
         AddComponent(scout, "Tinboots.Gameplay.Player.PlayerController");
+        AddComponent(scout, "Tinboots.Gameplay.Player.SpringChain");          // scarf tail secondary motion
         var follow = AddComponent(rig.gameObject, "Tinboots.Gameplay.Player.SideCamera");
         var so = new SerializedObject(follow);
         so.FindProperty("target").objectReferenceValue = scout.transform;
