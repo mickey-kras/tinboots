@@ -15,15 +15,19 @@ public static class HelmetScoutImport
     static readonly (string clip, bool loop, int first, int last, float speed)[] Clips =
     {
         ("Idle", true, -1, -1, 1f), ("Walk", true, -1, -1, 1f), ("Run", true, -1, -1, 1f),
-        ("Jump", false, 8, 50, 1.25f),
-        ("Turn", false, 6, 40, 2.8f),   // the stepping part of a 180° pivot (Meshy text-to-motion); code does the rotating
+        ("Turn", false, 6, 40, 2.8f),       // the stepping part of a 180° pivot (Meshy text-to-motion); code does the rotating
+        ("SkidTurn", false, 8, 50, 2.2f),   // skid while braking, swing round, push off (text-to-motion)
+        ("JumpStand", false, 22, 46, 1f),   // take-off at ~25, landing ~41; speed set from air time
+        ("JumpRun", false, 14, 42, 1f),     // take-off ~16, landing ~37; speed set from air time
     };
 
-    // animator states: name, clip, mirrored. One pivot clip serves both directions.
-    static readonly (string state, string clip, bool mirror)[] States =
+    // animator states: name, clip, mirrored, speed parameter (empty = fixed speed)
+    static readonly (string state, string clip, bool mirror, string speedParam)[] States =
     {
-        ("Idle", "Idle", false), ("Walk", "Walk", false), ("Run", "Run", false), ("Jump", "Jump", false),
-        ("TurnFromRight", "Turn", false), ("TurnFromLeft", "Turn", true),
+        ("Idle", "Idle", false, ""), ("Walk", "Walk", false, ""), ("Run", "Run", false, ""),
+        ("TurnFromRight", "Turn", false, ""), ("TurnFromLeft", "Turn", true, ""),
+        ("SkidTurn", "SkidTurn", false, ""),
+        ("JumpStand", "JumpStand", false, "JumpSpeed"), ("JumpRun", "JumpRun", false, "JumpSpeed"),
     };
 
     [MenuItem("Tinboots/Import Helmet Scout")]
@@ -52,7 +56,7 @@ public static class HelmetScoutImport
                 c.name = clip;
                 c.loopTime = loop;
                 if (first >= 0) { c.firstFrame = first; c.lastFrame = last; }
-                c.lockRootRotation = clip != "Turn";   // turn: rotation left as root motion, which the controller ignores
+                c.lockRootRotation = clip != "Turn" && clip != "SkidTurn";   // turns: rotation left as root motion, which the controller ignores
                 c.lockRootHeightY = c.lockRootPositionXZ = true;
                 c.keepOriginalOrientation = c.keepOriginalPositionY = true;
                 c.keepOriginalPositionXZ = false;   // centre the body on the character, so turning pivots in place
@@ -66,12 +70,14 @@ public static class HelmetScoutImport
         var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(cpath) ?? AnimatorController.CreateAnimatorControllerAtPath(cpath);
         var sm = ac.layers[0].stateMachine;
         foreach (var old in sm.states.ToArray()) sm.RemoveState(old.state);
-        foreach (var (name, clip, mirror) in States)
+        if (!ac.parameters.Any(x => x.name == "JumpSpeed")) ac.AddParameter("JumpSpeed", AnimatorControllerParameterType.Float);
+        foreach (var (name, clip, mirror, speedParam) in States)
         {
             var motion = AssetDatabase.LoadAllAssetsAtPath($"{Dir}/HelmetScout@{clip}.fbx")
                 .OfType<AnimationClip>().First(c => !c.name.StartsWith("__preview__"));
             var st = sm.AddState(name); st.motion = motion; st.mirror = mirror;
             st.speed = Clips.First(c => c.clip == clip).speed;
+            if (speedParam != "") { st.speedParameter = speedParam; st.speedParameterActive = true; }
             if (name == "Idle") sm.defaultState = st;
         }
         AssetDatabase.SaveAssets();

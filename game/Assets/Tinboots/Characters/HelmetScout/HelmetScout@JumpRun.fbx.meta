@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 2d6aaaf13a879433ca6bd979ba3de5c3
+guid: 011fa949af16447f7933d57061a60f72
 ModelImporter:
   serializedVersion: 24600
   internalIDToNameTable: []
@@ -32,11 +32,11 @@ ModelImporter:
     extraUserProperties: []
     clipAnimations:
     - serializedVersion: 16
-      name: Jump
+      name: JumpRun
       takeName: Scene
       internalID: -623603649343465320
-      firstFrame: 8
-      lastFrame: 50
+      firstFrame: 14
+      lastFrame: 42
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

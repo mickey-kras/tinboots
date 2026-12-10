@@ -5,31 +5,52 @@ namespace Tinboots.Gameplay.Player
 {
     /// <summary>
     /// Side-view controller for a 3D character on a flat play line (z fixed).
-    /// A/D or arrows walk, Shift runs, Space jumps; gamepad left stick and south button too.
-    /// Reversing direction swings the character round through the camera-facing side at
-    /// turnSpeed while a pivot clip (mirrored per side) moves the feet. The clip never rotates the
-    /// character, so the turn is fast and can be reversed mid-way: press back and he swings back.
+    /// Runs by default (Shift walks), Space jumps; gamepad left stick, left trigger to walk, south button to jump.
+    ///
+    /// Movement has inertia: releasing the stick slides to a stop, and reversing while running
+    /// starts a skid — the character keeps sliding the old way, braking, then swings round and
+    /// accelerates off. Pressing the old direction again during the skid cancels it. Slow
+    /// reversals use the quick pivot instead. Rotation always comes from this script (through the
+    /// camera-facing side); turn clips only animate the body.
+    ///
+    /// Jumps pick a standing or running clip and play it at the speed that fits the real air time.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
         [SerializeField] Animator animator;
+        [Header("Ground")]
+        [SerializeField] float runSpeed = 4.4f;
         [SerializeField] float walkSpeed = 1.6f;
-        [SerializeField] float runSpeed = 4.2f;
-        [SerializeField] float acceleration = 14f;
-        [SerializeField] float jumpHeight = 1.1f;
-        [SerializeField] float gravity = -22f;
+        [SerializeField] float acceleration = 16f;
+        [SerializeField] float releaseDeceleration = 9f;    // stick released: slide to a stop
+        [SerializeField] float skidDeceleration = 11f;      // reversing at speed: the skid
+        [SerializeField] float skidAbove = 2.6f;            // reversals faster than this skid
+        [Header("Turning")]
+        [SerializeField] float pivotTurnSpeed = 450f;       // degrees per second, standing pivot
+        [SerializeField] float skidTurnSpeed = 600f;        // swing at the end of a skid
+        [SerializeField] float skidTurnBelow = 1.2f;        // start the swing when the skid has slowed to this
+        [SerializeField] float resumeWithin = 25f;
+        [Header("Air")]
+        [SerializeField] float jumpHeight = 1.15f;
+        [SerializeField] float gravity = -24f;
+        [SerializeField] float airAcceleration = 5f;
+        [SerializeField] float runJumpAbove = 2.6f;
+        [SerializeField] float standJumpClipAir = 0.55f;    // seconds of airborne motion in each clip at speed 1
+        [SerializeField] float runJumpClipAir = 0.7f;
         [SerializeField] float crossFade = 0.12f;
-        [SerializeField] float turnSpeed = 450f;          // degrees per second
-        [SerializeField] float resumeWithin = 25f;        // start moving when this close to facing
+
+        static readonly int JumpSpeedId = Animator.StringToHash("JumpSpeed");
 
         CharacterController body;
         float playLineZ;
         float velocityX, velocityY;
-        int facing = 1;               // +1 = screen right, -1 = screen left
-        bool turning;
+        int facing = 1;                // +1 = screen right, -1 = screen left
         float yaw, targetYaw;
+        bool turning, skidding, airborne;
         string state;
+
+        public float VelocityX => velocityX;
 
         void Awake()
         {
@@ -44,46 +65,81 @@ namespace Tinboots.Gameplay.Player
         void Update()
         {
             float dt = Time.deltaTime;
-            ReadInput(out float move, out bool run, out bool jump);
-
+            ReadInput(out float move, out bool walk, out bool jump);
             bool grounded = body.isGrounded;
+            int moveSign = move > 0.2f ? 1 : move < -0.2f ? -1 : 0;
+            float speedCap = walk ? walkSpeed : runSpeed;
+
+            // --- landing / jumping ---
             if (grounded && velocityY < 0f) velocityY = -2f;
-            if (jump && grounded && !turning)
+            if (airborne && grounded && velocityY <= 0f) { airborne = false; state = null; }
+            if (jump && grounded && !skidding && !airborne)
             {
                 velocityY = Mathf.Sqrt(2f * -gravity * jumpHeight);
-                Play("Jump");
+                float airTime = 2f * velocityY / -gravity;
+                bool running = Mathf.Abs(velocityX) > runJumpAbove;
+                animator.SetFloat(JumpSpeedId, (running ? runJumpClipAir : standJumpClipAir) / airTime);
+                Play(running ? "JumpRun" : "JumpStand", 0.06f, restart: true);
+                airborne = true; turning = false; yaw = targetYaw;
             }
             velocityY += gravity * dt;
 
-            // 90 = right, 270 = left; moving between them by the shortest numeric path passes 180,
-            // so both turns swing through the camera-facing side, and a reversal just retargets.
-            int wanted = move > 0.2f ? 1 : move < -0.2f ? -1 : facing;
-            if (wanted != facing && grounded)
+            // --- direction changes ---
+            if (!airborne && moveSign != 0 && moveSign != facing && !skidding)
             {
-                facing = wanted;
-                targetYaw = FacingYaw;
-                turning = true;
-                Play(targetYaw > yaw ? "TurnFromRight" : "TurnFromLeft", 0.06f, restart: true);
+                if (Mathf.Abs(velocityX) > skidAbove && Mathf.Sign(velocityX) == facing)
+                {
+                    skidding = true;
+                    Play("SkidTurn", 0.08f, restart: true);
+                }
+                else StartPivot(moveSign);
             }
+            if (skidding && moveSign == facing)                     // changed his mind: keep running
+            {
+                skidding = false;
+                state = null;
+            }
+            if (skidding && Mathf.Abs(velocityX) < skidTurnBelow)
+            {
+                skidding = false;
+                facing = -facing; targetYaw = FacingYaw; turning = true;
+            }
+
+            // --- rotation (only ever done here) ---
             if (turning)
             {
-                yaw = Mathf.MoveTowards(yaw, targetYaw, turnSpeed * dt);
-                transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+                float rate = state == "SkidTurn" ? skidTurnSpeed : pivotTurnSpeed;
+                yaw = Mathf.MoveTowards(yaw, targetYaw, rate * dt);
                 if (Mathf.Approximately(yaw, targetYaw)) turning = false;
             }
-            bool settling = turning && Mathf.Abs(targetYaw - yaw) > resumeWithin;
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            bool swinging = turning && Mathf.Abs(targetYaw - yaw) > resumeWithin;
 
-            float target = settling ? 0f : move * (run ? runSpeed : walkSpeed);
-            velocityX = Mathf.MoveTowards(velocityX, target, acceleration * dt);
+            // --- horizontal speed with inertia ---
+            float wanted = skidding || swinging ? 0f : moveSign * speedCap;
+            float rateX = airborne ? airAcceleration
+                        : skidding ? skidDeceleration
+                        : moveSign == 0 ? releaseDeceleration
+                        : acceleration;
+            if (!airborne || moveSign != 0) velocityX = Mathf.MoveTowards(velocityX, wanted, rateX * dt);
             body.Move(new Vector3(velocityX, velocityY, 0f) * dt);
             var p = transform.position; p.z = playLineZ; transform.position = p;
 
-            if (settling || !body.isGrounded) return;
+            // --- locomotion animation ---
+            if (airborne || skidding || swinging) return;
             float speed = Mathf.Abs(velocityX);
             Play(speed < 0.15f ? "Idle" : speed > (walkSpeed + runSpeed) * 0.5f ? "Run" : "Walk");
         }
 
-        // Root motion is ignored: the turn clip only animates the body; rotation and position come from Update.
+        void StartPivot(int side)
+        {
+            facing = side;
+            targetYaw = FacingYaw;
+            turning = true;
+            Play(targetYaw > yaw ? "TurnFromRight" : "TurnFromLeft", 0.06f, restart: true);
+        }
+
+        // Root motion is ignored: clips only animate the body; rotation and position come from Update.
         void OnAnimatorMove() { }
 
         float FacingYaw => facing > 0 ? 90f : 270f;
@@ -95,15 +151,15 @@ namespace Tinboots.Gameplay.Player
             state = next;
         }
 
-        static void ReadInput(out float move, out bool run, out bool jump)
+        static void ReadInput(out float move, out bool walk, out bool jump)
         {
-            move = 0f; run = false; jump = false;
+            move = 0f; walk = false; jump = false;
             var k = Keyboard.current;
             if (k != null)
             {
                 if (k.aKey.isPressed || k.leftArrowKey.isPressed) move -= 1f;
                 if (k.dKey.isPressed || k.rightArrowKey.isPressed) move += 1f;
-                run |= k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
+                walk |= k.leftShiftKey.isPressed || k.rightShiftKey.isPressed;
                 jump |= k.spaceKey.wasPressedThisFrame;
             }
             var g = Gamepad.current;
@@ -111,7 +167,7 @@ namespace Tinboots.Gameplay.Player
             {
                 float x = g.leftStick.ReadValue().x;
                 if (Mathf.Abs(x) > Mathf.Abs(move)) move = x;
-                run |= Mathf.Abs(x) > 0.8f || g.rightTrigger.isPressed;
+                walk |= g.leftTrigger.isPressed || (Mathf.Abs(x) > 0.2f && Mathf.Abs(x) < 0.6f);
                 jump |= g.buttonSouth.wasPressedThisFrame;
             }
         }
