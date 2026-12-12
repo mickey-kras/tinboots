@@ -263,11 +263,13 @@ public static class InkTestSetup
         return (shooter, list);
     }
 
-    // ---------------------------------------------------------------- player (stand-in rig until the Gunman model exists)
+    // ---------------------------------------------------------------- player: the Gunman (or the miner rig if he is missing)
 
     static GameObject BuildPlayer(Camera cam)
     {
-        var player = PlayerCharacter.Spawn(new Vector3(2f, 0.02f, 0f), Quaternion.Euler(0f, 90f, 0f));
+        var player = PlayerCharacter.HasGunman
+            ? PlayerCharacter.SpawnGunman(new Vector3(2f, 0.02f, 0f), Quaternion.Euler(0f, 90f, 0f))
+            : PlayerCharacter.Spawn(new Vector3(2f, 0.02f, 0f), Quaternion.Euler(0f, 90f, 0f));
         foreach (var r in player.GetComponentsInChildren<Renderer>()) r.sharedMaterial = ink;
         var anim = player.GetComponent<Animator>();
         var ac = anim.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;

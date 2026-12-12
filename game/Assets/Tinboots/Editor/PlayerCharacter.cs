@@ -14,7 +14,42 @@ public static class PlayerCharacter
     const string MinerDir = "Assets/Tinboots/Characters/LittleMiner";
     const string ScoutDir = "Assets/Tinboots/Characters/HelmetScout";
 
+    const string GunmanDir = "Assets/Tinboots/Characters/Gunman";
+
     public static bool HasMiner => File.Exists($"{MinerDir}/LittleMiner.fbx");
+    public static bool HasGunman => File.Exists($"{GunmanDir}/Gunman.fbx");
+
+    /// <summary>
+    /// The noir Gunman (Meshy, unity_humanoid rig). He has no clips of his own yet: his controller
+    /// borrows the Little Miner's humanoid clips, retargeted through the avatar.
+    /// </summary>
+    [MenuItem("Tinboots/Import Gunman")]
+    public static void ImportGunman()
+    {
+        if (HasMiner) ImportMiner();                                     // makes sure the borrowed clips are imported
+        var mi = (ModelImporter)AssetImporter.GetAtPath($"{GunmanDir}/Gunman.fbx");
+        mi.animationType = ModelImporterAnimationType.Human;
+        mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+        mi.materialImportMode = ModelImporterMaterialImportMode.None;
+        mi.importAnimation = false;
+        mi.SaveAndReimport();
+        HelmetScoutImport.BuildController($"{GunmanDir}/Gunman.controller", HasMiner ? MinerDir : ScoutDir, HasMiner ? "LittleMiner" : "HelmetScout");
+        AssetDatabase.SaveAssets();
+    }
+
+    /// <summary>Instantiate the Gunman at real height (~1.85 m) with his animator; no controller components.</summary>
+    public static GameObject SpawnGunman(Vector3 at, Quaternion rot, float height = 1.85f)
+    {
+        ImportGunman();
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>($"{GunmanDir}/Gunman.fbx"));
+        go.name = "Gunman";
+        go.transform.SetPositionAndRotation(at, rot);
+        go.transform.localScale *= height / Height(go);
+        var anim = go.GetComponent<Animator>() ?? go.AddComponent<Animator>();
+        anim.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>($"{GunmanDir}/Gunman.controller");
+        anim.applyRootMotion = false;
+        return go;
+    }
 
     [MenuItem("Tinboots/Import Little Miner")]
     public static void ImportMiner()

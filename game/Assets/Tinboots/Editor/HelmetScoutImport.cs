@@ -88,7 +88,17 @@ public static class HelmetScoutImport
             ci.SaveAndReimport();
         }
 
-        var cpath = $"{Dir}/{character}.controller";
+        BuildController($"{Dir}/{character}.controller", Dir, character);
+        Debug.Log($"{character} imported");
+    }
+
+    /// <summary>
+    /// Build (or update in place) an animator controller with the shared states, taking the motions
+    /// from clipDir/clipCharacter@Take.fbx. Humanoid clips retarget, so another character can borrow a
+    /// clip set that was imported for a different rig.
+    /// </summary>
+    public static void BuildController(string cpath, string Dir, string character)
+    {
         // update in place: scenes reference this asset, so it must keep its GUID
         var ac = AssetDatabase.LoadAssetAtPath<AnimatorController>(cpath) ?? AnimatorController.CreateAnimatorControllerAtPath(cpath);
         var sm = ac.layers[0].stateMachine;
@@ -105,6 +115,5 @@ public static class HelmetScoutImport
             if (name == "Idle") { sm.defaultState = st; st.iKOnFeet = true; }   // feet pinned while standing
         }
         AssetDatabase.SaveAssets();
-        Debug.Log($"{character} imported");
     }
 }
