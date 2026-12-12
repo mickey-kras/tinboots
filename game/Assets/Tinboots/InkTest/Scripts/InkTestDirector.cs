@@ -10,9 +10,13 @@ namespace Tinboots.InkTest
     /// blood sprays and soaks in, colour blooms around each kill, a short hit-stop sells the impact
     /// and a newspaper headline reports it. The camera drifts slowly so stroke crawl is visible.
     /// Click: shoot there. R: clean the page. Space: reset the bodies.
+    /// With autoplay off (the playground) it only serves gunfire and gore to the player and stands
+    /// each dead stand-in back up after a few seconds.
     /// </summary>
     public sealed class InkTestDirector : MonoBehaviour
     {
+        [SerializeField] bool autoplay = true;
+        [SerializeField] float respawnAfter = 5f;
         [SerializeField] Mannequin shooter;
         [SerializeField] Mannequin[] targets;
         [SerializeField] ParticleSystem blood;
@@ -25,6 +29,7 @@ namespace Tinboots.InkTest
 
         static readonly string[] Headlines =
         {
+            "MAN IN FEDORA \"JUST PASSING THROUGH\", SAYS NOBODY ALIVE",
             "EXTRA! CITIZEN EXPLODES ON MINISTRY STEPS",
             "MINISTRY: SNOW \"SLIGHTLY RED\", NO CAUSE FOR ALARM",
             "WORKER LEAVES BALCONY AHEAD OF SCHEDULE",
@@ -34,11 +39,16 @@ namespace Tinboots.InkTest
             "TURBINE HALL REPORTS UNSCHEDULED PAINTING",
         };
 
+        public static InkTestDirector Instance { get; private set; }
+
         readonly List<(string text, float time)> feed = new();
+        readonly Dictionary<Mannequin, float> diedAt = new();
         Vector3 camStart;
         float next, resetAt = -1f;
         int headline, turn;
         GUIStyle paperStyle, mastStyle;
+
+        void Awake() => Instance = this;
 
         void Start()
         {
@@ -46,10 +56,11 @@ namespace Tinboots.InkTest
             next = Time.time + 1.2f;
         }
 
-        void OnDisable() => Time.timeScale = 1f;
+        void OnDisable() { Time.timeScale = 1f; if (Instance == this) Instance = null; }
 
         void Update()
         {
+            if (!autoplay) { Respawn(); return; }
             float t = Time.unscaledTime;
             cam.transform.position = camStart + new Vector3(Mathf.Sin(t * 0.18f) * drift.x, Mathf.Sin(t * 0.11f) * drift.y, 0f);
 
@@ -80,42 +91,61 @@ namespace Tinboots.InkTest
         void ResetAll()
         {
             foreach (var m in targets) m.ResetPose();
+            diedAt.Clear();
+        }
+
+        void Respawn()
+        {
+            foreach (var m in targets)
+            {
+                if (!m.Dead) continue;
+                if (!diedAt.TryGetValue(m, out float t)) diedAt[m] = Time.time;
+                else if (Time.time - t > respawnAfter) { m.ResetPose(); diedAt.Remove(m); }
+            }
         }
 
         void FireAt(Vector3 point)
         {
             shooter.Aim(point);
             var from = shooter.Muzzle.position;
-            var dir = (point - from).normalized;
-            Flash(from, dir);
+            Shoot(from, (point - from).normalized, shooter.transform);
+        }
 
+        /// <summary>Fire one bullet: flash, tracer, and blood or chips where it lands. Colliders under
+        /// <paramref name="ignore"/> (the shooter) are skipped. Returns true on a fresh kill.</summary>
+        public bool Shoot(Vector3 from, Vector3 dir, Transform ignore)
+        {
+            Flash(from, dir);
             var hits = Physics.RaycastAll(from, dir, 200f, ~0, QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (var hit in hits)
             {
-                var victim = hit.collider.GetComponentInParent<Mannequin>();
-                if (victim == shooter) continue;
+                if (ignore != null && hit.collider.transform.IsChildOf(ignore)) continue;
                 StartCoroutine(Tracer(from, hit.point));
-                if (victim != null)
-                {
-                    bool fresh = !victim.Dead;
-                    victim.Hit(hit.rigidbody, hit.point, dir * impulse + Vector3.up * 8f);
-                    Spray(hit.point, dir, fresh ? 170 : 80);
-                    InkCanvas.Instance?.Wash(hit.point, fresh ? 5.5f : 2f, fresh ? 2.6f : 1.2f, fresh ? 0.3f : 0.12f);
-                    StartCoroutine(Bleed(victim, hit.collider.transform, hit.point));
-                    if (fresh) { Report(); StartCoroutine(HitStop()); }
-                }
-                else
-                {
-                    InkCanvas.Instance?.Wash(hit.point, 1.2f, 1f, 0.1f, 0.35f);
-                    Chips(hit.point, hit.normal);
-                }
-                return;
+                var victim = hit.collider.GetComponentInParent<Mannequin>();
+                if (victim != null) return Wound(victim, hit.rigidbody, hit.collider.transform, hit.point, dir, impulse);
+                InkCanvas.Instance?.Wash(hit.point, 1.2f, 1f, 0.1f, 0.35f);
+                Chips(hit.point, hit.normal);
+                if (hit.rigidbody != null) hit.rigidbody.AddForceAtPosition(dir * impulse * 0.3f, hit.point, ForceMode.Impulse);
+                return false;
             }
             StartCoroutine(Tracer(from, from + dir * 60f));
+            return false;
         }
 
-        void Spray(Vector3 at, Vector3 dir, int count)
+        /// <summary>Knife or bullet wound on a stand-in: blood, colour, ragdoll. True on a fresh kill.</summary>
+        public bool Wound(Mannequin victim, Rigidbody part, Transform partTransform, Vector3 point, Vector3 dir, float force, int blood = 170)
+        {
+            bool fresh = !victim.Dead;
+            victim.Hit(part, point, dir * force + Vector3.up * force * 0.15f);
+            Spray(point, dir, fresh ? blood : blood / 2);
+            InkCanvas.Instance?.Wash(point, fresh ? 5.5f : 2f, fresh ? 2.6f : 1.2f, fresh ? 0.3f : 0.12f);
+            StartCoroutine(Bleed(victim, partTransform, point));
+            if (fresh) { Report(); StartCoroutine(HitStop()); }
+            return fresh;
+        }
+
+        public void Spray(Vector3 at, Vector3 dir, int count)
         {
             var red = InkCanvas.Instance != null ? InkCanvas.Instance.BloodColor : Color.red;
             for (int i = 0; i < count; i++)
@@ -152,7 +182,8 @@ namespace Tinboots.InkTest
                     var ep = new ParticleSystem.EmitParams
                     {
                         position = wound.position,
-                        velocity = (Random.insideUnitSphere + Vector3.up * 0.6f) * Random.Range(0.6f, 2.4f) * (0.4f + pump),
+                        velocity = Vector3.Scale(Random.insideUnitSphere + Vector3.up * 0.6f, new Vector3(1f, 1f, 0.15f))   // mostly in the play plane
+                                   * Random.Range(0.6f, 2.4f) * (0.4f + pump),
                         startSize = Random.Range(0.03f, 0.09f), startLifetime = 3f,
                         startColor = new Color(red.r, red.g, red.b, 1f), applyShapeToPosition = false,
                     };
@@ -235,7 +266,8 @@ namespace Tinboots.InkTest
                 y += 70f;
             }
             GUI.color = new Color(0.1f, 0.1f, 0.1f, 0.6f);
-            GUI.Label(new Rect(16f, Screen.height - 28f, 600f, 24f), "click: shoot   ·   R: clean page   ·   space: reset bodies");
+            if (autoplay)
+                GUI.Label(new Rect(16f, Screen.height - 28f, 600f, 24f), "click: shoot   ·   R: clean page   ·   space: reset bodies");
             GUI.color = Color.white;
         }
 

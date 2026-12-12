@@ -17,12 +17,19 @@ public static class InkTestSetup
 {
     const string Dir = "Assets/Tinboots/InkTest";
     const string ScenePath = "Assets/Tinboots/Scenes/InkTest.unity";
+    const string PlaygroundPath = "Assets/Tinboots/Scenes/InkPlayground.unity";
 
     static Material stone, snow, iron, brass, window, banner, far, ink, statue;
     static Transform root;
 
     [MenuItem("Tinboots/Build Ink Test")]
-    public static string Run()
+    public static string Run() => Build(false);
+
+    /// <summary>Same arena, but you play: side-view movement, mouse-aimed revolver, panic knife.</summary>
+    [MenuItem("Tinboots/Build Ink Playground")]
+    public static string RunPlayground() => Build(true);
+
+    static string Build(bool playable)
     {
         Directory.CreateDirectory(Dir + "/Materials");
         stone = Mat("Stone", 0.78f, new Color(0.55f, 0.72f, 0.72f), blocks: 1f);
@@ -57,7 +64,7 @@ public static class InkTestSetup
         cam.farClipPlane = 300f;
 
         BuildArena();
-        var (shooter, targets) = BuildPeople();
+        var (shooter, targets) = BuildPeople(playable);
         var (bloodPs, flashPs) = BuildParticles();
 
         var tracer = new GameObject("Tracer").AddComponent<LineRenderer>();
@@ -66,8 +73,22 @@ public static class InkTestSetup
         tracer.sharedMaterial = ParticleMat("Tracer", new Color(0.08f, 0.07f, 0.07f, 0.9f), stroke: true);
         tracer.enabled = false;
 
+        if (playable)
+        {
+            var player = BuildPlayer(cam);
+            cam.transform.SetPositionAndRotation(new Vector3(player.transform.position.x, 3.4f, -17f), Quaternion.Euler(3f, 0f, 0f));
+            cam.fieldOfView = 32f;
+            var follow = cam.gameObject.AddComponent<Tinboots.Gameplay.Player.SideCamera>();
+            var fso = new SerializedObject(follow);
+            fso.FindProperty("target").objectReferenceValue = player.transform;
+            fso.FindProperty("minX").floatValue = -12f; fso.FindProperty("maxX").floatValue = 16f;
+            fso.FindProperty("lookAhead").floatValue = 2f;
+            fso.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         var director = new GameObject("Director").AddComponent<InkTestDirector>();
         var so = new SerializedObject(director);
+        so.FindProperty("autoplay").boolValue = !playable;
         so.FindProperty("shooter").objectReferenceValue = shooter;
         var t = so.FindProperty("targets");
         t.arraySize = targets.Count;
@@ -78,9 +99,9 @@ public static class InkTestSetup
         so.FindProperty("cam").objectReferenceValue = cam;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        EditorSceneManager.SaveScene(scene, ScenePath);
+        EditorSceneManager.SaveScene(scene, playable ? PlaygroundPath : ScenePath);
         AssetDatabase.SaveAssets();
-        return "ink test built";
+        return playable ? "ink playground built" : "ink test built";
     }
 
     // ---------------------------------------------------------------- arena
@@ -184,19 +205,23 @@ public static class InkTestSetup
 
     // ---------------------------------------------------------------- people
 
-    static (Mannequin, List<Mannequin>) BuildPeople()
+    static (Mannequin, List<Mannequin>) BuildPeople(bool playable)
     {
         var people = new GameObject("People").transform;
 
-        var shooter = Mannequin.Build(people, "Officer", new Vector3(4.4f, 0f, 0f), false, 0.93f, new Dictionary<Part, float>
+        Mannequin shooter = null;
+        if (!playable)
         {
-            { Part.Chest, -8f }, { Part.Head, 4f }, { Part.UpperArmR, 90f }, { Part.UpperArmL, 72f }, { Part.ForearmL, 25f },
-            { Part.ThighL, 28f }, { Part.ShinL, -30f }, { Part.ThighR, -22f }, { Part.ShinR, -6f },
-        }, ink, true);
-        shooter.Attach(Part.ForearmR, "Revolver", new Vector3(0f, -0.36f, 0f), new Vector3(0.05f, 0.24f, 0.045f), ink, isMuzzle: true);
-        shooter.Attach(Part.Head, "Cap", new Vector3(0.02f, 0.25f, 0f), new Vector3(0.27f, 0.07f, 0.24f), ink);
+            shooter = Mannequin.Build(people, "Officer", new Vector3(4.4f, 0f, 0f), false, 0.93f, new Dictionary<Part, float>
+            {
+                { Part.Chest, -8f }, { Part.Head, 4f }, { Part.UpperArmR, 90f }, { Part.UpperArmL, 72f }, { Part.ForearmL, 25f },
+                { Part.ThighL, 28f }, { Part.ShinL, -30f }, { Part.ThighR, -22f }, { Part.ShinR, -6f },
+            }, ink, true);
+            shooter.Attach(Part.ForearmR, "Revolver", new Vector3(0f, -0.36f, 0f), new Vector3(0.05f, 0.24f, 0.045f), ink, isMuzzle: true);
+            shooter.Attach(Part.Head, "Cap", new Vector3(0.02f, 0.25f, 0f), new Vector3(0.27f, 0.07f, 0.24f), ink);
+        }
 
-        var worker = Mannequin.Build(people, "Worker (hands up)", new Vector3(0.2f, 0f, 0f), true, 0.98f, new Dictionary<Part, float>
+        var worker = Mannequin.Build(people, "Worker (hands up)", new Vector3(playable ? -3.5f : 0.2f, 0f, 0f), true, 0.98f, new Dictionary<Part, float>
         {
             { Part.UpperArmR, 165f }, { Part.ForearmR, -20f }, { Part.UpperArmL, 160f }, { Part.ForearmL, -25f },
             { Part.ThighL, 6f }, { Part.ThighR, -6f }, { Part.Head, -6f },
@@ -223,7 +248,45 @@ public static class InkTestSetup
         clerk.Attach(Part.ForearmR, "Briefcase", new Vector3(0f, -0.42f, 0f), new Vector3(0.4f, 0.3f, 0.09f), ink);
         clerk.Attach(Part.Head, "Bowler", new Vector3(0f, 0.26f, 0f), new Vector3(0.22f, 0.1f, 0.22f), ink);
 
-        return (shooter, new List<Mannequin> { worker, reeling, puncher, clerk });
+        var list = new List<Mannequin> { worker, reeling, puncher, clerk };
+        if (playable)
+            foreach (var (x, right) in new[] { (9f, false), (12.5f, false), (-9.5f, true) })
+            {
+                var idle = Mannequin.Build(people, "Loiterer", new Vector3(x, 0f, 0f), right, 0.98f, new Dictionary<Part, float>
+                {
+                    { Part.UpperArmR, -12f }, { Part.ForearmR, 60f }, { Part.UpperArmL, -10f }, { Part.ForearmL, 70f },
+                    { Part.ThighL, 4f }, { Part.ThighR, -4f }, { Part.Head, -8f },
+                }, ink, true);
+                idle.Attach(Part.Head, "Hat", new Vector3(0f, 0.25f, 0f), new Vector3(0.34f, 0.05f, 0.3f), ink);
+                list.Add(idle);
+            }
+        return (shooter, list);
+    }
+
+    // ---------------------------------------------------------------- player (stand-in rig until the Gunman model exists)
+
+    static GameObject BuildPlayer(Camera cam)
+    {
+        var player = PlayerCharacter.Spawn(new Vector3(2f, 0.02f, 0f), Quaternion.Euler(0f, 90f, 0f));
+        foreach (var r in player.GetComponentsInChildren<Renderer>()) r.sharedMaterial = ink;
+        var anim = player.GetComponent<Animator>();
+        var ac = anim.runtimeAnimatorController as UnityEditor.Animations.AnimatorController;
+        if (ac != null)
+        {
+            var layers = ac.layers;
+            layers[0].iKPass = true;                                     // aim IK
+            ac.layers = layers;
+            EditorUtility.SetDirty(ac);
+        }
+        var cc = player.AddComponent<CharacterController>();
+        cc.height = 1.8f; cc.radius = 0.28f; cc.center = new Vector3(0f, 0.92f, 0f); cc.skinWidth = 0.02f; cc.stepOffset = 0.3f;
+        player.AddComponent<Tinboots.Gameplay.Player.PlayerController>();
+        var gun = player.AddComponent<PlayerGun>();
+        var so = new SerializedObject(gun);
+        so.FindProperty("cam").objectReferenceValue = cam;
+        so.FindProperty("ink").objectReferenceValue = ink;
+        so.ApplyModifiedPropertiesWithoutUndo();
+        return player;
     }
 
     // ---------------------------------------------------------------- particles

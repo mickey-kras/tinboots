@@ -54,6 +54,28 @@ namespace Tinboots.Gameplay.Player
         string state;
 
         public float VelocityX => velocityX;
+        public int Facing => facing;
+        public bool Airborne => airborne;
+
+        float holdFacingUntil, forceUntil, forceSpeed;
+        int forceSide;
+
+        /// <summary>Turn to face a side (aiming), if standing or running on the ground.</summary>
+        public void Face(int side)
+        {
+            if (side == 0 || side == facing || airborne || skidding) return;
+            StartPivot(side);
+        }
+
+        /// <summary>Keep the current facing for a while even when moving the other way (backpedal).</summary>
+        public void HoldFacing(float seconds) => holdFacingUntil = Mathf.Max(holdFacingUntil, Time.time + seconds);
+
+        /// <summary>Override input with a sprint toward <paramref name="side"/> (panic rush).</summary>
+        public void ForceRun(int side, float seconds, float speed)
+        {
+            forceSide = side; forceSpeed = speed; forceUntil = Time.time + seconds;
+            Face(side);
+        }
 
         void Awake()
         {
@@ -69,9 +91,12 @@ namespace Tinboots.Gameplay.Player
         {
             float dt = Time.deltaTime;
             ReadInput(out float move, out bool walk, out bool jump);
+            bool forced = Time.time < forceUntil;
+            if (forced) { move = forceSide; walk = false; jump = false; }
             bool grounded = body.isGrounded;
             int moveSign = move > 0.2f ? 1 : move < -0.2f ? -1 : 0;
-            float speedCap = walk ? walkSpeed : runSpeed;
+            bool backpedal = !forced && Time.time < holdFacingUntil && moveSign != 0 && moveSign != facing;
+            float speedCap = forced ? forceSpeed : walk || backpedal ? walkSpeed : runSpeed;
 
             // --- landing / jumping ---
             if (grounded && velocityY < 0f) velocityY = -2f;
@@ -97,7 +122,7 @@ namespace Tinboots.Gameplay.Player
             velocityY += gravity * dt;
 
             // --- direction changes ---
-            if (!airborne && moveSign != 0 && moveSign != facing && !skidding)
+            if (!airborne && moveSign != 0 && moveSign != facing && !skidding && !backpedal)
             {
                 if (Mathf.Abs(velocityX) > skidAbove && Mathf.Sign(velocityX) == facing)
                 {
@@ -129,7 +154,7 @@ namespace Tinboots.Gameplay.Player
             bool swinging = turning && Mathf.Abs(targetYaw - yaw) > resumeWithin;
 
             // --- horizontal speed with inertia ---
-            bool absorbing = standLanding && landTimer > 0f;
+            bool absorbing = standLanding && landTimer > 0f && !forced;
             float wanted = skidding || swinging || absorbing ? 0f : moveSign * speedCap;
             float rateX = skidding ? skidDeceleration
                         : moveSign == 0 ? releaseDeceleration
