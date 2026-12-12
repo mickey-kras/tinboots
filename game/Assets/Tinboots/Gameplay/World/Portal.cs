@@ -22,7 +22,7 @@ namespace Tinboots.Gameplay.World
         void Awake()
         {
             box = GetComponent<BoxCollider>();
-            player = FindFirstObjectByType<Player.ThirdPersonController>()?.GetComponent<CharacterController>();
+            player = FindAnyObjectByType<Player.ThirdPersonController>()?.GetComponent<CharacterController>();
         }
 
         void Update()
