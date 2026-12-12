@@ -100,13 +100,14 @@ namespace Tinboots.InkTest
                 {
                     bool fresh = !victim.Dead;
                     victim.Hit(hit.rigidbody, hit.point, dir * impulse + Vector3.up * 8f);
-                    Spray(hit.point, dir, 90);
-                    InkCanvas.Instance?.Wash(hit.point, fresh ? 5.5f : 2f, fresh ? 2.6f : 1.2f);
+                    Spray(hit.point, dir, fresh ? 170 : 80);
+                    InkCanvas.Instance?.Wash(hit.point, fresh ? 5.5f : 2f, fresh ? 2.6f : 1.2f, fresh ? 0.3f : 0.12f);
+                    StartCoroutine(Bleed(victim, hit.collider.transform, hit.point));
                     if (fresh) { Report(); StartCoroutine(HitStop()); }
                 }
                 else
                 {
-                    InkCanvas.Instance?.Wash(hit.point, 1.2f, 1f);
+                    InkCanvas.Instance?.Wash(hit.point, 1.2f, 1f, 0.1f, 0.35f);
                     Chips(hit.point, hit.normal);
                 }
                 return;
@@ -126,12 +127,40 @@ namespace Tinboots.InkTest
                 {
                     position = at + (exit ? dir * 0.4f : -dir * 0.05f),         // start clear of the body
                     velocity = v + Vector3.up * Random.Range(0f, 2f),
-                    startSize = Random.Range(0.04f, 0.17f), startLifetime = 3f,
+                    startSize = Random.Range(0.04f, 0.22f), startLifetime = 3f,
                     startColor = new Color(red.r, red.g, red.b, Random.Range(0.85f, 1f)),
                     applyShapeToPosition = false,
                 };
                 blood.Emit(ep, 1);
             }
+        }
+
+        /// <summary>The wound keeps pumping for a few seconds, and a pool spreads under the body.</summary>
+        IEnumerator Bleed(Mannequin victim, Transform part, Vector3 point)
+        {
+            var wound = new GameObject("Wound").transform;
+            wound.SetParent(part, true);
+            wound.position = point;
+            InkCanvas.Instance?.PoolUnder(victim.Chest, Random.Range(0.8f, 1.3f), 6f);
+            var red = InkCanvas.Instance != null ? InkCanvas.Instance.BloodColor : Color.red;
+            for (float t = 0f; t < 3f; t += Time.deltaTime)
+            {
+                float pump = Mathf.Max(0f, Mathf.Sin(t * 9f)) * (1f - t / 3f);   // heartbeat spurts, fading
+                int n = Mathf.RoundToInt(pump * 3f);
+                for (int i = 0; i < n; i++)
+                {
+                    var ep = new ParticleSystem.EmitParams
+                    {
+                        position = wound.position,
+                        velocity = (Random.insideUnitSphere + Vector3.up * 0.6f) * Random.Range(0.6f, 2.4f) * (0.4f + pump),
+                        startSize = Random.Range(0.03f, 0.09f), startLifetime = 3f,
+                        startColor = new Color(red.r, red.g, red.b, 1f), applyShapeToPosition = false,
+                    };
+                    blood.Emit(ep, 1);
+                }
+                yield return null;
+            }
+            Destroy(wound.gameObject);
         }
 
         void Chips(Vector3 at, Vector3 normal)

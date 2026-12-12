@@ -6,8 +6,10 @@ namespace Tinboots.InkTest
 {
     /// <summary>
     /// World-space ink maps read by the InkWash shader: one over the XY plane for walls and one over
-    /// XZ for floors. R = blood soaked into surfaces, G = colour wash. Wash "blooms" spread out over a second or two
-    /// from wherever violence happens, so the page colours itself in as the fight goes on.
+    /// XZ for floors. Channels: R = blood soaked in (builds up into pools), G = colour wash level,
+    /// B = blood freshness (fresh red dries to maroon, then brown).
+    /// Violence makes the page colour itself in: each bloom spreads out from where it happened, and
+    /// repeated violence in the same spot deepens the wash, like layered watercolour, up to a cap.
     /// Also owns the style's global colours and depth-fade range.
     /// </summary>
     [ExecuteAlways]
@@ -21,10 +23,13 @@ namespace Tinboots.InkTest
         [SerializeField] Color blood = new(0.86f, 0.02f, 0.04f);
         [SerializeField] float frontZ = 4f, backZ = 34f;
         [SerializeField] float boilRate = 8f;
+        [SerializeField] float dryingSeconds = 40f;                    // fresh red to fully dried brown
 
         public static InkCanvas Instance { get; private set; }
 
-        struct Bloom { public Vector3 at; public float radius, start, duration; }
+        struct Bloom { public Vector3 at; public float radius, start, duration, level; }
+        struct Drip { public Vector3 at; public float length, start, duration, width; }
+        struct Pool { public Transform follow; public float radius, start, duration; }
 
         sealed class Layer
         {
@@ -36,7 +41,10 @@ namespace Tinboots.InkTest
         }
 
         readonly List<Bloom> blooms = new();
+        readonly List<Drip> drips = new();
+        readonly List<Pool> pools = new();
         Layer walls, floors;
+        float nextDry;
 
         void OnEnable()
         {
@@ -67,20 +75,53 @@ namespace Tinboots.InkTest
         public void Clear()
         {
             foreach (var l in new[] { walls, floors }) { Array.Clear(l.px, 0, l.px.Length); l.dirty = true; }
-            blooms.Clear();
+            blooms.Clear(); drips.Clear(); pools.Clear();
         }
 
-        /// <summary>Soak blood in where a drop landed; the surface normal picks the wall or floor map.</summary>
+        // ------------------------------------------------------------ blood
+
+        /// <summary>A drop soaks in where it landed; the surface normal picks the wall or floor map.
+        /// Drops on walls also water the page with a little colour, and some run down.</summary>
         public void Blood(Vector3 at, Vector3 normal, float radius)
         {
-            if (Mathf.Abs(normal.y) > 0.6f) Stamp(floors, new Vector2(at.x, at.z), radius, 0, 1f);
-            else Stamp(walls, at, radius, 0, 1f);
+            if (Mathf.Abs(normal.y) > 0.6f) { Stamp(floors, new Vector2(at.x, at.z), radius, Channel.Blood, 1f); return; }
+            Stamp(walls, at, radius, Channel.Blood, 1f);
+            Wash(at, radius * 5f, 0.9f, 0.08f, 0.32f);
+            if (UnityEngine.Random.value < 0.35f)
+                drips.Add(new Drip
+                {
+                    at = at, length = UnityEngine.Random.Range(0.25f, 1.3f), start = Time.time,
+                    duration = UnityEngine.Random.Range(1.5f, 4f), width = radius * 0.35f,
+                });
         }
 
-        public void Wash(Vector3 at, float radius, float seconds = 1.8f) =>
-            blooms.Add(new Bloom { at = at, radius = radius, start = Time.time, duration = seconds });
+        /// <summary>A pool that spreads under a body for a few seconds, following it as it settles.</summary>
+        public void PoolUnder(Transform body, float radius, float seconds) =>
+            pools.Add(new Pool { follow = body, radius = radius, start = Time.time, duration = seconds });
 
-        static void Stamp(Layer l, Vector2 at, float radius, int channel, float amount)
+        // ------------------------------------------------------------ colour
+
+        /// <summary>Colour blooms in around a spot. Each layer deepens what is already there (by
+        /// <paramref name="layer"/>), starting at <paramref name="firstLevel"/> on clean paper.</summary>
+        public void Wash(Vector3 at, float radius, float seconds = 1.8f, float layer = 0.3f, float firstLevel = 0.5f)
+        {
+            float current = Sample(walls, at).g / 255f;
+            float level = Mathf.Min(1f, Mathf.Max(current + layer, firstLevel));
+            blooms.Add(new Bloom { at = at, radius = radius, start = Time.time, duration = seconds, level = level });
+        }
+
+        // ------------------------------------------------------------ maps
+
+        enum Channel { Blood, Wash }
+
+        static Color32 Sample(Layer l, Vector2 at)
+        {
+            int x = Mathf.RoundToInt((at.x - l.area.x) / l.area.width * l.w);
+            int y = Mathf.RoundToInt((at.y - l.area.y) / l.area.height * l.h);
+            return x < 0 || y < 0 || x >= l.w || y >= l.h ? default : l.px[y * l.w + x];
+        }
+
+        static void Stamp(Layer l, Vector2 at, float radius, Channel channel, float amount)
         {
             var px = l.px; int w = l.w, h = l.h; var area = l.area;
             float ppm = w / area.width;
@@ -91,25 +132,59 @@ namespace Tinboots.InkTest
             {
                 float d = ((x - cx) * (x - cx) + (y - cy) * (y - cy)) / (float)(r * r);
                 if (d > 1f) continue;
-                byte v = (byte)Mathf.Clamp((1f - d) * amount * 255f, 0f, 255f);
+                float v = (1f - d) * amount * 255f;
                 ref var c = ref px[y * w + x];
-                if (channel == 0) { if (v > c.r) c.r = v; }
-                else if (v > c.g) c.g = v;
+                if (channel == Channel.Blood)
+                {
+                    c.r = (byte)Mathf.Min(255f, c.r + v * 0.6f);              // drops add up into pools
+                    if (v > 40f) c.b = 255;                                     // fresh
+                }
+                else if (v > c.g) c.g = (byte)Mathf.Min(255f, v);
             }
             l.dirty = true;
         }
 
         void Update()
         {
+            float now = Time.time;
             for (int i = blooms.Count - 1; i >= 0; i--)
             {
                 var b = blooms[i];
-                float t = Mathf.Clamp01((Time.time - b.start) / b.duration);
+                float t = Mathf.Clamp01((now - b.start) / b.duration);
                 float r = b.radius * (1f - (1f - t) * (1f - t));              // ease-out spread
-                Stamp(walls, b.at, r, 1, 0.95f);                                // floors keep only blood: snow stays white
+                Stamp(walls, b.at, r, Channel.Wash, b.level);                   // floors keep only blood: snow stays white
                 if (t >= 1f) blooms.RemoveAt(i);
             }
+            for (int i = drips.Count - 1; i >= 0; i--)
+            {
+                var d = drips[i];
+                float t = Mathf.Clamp01((now - d.start) / d.duration);
+                float run = d.length * (1f - (1f - t) * (1f - t) * (1f - t)); // fast, then slows as it thins
+                Stamp(walls, d.at + Vector3.down * run, Mathf.Lerp(d.width, d.width * 0.5f, t), Channel.Blood, 1f);
+                if (t >= 1f) drips.RemoveAt(i);
+            }
+            for (int i = pools.Count - 1; i >= 0; i--)
+            {
+                var p = pools[i];
+                float t = Mathf.Clamp01((now - p.start) / p.duration);
+                if (p.follow != null)
+                    Stamp(floors, new Vector2(p.follow.position.x, p.follow.position.z),
+                        p.radius * Mathf.Sqrt(t), Channel.Blood, 0.5f);
+                if (t >= 1f || p.follow == null) pools.RemoveAt(i);
+            }
+            if (Application.isPlaying && now >= nextDry) { nextDry = now + 0.5f; Dry(0.5f); }
             Upload();
+        }
+
+        void Dry(float seconds)
+        {
+            int step = Mathf.Max(1, Mathf.RoundToInt(255f * seconds / dryingSeconds));
+            foreach (var l in new[] { walls, floors })
+            {
+                var px = l.px;
+                for (int i = 0; i < px.Length; i++)
+                    if (px[i].b > 0) { px[i].b = (byte)Mathf.Max(0, px[i].b - step); l.dirty = true; }
+            }
         }
 
         void Upload()

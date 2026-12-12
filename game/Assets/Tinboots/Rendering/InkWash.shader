@@ -1,8 +1,8 @@
 // Ink-and-wash look for the noir graphic-novel style test: grey washes and pen hatching on paper.
 // Hatching is projected in world space so strokes stay pinned to surfaces when the camera moves;
 // strokes and outlines "boil" (re-jitter) a few times a second like hand-redrawn frames.
-// Colour comes from a world-space ink map (_InkMap, written by InkCanvas): G = colour wash that
-// blooms in where violence happened, R = blood. Surfaces further back (by world z) fade to bare
+// Colour comes from world-space ink maps (written by InkCanvas): G = colour wash that blooms in
+// where violence happened and deepens with each layer, R = blood, B = blood freshness. Surfaces further back (by world z) fade to bare
 // sketch lines on paper. _InkFill = 1 turns a surface into solid ink (characters).
 Shader "Tinboots/InkWash"
 {
@@ -149,8 +149,11 @@ Shader "Tinboots/InkWash"
                 // colour wash and blood from the ink maps, with ragged watercolour edges
                 half4 m = SampleMaps(pw, n) * _UseMap;
                 float grain = vnoise(pw.xy * 2.5 + pw.z);
-                half wash = smoothstep(0.12, 0.5, m.g + (grain - 0.5) * 0.4) * (1.0 - f);
-                half3 tint = lerp(1.0, _WashColor.rgb * 1.25, wash);
+                half wash = smoothstep(0.12, 0.4, m.g + (grain - 0.5) * 0.4) * (1.0 - f);
+                half depth = saturate((m.g - 0.45) / 0.5);              // more layers: richer, darker colour
+                half3 pale = lerp(1.0, _WashColor.rgb * 1.25, 0.7);
+                half3 rich = pow(_WashColor.rgb, 1.6) * 1.05;
+                half3 tint = lerp(1.0, lerp(pale, rich, depth), wash);
                 tint *= 1.0 - wash * (1.0 - wash) * 0.5;               // watercolour dries darker at its edge
                 fill *= tint;
 
@@ -167,7 +170,12 @@ Shader "Tinboots/InkWash"
                 half bl = m.r + bn * 0.35;
                 half blood = smoothstep(0.4, 0.48, bl) * (1.0 - _InkFill);
                 half rim = blood * (1.0 - smoothstep(0.48, 0.6, bl));    // darker pooled edge
-                col = lerp(col, lerp(_InkBlood.rgb, _InkBlood.rgb * 0.5, rim), blood);
+                // fresh red dries to maroon, then brown; deep pools are darker in the middle
+                half fresh = m.b;
+                half3 maroon = half3(0.16, 0.004, 0.006), brown = half3(0.075, 0.03, 0.012);
+                half3 bc = fresh > 0.5 ? lerp(maroon, _InkBlood.rgb, (fresh - 0.5) * 2.0) : lerp(brown, maroon, fresh * 2.0);
+                bc *= lerp(1.0, 0.7, smoothstep(0.75, 1.0, m.r));
+                col = lerp(col, lerp(bc, bc * 0.5, rim), blood);
 
                 // paper grain stays on the screen, like the sheet itself
                 float2 sp = i.positionCS.xy;
